@@ -1,0 +1,1309 @@
+train,name,type,direction,seq,station,arr_min,dep_min
+09735,Secunderabad-Jaipur Special,Exp,UP,0,BPQ,370,370
+09735,Secunderabad-Jaipur Special,Exp,UP,1,CD,387,387
+09735,Secunderabad-Jaipur Special,Exp,UP,2,TAE,404,404
+09735,Secunderabad-Jaipur Special,Exp,UP,3,BUX,416,416
+09735,Secunderabad-Jaipur Special,Exp,UP,4,MJRI,427,427
+09735,Secunderabad-Jaipur Special,Exp,UP,5,WRR,442,442
+09735,Secunderabad-Jaipur Special,Exp,UP,6,CKNI,455,455
+09735,Secunderabad-Jaipur Special,Exp,UP,7,NGI,469,469
+09735,Secunderabad-Jaipur Special,Exp,UP,8,HGT,489,489
+09735,Secunderabad-Jaipur Special,Exp,UP,9,SNN,509,509
+09735,Secunderabad-Jaipur Special,Exp,UP,10,BPK,517,517
+09735,Secunderabad-Jaipur Special,Exp,UP,11,SEGM,529,529
+09736,Jaipur - Secunderabad (Weekly) Special,Exp,DN,0,SEGM,1071,1071
+09736,Jaipur - Secunderabad (Weekly) Special,Exp,DN,1,BPK,1080,1080
+09736,Jaipur - Secunderabad (Weekly) Special,Exp,DN,2,SNN,1085,1085
+09736,Jaipur - Secunderabad (Weekly) Special,Exp,DN,3,HGT,1098,1098
+09736,Jaipur - Secunderabad (Weekly) Special,Exp,DN,4,NGI,1112,1112
+09736,Jaipur - Secunderabad (Weekly) Special,Exp,DN,5,CKNI,1121,1121
+09736,Jaipur - Secunderabad (Weekly) Special,Exp,DN,6,WRR,1130,1130
+09736,Jaipur - Secunderabad (Weekly) Special,Exp,DN,7,MJRI,1140,1140
+09736,Jaipur - Secunderabad (Weekly) Special,Exp,DN,8,BUX,1147,1147
+09736,Jaipur - Secunderabad (Weekly) Special,Exp,DN,9,TAE,1155,1155
+09736,Jaipur - Secunderabad (Weekly) Special,Exp,DN,10,CD,1167,1167
+09736,Jaipur - Secunderabad (Weekly) Special,Exp,DN,11,BPQ,1180,1200
+12213,Yeswantpur-Delhi Sarai Rohilla AC Duronto Express,Drnt,UP,0,BPQ,856,856
+12213,Yeswantpur-Delhi Sarai Rohilla AC Duronto Express,Drnt,UP,1,CD,867,867
+12213,Yeswantpur-Delhi Sarai Rohilla AC Duronto Express,Drnt,UP,2,TAE,879,879
+12213,Yeswantpur-Delhi Sarai Rohilla AC Duronto Express,Drnt,UP,3,BUX,887,887
+12213,Yeswantpur-Delhi Sarai Rohilla AC Duronto Express,Drnt,UP,4,MJRI,894,894
+12213,Yeswantpur-Delhi Sarai Rohilla AC Duronto Express,Drnt,UP,5,WRR,905,905
+12213,Yeswantpur-Delhi Sarai Rohilla AC Duronto Express,Drnt,UP,6,CKNI,913,913
+12213,Yeswantpur-Delhi Sarai Rohilla AC Duronto Express,Drnt,UP,7,NGI,923,923
+12213,Yeswantpur-Delhi Sarai Rohilla AC Duronto Express,Drnt,UP,8,HGT,936,936
+12213,Yeswantpur-Delhi Sarai Rohilla AC Duronto Express,Drnt,UP,9,SNN,950,950
+12213,Yeswantpur-Delhi Sarai Rohilla AC Duronto Express,Drnt,UP,10,BPK,955,955
+12213,Yeswantpur-Delhi Sarai Rohilla AC Duronto Express,Drnt,UP,11,SEGM,964,964
+12214,Delhi Sarai Rohilla-Yesvantpur AC Duronto Express,Drnt,DN,0,SEGM,944,944
+12214,Delhi Sarai Rohilla-Yesvantpur AC Duronto Express,Drnt,DN,1,BPK,953,953
+12214,Delhi Sarai Rohilla-Yesvantpur AC Duronto Express,Drnt,DN,2,SNN,958,958
+12214,Delhi Sarai Rohilla-Yesvantpur AC Duronto Express,Drnt,DN,3,HGT,972,972
+12214,Delhi Sarai Rohilla-Yesvantpur AC Duronto Express,Drnt,DN,4,NGI,986,986
+12214,Delhi Sarai Rohilla-Yesvantpur AC Duronto Express,Drnt,DN,5,CKNI,996,996
+12214,Delhi Sarai Rohilla-Yesvantpur AC Duronto Express,Drnt,DN,6,WRR,1005,1005
+12214,Delhi Sarai Rohilla-Yesvantpur AC Duronto Express,Drnt,DN,7,MJRI,1016,1016
+12214,Delhi Sarai Rohilla-Yesvantpur AC Duronto Express,Drnt,DN,8,BUX,1024,1024
+12214,Delhi Sarai Rohilla-Yesvantpur AC Duronto Express,Drnt,DN,9,TAE,1032,1032
+12214,Delhi Sarai Rohilla-Yesvantpur AC Duronto Express,Drnt,DN,10,CD,1045,1045
+12214,Delhi Sarai Rohilla-Yesvantpur AC Duronto Express,Drnt,DN,11,BPQ,1056,1056
+12269,Chennai-Hazrat Nizamuddin Duronto Express,Drnt,UP,0,BPQ,1078,1078
+12269,Chennai-Hazrat Nizamuddin Duronto Express,Drnt,UP,1,CD,1089,1089
+12269,Chennai-Hazrat Nizamuddin Duronto Express,Drnt,UP,2,TAE,1100,1100
+12269,Chennai-Hazrat Nizamuddin Duronto Express,Drnt,UP,3,BUX,1108,1108
+12269,Chennai-Hazrat Nizamuddin Duronto Express,Drnt,UP,4,MJRI,1115,1115
+12269,Chennai-Hazrat Nizamuddin Duronto Express,Drnt,UP,5,WRR,1125,1125
+12269,Chennai-Hazrat Nizamuddin Duronto Express,Drnt,UP,6,CKNI,1133,1133
+12269,Chennai-Hazrat Nizamuddin Duronto Express,Drnt,UP,7,NGI,1142,1142
+12269,Chennai-Hazrat Nizamuddin Duronto Express,Drnt,UP,8,HGT,1155,1155
+12269,Chennai-Hazrat Nizamuddin Duronto Express,Drnt,UP,9,SNN,1167,1167
+12269,Chennai-Hazrat Nizamuddin Duronto Express,Drnt,UP,10,BPK,1172,1172
+12269,Chennai-Hazrat Nizamuddin Duronto Express,Drnt,UP,11,SEGM,1180,1180
+12270,Hazrat Nizamuddin-Chennai Duronto,Drnt,DN,0,SEGM,425,425
+12270,Hazrat Nizamuddin-Chennai Duronto,Drnt,DN,1,BPK,433,433
+12270,Hazrat Nizamuddin-Chennai Duronto,Drnt,DN,2,SNN,438,438
+12270,Hazrat Nizamuddin-Chennai Duronto,Drnt,DN,3,HGT,451,451
+12270,Hazrat Nizamuddin-Chennai Duronto,Drnt,DN,4,NGI,464,464
+12270,Hazrat Nizamuddin-Chennai Duronto,Drnt,DN,5,CKNI,474,474
+12270,Hazrat Nizamuddin-Chennai Duronto,Drnt,DN,6,WRR,482,482
+12270,Hazrat Nizamuddin-Chennai Duronto,Drnt,DN,7,MJRI,492,492
+12270,Hazrat Nizamuddin-Chennai Duronto,Drnt,DN,8,BUX,500,500
+12270,Hazrat Nizamuddin-Chennai Duronto,Drnt,DN,9,TAE,507,507
+12270,Hazrat Nizamuddin-Chennai Duronto,Drnt,DN,10,CD,519,519
+12270,Hazrat Nizamuddin-Chennai Duronto,Drnt,DN,11,BPQ,530,530
+12285,Secunderabad- Hazrat Nizamuddin Duronto Express,Drnt,UP,0,BPQ,1091,1091
+12285,Secunderabad- Hazrat Nizamuddin Duronto Express,Drnt,UP,1,CD,1102,1102
+12285,Secunderabad- Hazrat Nizamuddin Duronto Express,Drnt,UP,2,TAE,1113,1113
+12285,Secunderabad- Hazrat Nizamuddin Duronto Express,Drnt,UP,3,BUX,1120,1120
+12285,Secunderabad- Hazrat Nizamuddin Duronto Express,Drnt,UP,4,MJRI,1128,1128
+12285,Secunderabad- Hazrat Nizamuddin Duronto Express,Drnt,UP,5,WRR,1137,1137
+12285,Secunderabad- Hazrat Nizamuddin Duronto Express,Drnt,UP,6,CKNI,1146,1146
+12285,Secunderabad- Hazrat Nizamuddin Duronto Express,Drnt,UP,7,NGI,1155,1155
+12285,Secunderabad- Hazrat Nizamuddin Duronto Express,Drnt,UP,8,HGT,1168,1168
+12285,Secunderabad- Hazrat Nizamuddin Duronto Express,Drnt,UP,9,SNN,1180,1180
+12285,Secunderabad- Hazrat Nizamuddin Duronto Express,Drnt,UP,10,BPK,1185,1185
+12285,Secunderabad- Hazrat Nizamuddin Duronto Express,Drnt,UP,11,SEGM,1193,1193
+12286,Hazrat Nizamuddin-Secunderabad Duronto Express,Drnt,DN,0,SEGM,449,449
+12286,Hazrat Nizamuddin-Secunderabad Duronto Express,Drnt,DN,1,BPK,457,457
+12286,Hazrat Nizamuddin-Secunderabad Duronto Express,Drnt,DN,2,SNN,462,462
+12286,Hazrat Nizamuddin-Secunderabad Duronto Express,Drnt,DN,3,HGT,475,475
+12286,Hazrat Nizamuddin-Secunderabad Duronto Express,Drnt,DN,4,NGI,489,489
+12286,Hazrat Nizamuddin-Secunderabad Duronto Express,Drnt,DN,5,CKNI,499,499
+12286,Hazrat Nizamuddin-Secunderabad Duronto Express,Drnt,DN,6,WRR,507,507
+12286,Hazrat Nizamuddin-Secunderabad Duronto Express,Drnt,DN,7,MJRI,517,517
+12286,Hazrat Nizamuddin-Secunderabad Duronto Express,Drnt,DN,8,BUX,525,525
+12286,Hazrat Nizamuddin-Secunderabad Duronto Express,Drnt,DN,9,TAE,533,533
+12286,Hazrat Nizamuddin-Secunderabad Duronto Express,Drnt,DN,10,CD,545,545
+12286,Hazrat Nizamuddin-Secunderabad Duronto Express,Drnt,DN,11,BPQ,556,556
+12295,BANGALORE - PATLIPUTRA Sanghamitra SF Exp,SF,UP,0,BPQ,310,310
+12295,BANGALORE - PATLIPUTRA Sanghamitra SF Exp,SF,UP,1,CD,329,330
+12295,BANGALORE - PATLIPUTRA Sanghamitra SF Exp,SF,UP,2,TAE,343,343
+12295,BANGALORE - PATLIPUTRA Sanghamitra SF Exp,SF,UP,3,BUX,351,351
+12295,BANGALORE - PATLIPUTRA Sanghamitra SF Exp,SF,UP,4,MJRI,359,359
+12295,BANGALORE - PATLIPUTRA Sanghamitra SF Exp,SF,UP,5,WRR,369,369
+12295,BANGALORE - PATLIPUTRA Sanghamitra SF Exp,SF,UP,6,CKNI,378,378
+12295,BANGALORE - PATLIPUTRA Sanghamitra SF Exp,SF,UP,7,NGI,388,388
+12295,BANGALORE - PATLIPUTRA Sanghamitra SF Exp,SF,UP,8,HGT,403,403
+12295,BANGALORE - PATLIPUTRA Sanghamitra SF Exp,SF,UP,9,SNN,417,417
+12295,BANGALORE - PATLIPUTRA Sanghamitra SF Exp,SF,UP,10,BPK,422,422
+12295,BANGALORE - PATLIPUTRA Sanghamitra SF Exp,SF,UP,11,SEGM,432,433
+12296,PATLIPUTRA - BANGALORE Sanghamitra SF Exp,SF,DN,0,SEGM,1144,1144
+12296,PATLIPUTRA - BANGALORE Sanghamitra SF Exp,SF,DN,1,BPK,1155,1155
+12296,PATLIPUTRA - BANGALORE Sanghamitra SF Exp,SF,DN,2,SNN,1162,1162
+12296,PATLIPUTRA - BANGALORE Sanghamitra SF Exp,SF,DN,3,HGT,1179,1179
+12296,PATLIPUTRA - BANGALORE Sanghamitra SF Exp,SF,DN,4,NGI,1196,1196
+12296,PATLIPUTRA - BANGALORE Sanghamitra SF Exp,SF,DN,5,CKNI,1208,1208
+12296,PATLIPUTRA - BANGALORE Sanghamitra SF Exp,SF,DN,6,WRR,1219,1219
+12296,PATLIPUTRA - BANGALORE Sanghamitra SF Exp,SF,DN,7,MJRI,1232,1232
+12296,PATLIPUTRA - BANGALORE Sanghamitra SF Exp,SF,DN,8,BUX,1242,1242
+12296,PATLIPUTRA - BANGALORE Sanghamitra SF Exp,SF,DN,9,TAE,1252,1252
+12296,PATLIPUTRA - BANGALORE Sanghamitra SF Exp,SF,DN,10,CD,1269,1270
+12296,PATLIPUTRA - BANGALORE Sanghamitra SF Exp,SF,DN,11,BPQ,1320,1335
+12389,GAYA - CHENNAI EGMORE SF Exp,SF,DN,0,SEGM,185,185
+12389,GAYA - CHENNAI EGMORE SF Exp,SF,DN,1,BPK,195,195
+12389,GAYA - CHENNAI EGMORE SF Exp,SF,DN,2,SNN,201,201
+12389,GAYA - CHENNAI EGMORE SF Exp,SF,DN,3,HGT,217,217
+12389,GAYA - CHENNAI EGMORE SF Exp,SF,DN,4,NGI,234,234
+12389,GAYA - CHENNAI EGMORE SF Exp,SF,DN,5,CKNI,245,245
+12389,GAYA - CHENNAI EGMORE SF Exp,SF,DN,6,WRR,256,256
+12389,GAYA - CHENNAI EGMORE SF Exp,SF,DN,7,MJRI,268,268
+12389,GAYA - CHENNAI EGMORE SF Exp,SF,DN,8,BUX,277,277
+12389,GAYA - CHENNAI EGMORE SF Exp,SF,DN,9,TAE,287,287
+12389,GAYA - CHENNAI EGMORE SF Exp,SF,DN,10,CD,301,301
+12389,GAYA - CHENNAI EGMORE SF Exp,SF,DN,11,BPQ,315,325
+12390,CHENNAI EGMORE - GAYA SF Exp,SF,UP,0,BPQ,1315,1315
+12390,CHENNAI EGMORE - GAYA SF Exp,SF,UP,1,CD,1326,1326
+12390,CHENNAI EGMORE - GAYA SF Exp,SF,UP,2,TAE,1338,1338
+12390,CHENNAI EGMORE - GAYA SF Exp,SF,UP,3,BUX,1346,1346
+12390,CHENNAI EGMORE - GAYA SF Exp,SF,UP,4,MJRI,1354,1354
+12390,CHENNAI EGMORE - GAYA SF Exp,SF,UP,5,WRR,1364,1364
+12390,CHENNAI EGMORE - GAYA SF Exp,SF,UP,6,CKNI,1372,1372
+12390,CHENNAI EGMORE - GAYA SF Exp,SF,UP,7,NGI,1382,1382
+12390,CHENNAI EGMORE - GAYA SF Exp,SF,UP,8,HGT,1395,1395
+12390,CHENNAI EGMORE - GAYA SF Exp,SF,UP,9,SNN,1408,1408
+12390,CHENNAI EGMORE - GAYA SF Exp,SF,UP,10,BPK,1414,1414
+12390,CHENNAI EGMORE - GAYA SF Exp,SF,UP,11,SEGM,1422,1422
+12429,Bangalore - Hazrat Nizamuddin Rajdhani Express,Raj,UP,0,BPQ,759,759
+12429,Bangalore - Hazrat Nizamuddin Rajdhani Express,Raj,UP,1,CD,770,770
+12429,Bangalore - Hazrat Nizamuddin Rajdhani Express,Raj,UP,2,TAE,782,782
+12429,Bangalore - Hazrat Nizamuddin Rajdhani Express,Raj,UP,3,BUX,790,790
+12429,Bangalore - Hazrat Nizamuddin Rajdhani Express,Raj,UP,4,MJRI,798,798
+12429,Bangalore - Hazrat Nizamuddin Rajdhani Express,Raj,UP,5,WRR,808,808
+12429,Bangalore - Hazrat Nizamuddin Rajdhani Express,Raj,UP,6,CKNI,816,816
+12429,Bangalore - Hazrat Nizamuddin Rajdhani Express,Raj,UP,7,NGI,826,826
+12429,Bangalore - Hazrat Nizamuddin Rajdhani Express,Raj,UP,8,HGT,839,839
+12429,Bangalore - Hazrat Nizamuddin Rajdhani Express,Raj,UP,9,SNN,852,852
+12429,Bangalore - Hazrat Nizamuddin Rajdhani Express,Raj,UP,10,BPK,857,857
+12429,Bangalore - Hazrat Nizamuddin Rajdhani Express,Raj,UP,11,SEGM,866,866
+12430,Delhi H Nizamuddin-Bangalore Rajdhani Express,Raj,DN,0,SEGM,684,684
+12430,Delhi H Nizamuddin-Bangalore Rajdhani Express,Raj,DN,1,BPK,692,692
+12430,Delhi H Nizamuddin-Bangalore Rajdhani Express,Raj,DN,2,SNN,697,697
+12430,Delhi H Nizamuddin-Bangalore Rajdhani Express,Raj,DN,3,HGT,709,709
+12430,Delhi H Nizamuddin-Bangalore Rajdhani Express,Raj,DN,4,NGI,722,722
+12430,Delhi H Nizamuddin-Bangalore Rajdhani Express,Raj,DN,5,CKNI,731,731
+12430,Delhi H Nizamuddin-Bangalore Rajdhani Express,Raj,DN,6,WRR,740,740
+12430,Delhi H Nizamuddin-Bangalore Rajdhani Express,Raj,DN,7,MJRI,749,749
+12430,Delhi H Nizamuddin-Bangalore Rajdhani Express,Raj,DN,8,BUX,757,757
+12430,Delhi H Nizamuddin-Bangalore Rajdhani Express,Raj,DN,9,TAE,764,764
+12430,Delhi H Nizamuddin-Bangalore Rajdhani Express,Raj,DN,10,CD,775,775
+12430,Delhi H Nizamuddin-Bangalore Rajdhani Express,Raj,DN,11,BPQ,786,786
+12433,Chennai Central-Delhi H.Nizamuddin Rajdhani Expres,Raj,UP,0,BPQ,1071,1071
+12433,Chennai Central-Delhi H.Nizamuddin Rajdhani Expres,Raj,UP,1,CD,1082,1082
+12433,Chennai Central-Delhi H.Nizamuddin Rajdhani Expres,Raj,UP,2,TAE,1094,1094
+12433,Chennai Central-Delhi H.Nizamuddin Rajdhani Expres,Raj,UP,3,BUX,1101,1101
+12433,Chennai Central-Delhi H.Nizamuddin Rajdhani Expres,Raj,UP,4,MJRI,1109,1109
+12433,Chennai Central-Delhi H.Nizamuddin Rajdhani Expres,Raj,UP,5,WRR,1119,1119
+12433,Chennai Central-Delhi H.Nizamuddin Rajdhani Expres,Raj,UP,6,CKNI,1127,1127
+12433,Chennai Central-Delhi H.Nizamuddin Rajdhani Expres,Raj,UP,7,NGI,1136,1136
+12433,Chennai Central-Delhi H.Nizamuddin Rajdhani Expres,Raj,UP,8,HGT,1149,1149
+12433,Chennai Central-Delhi H.Nizamuddin Rajdhani Expres,Raj,UP,9,SNN,1162,1162
+12433,Chennai Central-Delhi H.Nizamuddin Rajdhani Expres,Raj,UP,10,BPK,1167,1167
+12433,Chennai Central-Delhi H.Nizamuddin Rajdhani Expres,Raj,UP,11,SEGM,1176,1176
+12434,Delhi H.Nizamuddin-Chennai Central Rajdhani Expres,Raj,DN,0,SEGM,394,394
+12434,Delhi H.Nizamuddin-Chennai Central Rajdhani Expres,Raj,DN,1,BPK,402,402
+12434,Delhi H.Nizamuddin-Chennai Central Rajdhani Expres,Raj,DN,2,SNN,407,407
+12434,Delhi H.Nizamuddin-Chennai Central Rajdhani Expres,Raj,DN,3,HGT,420,420
+12434,Delhi H.Nizamuddin-Chennai Central Rajdhani Expres,Raj,DN,4,NGI,433,433
+12434,Delhi H.Nizamuddin-Chennai Central Rajdhani Expres,Raj,DN,5,CKNI,442,442
+12434,Delhi H.Nizamuddin-Chennai Central Rajdhani Expres,Raj,DN,6,WRR,450,450
+12434,Delhi H.Nizamuddin-Chennai Central Rajdhani Expres,Raj,DN,7,MJRI,460,460
+12434,Delhi H.Nizamuddin-Chennai Central Rajdhani Expres,Raj,DN,8,BUX,467,467
+12434,Delhi H.Nizamuddin-Chennai Central Rajdhani Expres,Raj,DN,9,TAE,475,475
+12434,Delhi H.Nizamuddin-Chennai Central Rajdhani Expres,Raj,DN,10,CD,486,486
+12434,Delhi H.Nizamuddin-Chennai Central Rajdhani Expres,Raj,DN,11,BPQ,497,497
+12437,Secunderabad Rajdhani Express,Raj,UP,0,BPQ,1071,1071
+12437,Secunderabad Rajdhani Express,Raj,UP,1,CD,1082,1082
+12437,Secunderabad Rajdhani Express,Raj,UP,2,TAE,1094,1094
+12437,Secunderabad Rajdhani Express,Raj,UP,3,BUX,1101,1101
+12437,Secunderabad Rajdhani Express,Raj,UP,4,MJRI,1109,1109
+12437,Secunderabad Rajdhani Express,Raj,UP,5,WRR,1119,1119
+12437,Secunderabad Rajdhani Express,Raj,UP,6,CKNI,1127,1127
+12437,Secunderabad Rajdhani Express,Raj,UP,7,NGI,1136,1136
+12437,Secunderabad Rajdhani Express,Raj,UP,8,HGT,1149,1149
+12437,Secunderabad Rajdhani Express,Raj,UP,9,SNN,1162,1162
+12437,Secunderabad Rajdhani Express,Raj,UP,10,BPK,1167,1167
+12437,Secunderabad Rajdhani Express,Raj,UP,11,SEGM,1176,1176
+12438,Secunderabad Rajdhani Express,Raj,DN,0,SEGM,396,396
+12438,Secunderabad Rajdhani Express,Raj,DN,1,BPK,404,404
+12438,Secunderabad Rajdhani Express,Raj,DN,2,SNN,409,409
+12438,Secunderabad Rajdhani Express,Raj,DN,3,HGT,422,422
+12438,Secunderabad Rajdhani Express,Raj,DN,4,NGI,435,435
+12438,Secunderabad Rajdhani Express,Raj,DN,5,CKNI,444,444
+12438,Secunderabad Rajdhani Express,Raj,DN,6,WRR,453,453
+12438,Secunderabad Rajdhani Express,Raj,DN,7,MJRI,463,463
+12438,Secunderabad Rajdhani Express,Raj,DN,8,BUX,470,470
+12438,Secunderabad Rajdhani Express,Raj,DN,9,TAE,478,478
+12438,Secunderabad Rajdhani Express,Raj,DN,10,CD,490,490
+12438,Secunderabad Rajdhani Express,Raj,DN,11,BPQ,501,501
+12493,Bangalore-Hazrat Nizammudin Rajdhani Express,Raj,UP,0,BPQ,759,759
+12493,Bangalore-Hazrat Nizammudin Rajdhani Express,Raj,UP,1,CD,770,770
+12493,Bangalore-Hazrat Nizammudin Rajdhani Express,Raj,UP,2,TAE,782,782
+12493,Bangalore-Hazrat Nizammudin Rajdhani Express,Raj,UP,3,BUX,790,790
+12493,Bangalore-Hazrat Nizammudin Rajdhani Express,Raj,UP,4,MJRI,798,798
+12493,Bangalore-Hazrat Nizammudin Rajdhani Express,Raj,UP,5,WRR,808,808
+12493,Bangalore-Hazrat Nizammudin Rajdhani Express,Raj,UP,6,CKNI,816,816
+12493,Bangalore-Hazrat Nizammudin Rajdhani Express,Raj,UP,7,NGI,826,826
+12493,Bangalore-Hazrat Nizammudin Rajdhani Express,Raj,UP,8,HGT,839,839
+12493,Bangalore-Hazrat Nizammudin Rajdhani Express,Raj,UP,9,SNN,852,852
+12493,Bangalore-Hazrat Nizammudin Rajdhani Express,Raj,UP,10,BPK,857,857
+12493,Bangalore-Hazrat Nizammudin Rajdhani Express,Raj,UP,11,SEGM,866,866
+12494,Hazrat Nizamuddin-Bangalore Rajdhani Express,Raj,DN,0,SEGM,684,684
+12494,Hazrat Nizamuddin-Bangalore Rajdhani Express,Raj,DN,1,BPK,692,692
+12494,Hazrat Nizamuddin-Bangalore Rajdhani Express,Raj,DN,2,SNN,697,697
+12494,Hazrat Nizamuddin-Bangalore Rajdhani Express,Raj,DN,3,HGT,709,709
+12494,Hazrat Nizamuddin-Bangalore Rajdhani Express,Raj,DN,4,NGI,722,722
+12494,Hazrat Nizamuddin-Bangalore Rajdhani Express,Raj,DN,5,CKNI,731,731
+12494,Hazrat Nizamuddin-Bangalore Rajdhani Express,Raj,DN,6,WRR,740,740
+12494,Hazrat Nizamuddin-Bangalore Rajdhani Express,Raj,DN,7,MJRI,749,749
+12494,Hazrat Nizamuddin-Bangalore Rajdhani Express,Raj,DN,8,BUX,757,757
+12494,Hazrat Nizamuddin-Bangalore Rajdhani Express,Raj,DN,9,TAE,764,764
+12494,Hazrat Nizamuddin-Bangalore Rajdhani Express,Raj,DN,10,CD,775,775
+12494,Hazrat Nizamuddin-Bangalore Rajdhani Express,Raj,DN,11,BPQ,786,786
+12511,Rapti Sagar Express,SF,DN,0,SEGM,320,320
+12511,Rapti Sagar Express,SF,DN,1,BPK,328,328
+12511,Rapti Sagar Express,SF,DN,2,SNN,333,333
+12511,Rapti Sagar Express,SF,DN,3,HGT,348,350
+12511,Rapti Sagar Express,SF,DN,4,NGI,363,363
+12511,Rapti Sagar Express,SF,DN,5,CKNI,373,373
+12511,Rapti Sagar Express,SF,DN,6,WRR,381,381
+12511,Rapti Sagar Express,SF,DN,7,MJRI,391,391
+12511,Rapti Sagar Express,SF,DN,8,BUX,399,399
+12511,Rapti Sagar Express,SF,DN,9,TAE,406,406
+12511,Rapti Sagar Express,SF,DN,10,CD,416,418
+12511,Rapti Sagar Express,SF,DN,11,BPQ,485,515
+12512,Rapti Sagar Expres,SF,UP,0,BPQ,795,795
+12512,Rapti Sagar Expres,SF,UP,1,CD,814,815
+12512,Rapti Sagar Expres,SF,UP,2,TAE,825,825
+12512,Rapti Sagar Expres,SF,UP,3,BUX,832,832
+12512,Rapti Sagar Expres,SF,UP,4,MJRI,839,839
+12512,Rapti Sagar Expres,SF,UP,5,WRR,848,848
+12512,Rapti Sagar Expres,SF,UP,6,CKNI,855,855
+12512,Rapti Sagar Expres,SF,UP,7,NGI,864,864
+12512,Rapti Sagar Expres,SF,UP,8,HGT,874,875
+12512,Rapti Sagar Expres,SF,UP,9,SNN,895,895
+12512,Rapti Sagar Expres,SF,UP,10,BPK,902,902
+12512,Rapti Sagar Expres,SF,UP,11,SEGM,919,920
+12521,Raptisagar Express,SF,DN,0,SEGM,320,320
+12521,Raptisagar Express,SF,DN,1,BPK,328,328
+12521,Raptisagar Express,SF,DN,2,SNN,333,333
+12521,Raptisagar Express,SF,DN,3,HGT,349,350
+12521,Raptisagar Express,SF,DN,4,NGI,363,363
+12521,Raptisagar Express,SF,DN,5,CKNI,373,373
+12521,Raptisagar Express,SF,DN,6,WRR,381,381
+12521,Raptisagar Express,SF,DN,7,MJRI,391,391
+12521,Raptisagar Express,SF,DN,8,BUX,399,399
+12521,Raptisagar Express,SF,DN,9,TAE,406,406
+12521,Raptisagar Express,SF,DN,10,CD,417,418
+12521,Raptisagar Express,SF,DN,11,BPQ,485,515
+12522,Raptisagar Express,SF,UP,0,BPQ,795,795
+12522,Raptisagar Express,SF,UP,1,CD,814,815
+12522,Raptisagar Express,SF,UP,2,TAE,825,825
+12522,Raptisagar Express,SF,UP,3,BUX,832,832
+12522,Raptisagar Express,SF,UP,4,MJRI,839,839
+12522,Raptisagar Express,SF,UP,5,WRR,848,848
+12522,Raptisagar Express,SF,UP,6,CKNI,855,855
+12522,Raptisagar Express,SF,UP,7,NGI,864,864
+12522,Raptisagar Express,SF,UP,8,HGT,874,875
+12522,Raptisagar Express,SF,UP,9,SNN,895,895
+12522,Raptisagar Express,SF,UP,10,BPK,902,902
+12522,Raptisagar Express,SF,UP,11,SEGM,919,920
+12539,YESVANTPUR - LUCKNOW SF Exp,SF,UP,0,BPQ,370,370
+12539,YESVANTPUR - LUCKNOW SF Exp,SF,UP,1,CD,386,386
+12539,YESVANTPUR - LUCKNOW SF Exp,SF,UP,2,TAE,404,404
+12539,YESVANTPUR - LUCKNOW SF Exp,SF,UP,3,BUX,416,416
+12539,YESVANTPUR - LUCKNOW SF Exp,SF,UP,4,MJRI,427,427
+12539,YESVANTPUR - LUCKNOW SF Exp,SF,UP,5,WRR,442,442
+12539,YESVANTPUR - LUCKNOW SF Exp,SF,UP,6,CKNI,455,455
+12539,YESVANTPUR - LUCKNOW SF Exp,SF,UP,7,NGI,469,469
+12539,YESVANTPUR - LUCKNOW SF Exp,SF,UP,8,HGT,489,489
+12539,YESVANTPUR - LUCKNOW SF Exp,SF,UP,9,SNN,508,508
+12539,YESVANTPUR - LUCKNOW SF Exp,SF,UP,10,BPK,516,516
+12539,YESVANTPUR - LUCKNOW SF Exp,SF,UP,11,SEGM,528,528
+12540,LUCKNOW - YESVANTPUR SF Exp,SF,DN,0,SEGM,1072,1072
+12540,LUCKNOW - YESVANTPUR SF Exp,SF,DN,1,BPK,1080,1080
+12540,LUCKNOW - YESVANTPUR SF Exp,SF,DN,2,SNN,1085,1085
+12540,LUCKNOW - YESVANTPUR SF Exp,SF,DN,3,HGT,1099,1099
+12540,LUCKNOW - YESVANTPUR SF Exp,SF,DN,4,NGI,1112,1112
+12540,LUCKNOW - YESVANTPUR SF Exp,SF,DN,5,CKNI,1122,1122
+12540,LUCKNOW - YESVANTPUR SF Exp,SF,DN,6,WRR,1130,1130
+12540,LUCKNOW - YESVANTPUR SF Exp,SF,DN,7,MJRI,1140,1140
+12540,LUCKNOW - YESVANTPUR SF Exp,SF,DN,8,BUX,1148,1148
+12540,LUCKNOW - YESVANTPUR SF Exp,SF,DN,9,TAE,1156,1156
+12540,LUCKNOW - YESVANTPUR SF Exp,SF,DN,10,CD,1168,1168
+12540,LUCKNOW - YESVANTPUR SF Exp,SF,DN,11,BPQ,1180,1200
+12577,DARBHANGA - MYSORE BAGMATI SF Exp,SF,DN,0,SEGM,1198,1198
+12577,DARBHANGA - MYSORE BAGMATI SF Exp,SF,DN,1,BPK,1208,1208
+12577,DARBHANGA - MYSORE BAGMATI SF Exp,SF,DN,2,SNN,1213,1213
+12577,DARBHANGA - MYSORE BAGMATI SF Exp,SF,DN,3,HGT,1228,1228
+12577,DARBHANGA - MYSORE BAGMATI SF Exp,SF,DN,4,NGI,1244,1244
+12577,DARBHANGA - MYSORE BAGMATI SF Exp,SF,DN,5,CKNI,1255,1255
+12577,DARBHANGA - MYSORE BAGMATI SF Exp,SF,DN,6,WRR,1264,1264
+12577,DARBHANGA - MYSORE BAGMATI SF Exp,SF,DN,7,MJRI,1276,1276
+12577,DARBHANGA - MYSORE BAGMATI SF Exp,SF,DN,8,BUX,1284,1284
+12577,DARBHANGA - MYSORE BAGMATI SF Exp,SF,DN,9,TAE,1293,1293
+12577,DARBHANGA - MYSORE BAGMATI SF Exp,SF,DN,10,CD,1309,1310
+12577,DARBHANGA - MYSORE BAGMATI SF Exp,SF,DN,11,BPQ,1360,1370
+12578,MYSORE - DARBHANGA BAGMATI SF Exp,SF,UP,0,BPQ,370,370
+12578,MYSORE - DARBHANGA BAGMATI SF Exp,SF,UP,1,CD,386,389
+12578,MYSORE - DARBHANGA BAGMATI SF Exp,SF,UP,2,TAE,402,402
+12578,MYSORE - DARBHANGA BAGMATI SF Exp,SF,UP,3,BUX,410,410
+12578,MYSORE - DARBHANGA BAGMATI SF Exp,SF,UP,4,MJRI,419,419
+12578,MYSORE - DARBHANGA BAGMATI SF Exp,SF,UP,5,WRR,430,430
+12578,MYSORE - DARBHANGA BAGMATI SF Exp,SF,UP,6,CKNI,439,439
+12578,MYSORE - DARBHANGA BAGMATI SF Exp,SF,UP,7,NGI,449,449
+12578,MYSORE - DARBHANGA BAGMATI SF Exp,SF,UP,8,HGT,464,464
+12578,MYSORE - DARBHANGA BAGMATI SF Exp,SF,UP,9,SNN,478,478
+12578,MYSORE - DARBHANGA BAGMATI SF Exp,SF,UP,10,BPK,484,484
+12578,MYSORE - DARBHANGA BAGMATI SF Exp,SF,UP,11,SEGM,494,496
+12589,Gorakhpur-Secunderabad Express,SF,DN,0,SEGM,320,320
+12589,Gorakhpur-Secunderabad Express,SF,DN,1,BPK,328,328
+12589,Gorakhpur-Secunderabad Express,SF,DN,2,SNN,333,333
+12589,Gorakhpur-Secunderabad Express,SF,DN,3,HGT,348,350
+12589,Gorakhpur-Secunderabad Express,SF,DN,4,NGI,380,380
+12589,Gorakhpur-Secunderabad Express,SF,DN,5,CKNI,401,401
+12589,Gorakhpur-Secunderabad Express,SF,DN,6,WRR,419,419
+12589,Gorakhpur-Secunderabad Express,SF,DN,7,MJRI,442,442
+12589,Gorakhpur-Secunderabad Express,SF,DN,8,BUX,459,459
+12589,Gorakhpur-Secunderabad Express,SF,DN,9,TAE,476,476
+12589,Gorakhpur-Secunderabad Express,SF,DN,10,CD,498,500
+12589,Gorakhpur-Secunderabad Express,SF,DN,11,BPQ,540,550
+12590,Secunderabad - Gorakhpur Express,SF,UP,0,BPQ,815,815
+12590,Secunderabad - Gorakhpur Express,SF,UP,1,CD,834,835
+12590,Secunderabad - Gorakhpur Express,SF,UP,2,TAE,845,845
+12590,Secunderabad - Gorakhpur Express,SF,UP,3,BUX,852,852
+12590,Secunderabad - Gorakhpur Express,SF,UP,4,MJRI,858,858
+12590,Secunderabad - Gorakhpur Express,SF,UP,5,WRR,867,867
+12590,Secunderabad - Gorakhpur Express,SF,UP,6,CKNI,874,874
+12590,Secunderabad - Gorakhpur Express,SF,UP,7,NGI,882,882
+12590,Secunderabad - Gorakhpur Express,SF,UP,8,HGT,893,895
+12590,Secunderabad - Gorakhpur Express,SF,UP,9,SNN,912,912
+12590,Secunderabad - Gorakhpur Express,SF,UP,10,BPK,919,919
+12590,Secunderabad - Gorakhpur Express,SF,UP,11,SEGM,933,935
+12591,GORAKHPUR - YESVANTPUR SF Exp,SF,DN,0,SEGM,320,320
+12591,GORAKHPUR - YESVANTPUR SF Exp,SF,DN,1,BPK,328,328
+12591,GORAKHPUR - YESVANTPUR SF Exp,SF,DN,2,SNN,333,333
+12591,GORAKHPUR - YESVANTPUR SF Exp,SF,DN,3,HGT,348,350
+12591,GORAKHPUR - YESVANTPUR SF Exp,SF,DN,4,NGI,379,379
+12591,GORAKHPUR - YESVANTPUR SF Exp,SF,DN,5,CKNI,400,400
+12591,GORAKHPUR - YESVANTPUR SF Exp,SF,DN,6,WRR,419,419
+12591,GORAKHPUR - YESVANTPUR SF Exp,SF,DN,7,MJRI,441,441
+12591,GORAKHPUR - YESVANTPUR SF Exp,SF,DN,8,BUX,458,458
+12591,GORAKHPUR - YESVANTPUR SF Exp,SF,DN,9,TAE,475,475
+12591,GORAKHPUR - YESVANTPUR SF Exp,SF,DN,10,CD,498,500
+12591,GORAKHPUR - YESVANTPUR SF Exp,SF,DN,11,BPQ,540,550
+12592,YESVANTPUR - GORAKHPUR SF Exp,SF,UP,0,BPQ,815,815
+12592,YESVANTPUR - GORAKHPUR SF Exp,SF,UP,1,CD,834,835
+12592,YESVANTPUR - GORAKHPUR SF Exp,SF,UP,2,TAE,845,845
+12592,YESVANTPUR - GORAKHPUR SF Exp,SF,UP,3,BUX,852,852
+12592,YESVANTPUR - GORAKHPUR SF Exp,SF,UP,4,MJRI,859,859
+12592,YESVANTPUR - GORAKHPUR SF Exp,SF,UP,5,WRR,867,867
+12592,YESVANTPUR - GORAKHPUR SF Exp,SF,UP,6,CKNI,875,875
+12592,YESVANTPUR - GORAKHPUR SF Exp,SF,UP,7,NGI,883,883
+12592,YESVANTPUR - GORAKHPUR SF Exp,SF,UP,8,HGT,894,895
+12592,YESVANTPUR - GORAKHPUR SF Exp,SF,UP,9,SNN,912,912
+12592,YESVANTPUR - GORAKHPUR SF Exp,SF,UP,10,BPK,919,919
+12592,YESVANTPUR - GORAKHPUR SF Exp,SF,UP,11,SEGM,934,935
+12611,Chennai Central-H.Nizamuddin Garib Rath Express,GR,UP,0,BPQ,1080,1080
+12611,Chennai Central-H.Nizamuddin Garib Rath Express,GR,UP,1,CD,1090,1090
+12611,Chennai Central-H.Nizamuddin Garib Rath Express,GR,UP,2,TAE,1101,1101
+12611,Chennai Central-H.Nizamuddin Garib Rath Express,GR,UP,3,BUX,1108,1108
+12611,Chennai Central-H.Nizamuddin Garib Rath Express,GR,UP,4,MJRI,1115,1115
+12611,Chennai Central-H.Nizamuddin Garib Rath Express,GR,UP,5,WRR,1124,1124
+12611,Chennai Central-H.Nizamuddin Garib Rath Express,GR,UP,6,CKNI,1132,1132
+12611,Chennai Central-H.Nizamuddin Garib Rath Express,GR,UP,7,NGI,1141,1141
+12611,Chennai Central-H.Nizamuddin Garib Rath Express,GR,UP,8,HGT,1153,1153
+12611,Chennai Central-H.Nizamuddin Garib Rath Express,GR,UP,9,SNN,1165,1165
+12611,Chennai Central-H.Nizamuddin Garib Rath Express,GR,UP,10,BPK,1170,1170
+12611,Chennai Central-H.Nizamuddin Garib Rath Express,GR,UP,11,SEGM,1178,1178
+12612,H Nizamuddin-Chennai Garib Rath Express,GR,DN,0,SEGM,395,395
+12612,H Nizamuddin-Chennai Garib Rath Express,GR,DN,1,BPK,403,403
+12612,H Nizamuddin-Chennai Garib Rath Express,GR,DN,2,SNN,408,408
+12612,H Nizamuddin-Chennai Garib Rath Express,GR,DN,3,HGT,421,421
+12612,H Nizamuddin-Chennai Garib Rath Express,GR,DN,4,NGI,435,435
+12612,H Nizamuddin-Chennai Garib Rath Express,GR,DN,5,CKNI,444,444
+12612,H Nizamuddin-Chennai Garib Rath Express,GR,DN,6,WRR,452,452
+12612,H Nizamuddin-Chennai Garib Rath Express,GR,DN,7,MJRI,462,462
+12612,H Nizamuddin-Chennai Garib Rath Express,GR,DN,8,BUX,470,470
+12612,H Nizamuddin-Chennai Garib Rath Express,GR,DN,9,TAE,477,477
+12612,H Nizamuddin-Chennai Garib Rath Express,GR,DN,10,CD,489,489
+12612,H Nizamuddin-Chennai Garib Rath Express,GR,DN,11,BPQ,500,510
+12615,Grand Trunk (GT) Express,SF,UP,0,BPQ,535,535
+12615,Grand Trunk (GT) Express,SF,UP,1,CD,554,555
+12615,Grand Trunk (GT) Express,SF,UP,2,TAE,566,566
+12615,Grand Trunk (GT) Express,SF,UP,3,BUX,573,573
+12615,Grand Trunk (GT) Express,SF,UP,4,MJRI,580,580
+12615,Grand Trunk (GT) Express,SF,UP,5,WRR,590,590
+12615,Grand Trunk (GT) Express,SF,UP,6,CKNI,597,597
+12615,Grand Trunk (GT) Express,SF,UP,7,NGI,606,606
+12615,Grand Trunk (GT) Express,SF,UP,8,HGT,617,618
+12615,Grand Trunk (GT) Express,SF,UP,9,SNN,636,636
+12615,Grand Trunk (GT) Express,SF,UP,10,BPK,643,643
+12615,Grand Trunk (GT) Express,SF,UP,11,SEGM,659,660
+12616,GrandTrunk Express,SF,DN,0,SEGM,814,814
+12616,GrandTrunk Express,SF,DN,1,BPK,822,822
+12616,GrandTrunk Express,SF,DN,2,SNN,827,827
+12616,GrandTrunk Express,SF,DN,3,HGT,842,844
+12616,GrandTrunk Express,SF,DN,4,NGI,857,857
+12616,GrandTrunk Express,SF,DN,5,CKNI,866,866
+12616,GrandTrunk Express,SF,DN,6,WRR,875,875
+12616,GrandTrunk Express,SF,DN,7,MJRI,884,884
+12616,GrandTrunk Express,SF,DN,8,BUX,892,892
+12616,GrandTrunk Express,SF,DN,9,TAE,899,899
+12616,GrandTrunk Express,SF,DN,10,CD,909,911
+12616,GrandTrunk Express,SF,DN,11,BPQ,955,965
+12621,Tamil Nadu Express,SF,UP,0,BPQ,670,670
+12621,Tamil Nadu Express,SF,UP,1,CD,682,682
+12621,Tamil Nadu Express,SF,UP,2,TAE,695,695
+12621,Tamil Nadu Express,SF,UP,3,BUX,703,703
+12621,Tamil Nadu Express,SF,UP,4,MJRI,711,711
+12621,Tamil Nadu Express,SF,UP,5,WRR,722,722
+12621,Tamil Nadu Express,SF,UP,6,CKNI,731,731
+12621,Tamil Nadu Express,SF,UP,7,NGI,741,741
+12621,Tamil Nadu Express,SF,UP,8,HGT,755,755
+12621,Tamil Nadu Express,SF,UP,9,SNN,769,769
+12621,Tamil Nadu Express,SF,UP,10,BPK,775,775
+12621,Tamil Nadu Express,SF,UP,11,SEGM,784,784
+12622,Tamil Nadu Express,SF,DN,0,SEGM,934,934
+12622,Tamil Nadu Express,SF,DN,1,BPK,943,943
+12622,Tamil Nadu Express,SF,DN,2,SNN,948,948
+12622,Tamil Nadu Express,SF,DN,3,HGT,962,962
+12622,Tamil Nadu Express,SF,DN,4,NGI,976,976
+12622,Tamil Nadu Express,SF,DN,5,CKNI,985,985
+12622,Tamil Nadu Express,SF,DN,6,WRR,994,994
+12622,Tamil Nadu Express,SF,DN,7,MJRI,1005,1005
+12622,Tamil Nadu Express,SF,DN,8,BUX,1013,1013
+12622,Tamil Nadu Express,SF,DN,9,TAE,1021,1021
+12622,Tamil Nadu Express,SF,DN,10,CD,1033,1033
+12622,Tamil Nadu Express,SF,DN,11,BPQ,1045,1055
+12625,Kerala Express,SF,UP,0,BPQ,1030,1030
+12625,Kerala Express,SF,UP,1,CD,1042,1042
+12625,Kerala Express,SF,UP,2,TAE,1054,1054
+12625,Kerala Express,SF,UP,3,BUX,1063,1063
+12625,Kerala Express,SF,UP,4,MJRI,1071,1071
+12625,Kerala Express,SF,UP,5,WRR,1082,1082
+12625,Kerala Express,SF,UP,6,CKNI,1091,1091
+12625,Kerala Express,SF,UP,7,NGI,1101,1101
+12625,Kerala Express,SF,UP,8,HGT,1115,1115
+12625,Kerala Express,SF,UP,9,SNN,1129,1129
+12625,Kerala Express,SF,UP,10,BPK,1135,1135
+12625,Kerala Express,SF,UP,11,SEGM,1145,1146
+12626,Kerala Express,SF,DN,0,SEGM,303,303
+12626,Kerala Express,SF,DN,1,BPK,315,315
+12626,Kerala Express,SF,DN,2,SNN,322,322
+12626,Kerala Express,SF,DN,3,HGT,341,341
+12626,Kerala Express,SF,DN,4,NGI,360,360
+12626,Kerala Express,SF,DN,5,CKNI,373,373
+12626,Kerala Express,SF,DN,6,WRR,385,385
+12626,Kerala Express,SF,DN,7,MJRI,399,399
+12626,Kerala Express,SF,DN,8,BUX,411,411
+12626,Kerala Express,SF,DN,9,TAE,421,421
+12626,Kerala Express,SF,DN,10,CD,438,438
+12626,Kerala Express,SF,DN,11,BPQ,457,467
+12641,KANYAKUMARI - D H NIZAMUDDIN Thirukkural Exp,SF,UP,0,BPQ,1395,1395
+12641,KANYAKUMARI - D H NIZAMUDDIN Thirukkural Exp,SF,UP,1,CD,1406,1406
+12641,KANYAKUMARI - D H NIZAMUDDIN Thirukkural Exp,SF,UP,2,TAE,1417,1417
+12641,KANYAKUMARI - D H NIZAMUDDIN Thirukkural Exp,SF,UP,3,BUX,1425,1425
+12641,KANYAKUMARI - D H NIZAMUDDIN Thirukkural Exp,SF,UP,4,MJRI,1433,1433
+12641,KANYAKUMARI - D H NIZAMUDDIN Thirukkural Exp,SF,UP,5,WRR,1442,1442
+12641,KANYAKUMARI - D H NIZAMUDDIN Thirukkural Exp,SF,UP,6,CKNI,1451,1451
+12641,KANYAKUMARI - D H NIZAMUDDIN Thirukkural Exp,SF,UP,7,NGI,1460,1460
+12641,KANYAKUMARI - D H NIZAMUDDIN Thirukkural Exp,SF,UP,8,HGT,1473,1473
+12641,KANYAKUMARI - D H NIZAMUDDIN Thirukkural Exp,SF,UP,9,SNN,1486,1486
+12641,KANYAKUMARI - D H NIZAMUDDIN Thirukkural Exp,SF,UP,10,BPK,1491,1491
+12641,KANYAKUMARI - D H NIZAMUDDIN Thirukkural Exp,SF,UP,11,SEGM,1499,1499
+12642,D H NIZAMUDDIN - KANYAKUMARI Thirukkural Exp,SF,DN,0,SEGM,42,42
+12642,D H NIZAMUDDIN - KANYAKUMARI Thirukkural Exp,SF,DN,1,BPK,52,52
+12642,D H NIZAMUDDIN - KANYAKUMARI Thirukkural Exp,SF,DN,2,SNN,59,59
+12642,D H NIZAMUDDIN - KANYAKUMARI Thirukkural Exp,SF,DN,3,HGT,75,75
+12642,D H NIZAMUDDIN - KANYAKUMARI Thirukkural Exp,SF,DN,4,NGI,92,92
+12642,D H NIZAMUDDIN - KANYAKUMARI Thirukkural Exp,SF,DN,5,CKNI,104,104
+12642,D H NIZAMUDDIN - KANYAKUMARI Thirukkural Exp,SF,DN,6,WRR,114,114
+12642,D H NIZAMUDDIN - KANYAKUMARI Thirukkural Exp,SF,DN,7,MJRI,127,127
+12642,D H NIZAMUDDIN - KANYAKUMARI Thirukkural Exp,SF,DN,8,BUX,136,136
+12642,D H NIZAMUDDIN - KANYAKUMARI Thirukkural Exp,SF,DN,9,TAE,146,146
+12642,D H NIZAMUDDIN - KANYAKUMARI Thirukkural Exp,SF,DN,10,CD,161,161
+12642,D H NIZAMUDDIN - KANYAKUMARI Thirukkural Exp,SF,DN,11,BPQ,175,185
+12643,Swarna Jayanthi Express,SF,UP,0,BPQ,1285,1285
+12643,Swarna Jayanthi Express,SF,UP,1,CD,1297,1297
+12643,Swarna Jayanthi Express,SF,UP,2,TAE,1309,1309
+12643,Swarna Jayanthi Express,SF,UP,3,BUX,1317,1317
+12643,Swarna Jayanthi Express,SF,UP,4,MJRI,1325,1325
+12643,Swarna Jayanthi Express,SF,UP,5,WRR,1335,1335
+12643,Swarna Jayanthi Express,SF,UP,6,CKNI,1344,1344
+12643,Swarna Jayanthi Express,SF,UP,7,NGI,1354,1354
+12643,Swarna Jayanthi Express,SF,UP,8,HGT,1368,1368
+12643,Swarna Jayanthi Express,SF,UP,9,SNN,1382,1382
+12643,Swarna Jayanthi Express,SF,UP,10,BPK,1387,1387
+12643,Swarna Jayanthi Express,SF,UP,11,SEGM,1396,1396
+12644,Swarna Jayanti Express,SF,DN,0,SEGM,42,42
+12644,Swarna Jayanti Express,SF,DN,1,BPK,52,52
+12644,Swarna Jayanti Express,SF,DN,2,SNN,59,59
+12644,Swarna Jayanti Express,SF,DN,3,HGT,75,75
+12644,Swarna Jayanti Express,SF,DN,4,NGI,92,92
+12644,Swarna Jayanti Express,SF,DN,5,CKNI,104,104
+12644,Swarna Jayanti Express,SF,DN,6,WRR,114,114
+12644,Swarna Jayanti Express,SF,DN,7,MJRI,127,127
+12644,Swarna Jayanti Express,SF,DN,8,BUX,136,136
+12644,Swarna Jayanti Express,SF,DN,9,TAE,146,146
+12644,Swarna Jayanti Express,SF,DN,10,CD,161,161
+12644,Swarna Jayanti Express,SF,DN,11,BPQ,175,185
+12645,Millennium Expres,SF,UP,0,BPQ,1285,1285
+12645,Millennium Expres,SF,UP,1,CD,1296,1296
+12645,Millennium Expres,SF,UP,2,TAE,1309,1309
+12645,Millennium Expres,SF,UP,3,BUX,1317,1317
+12645,Millennium Expres,SF,UP,4,MJRI,1325,1325
+12645,Millennium Expres,SF,UP,5,WRR,1335,1335
+12645,Millennium Expres,SF,UP,6,CKNI,1344,1344
+12645,Millennium Expres,SF,UP,7,NGI,1354,1354
+12645,Millennium Expres,SF,UP,8,HGT,1368,1368
+12645,Millennium Expres,SF,UP,9,SNN,1381,1381
+12645,Millennium Expres,SF,UP,10,BPK,1387,1387
+12645,Millennium Expres,SF,UP,11,SEGM,1395,1395
+12646,Millennium Express,SF,DN,0,SEGM,42,42
+12646,Millennium Express,SF,DN,1,BPK,52,52
+12646,Millennium Express,SF,DN,2,SNN,59,59
+12646,Millennium Express,SF,DN,3,HGT,75,75
+12646,Millennium Express,SF,DN,4,NGI,92,92
+12646,Millennium Express,SF,DN,5,CKNI,104,104
+12646,Millennium Express,SF,DN,6,WRR,114,114
+12646,Millennium Express,SF,DN,7,MJRI,127,127
+12646,Millennium Express,SF,DN,8,BUX,136,136
+12646,Millennium Express,SF,DN,9,TAE,146,146
+12646,Millennium Express,SF,DN,10,CD,161,161
+12646,Millennium Express,SF,DN,11,BPQ,175,185
+12647,Kongu Express,SF,UP,0,BPQ,1055,1055
+12647,Kongu Express,SF,UP,1,CD,1068,1068
+12647,Kongu Express,SF,UP,2,TAE,1083,1083
+12647,Kongu Express,SF,UP,3,BUX,1092,1092
+12647,Kongu Express,SF,UP,4,MJRI,1101,1101
+12647,Kongu Express,SF,UP,5,WRR,1113,1113
+12647,Kongu Express,SF,UP,6,CKNI,1124,1124
+12647,Kongu Express,SF,UP,7,NGI,1135,1135
+12647,Kongu Express,SF,UP,8,HGT,1151,1151
+12647,Kongu Express,SF,UP,9,SNN,1167,1167
+12647,Kongu Express,SF,UP,10,BPK,1173,1173
+12647,Kongu Express,SF,UP,11,SEGM,1184,1184
+12648,Kongu Express,SF,DN,0,SEGM,185,185
+12648,Kongu Express,SF,DN,1,BPK,195,195
+12648,Kongu Express,SF,DN,2,SNN,201,201
+12648,Kongu Express,SF,DN,3,HGT,217,217
+12648,Kongu Express,SF,DN,4,NGI,234,234
+12648,Kongu Express,SF,DN,5,CKNI,245,245
+12648,Kongu Express,SF,DN,6,WRR,256,256
+12648,Kongu Express,SF,DN,7,MJRI,268,268
+12648,Kongu Express,SF,DN,8,BUX,277,277
+12648,Kongu Express,SF,DN,9,TAE,287,287
+12648,Kongu Express,SF,DN,10,CD,301,301
+12648,Kongu Express,SF,DN,11,BPQ,315,325
+12649,Karnataka Sampark Kranti Express,SKr,UP,0,BPQ,842,842
+12649,Karnataka Sampark Kranti Express,SKr,UP,1,CD,854,854
+12649,Karnataka Sampark Kranti Express,SKr,UP,2,TAE,867,867
+12649,Karnataka Sampark Kranti Express,SKr,UP,3,BUX,875,875
+12649,Karnataka Sampark Kranti Express,SKr,UP,4,MJRI,884,884
+12649,Karnataka Sampark Kranti Express,SKr,UP,5,WRR,895,895
+12649,Karnataka Sampark Kranti Express,SKr,UP,6,CKNI,904,904
+12649,Karnataka Sampark Kranti Express,SKr,UP,7,NGI,914,914
+12649,Karnataka Sampark Kranti Express,SKr,UP,8,HGT,929,929
+12649,Karnataka Sampark Kranti Express,SKr,UP,9,SNN,944,944
+12649,Karnataka Sampark Kranti Express,SKr,UP,10,BPK,949,949
+12649,Karnataka Sampark Kranti Express,SKr,UP,11,SEGM,958,958
+12650,Karnataka Sampark Kranti Express,SKr,DN,0,SEGM,1409,1409
+12650,Karnataka Sampark Kranti Express,SKr,DN,1,BPK,1418,1418
+12650,Karnataka Sampark Kranti Express,SKr,DN,2,SNN,1424,1424
+12650,Karnataka Sampark Kranti Express,SKr,DN,3,HGT,1438,1438
+12650,Karnataka Sampark Kranti Express,SKr,DN,4,NGI,1454,1454
+12650,Karnataka Sampark Kranti Express,SKr,DN,5,CKNI,1464,1464
+12650,Karnataka Sampark Kranti Express,SKr,DN,6,WRR,1474,1474
+12650,Karnataka Sampark Kranti Express,SKr,DN,7,MJRI,1485,1485
+12650,Karnataka Sampark Kranti Express,SKr,DN,8,BUX,1494,1494
+12650,Karnataka Sampark Kranti Express,SKr,DN,9,TAE,1502,1502
+12650,Karnataka Sampark Kranti Express,SKr,DN,10,CD,1515,1515
+12650,Karnataka Sampark Kranti Express,SKr,DN,11,BPQ,1528,1528
+12651,MADURAI - DELHI H NIZAMUDDIN Tamil Nadu S Kranti,SKr,UP,0,BPQ,1374,1374
+12651,MADURAI - DELHI H NIZAMUDDIN Tamil Nadu S Kranti,SKr,UP,1,CD,1387,1387
+12651,MADURAI - DELHI H NIZAMUDDIN Tamil Nadu S Kranti,SKr,UP,2,TAE,1400,1400
+12651,MADURAI - DELHI H NIZAMUDDIN Tamil Nadu S Kranti,SKr,UP,3,BUX,1408,1408
+12651,MADURAI - DELHI H NIZAMUDDIN Tamil Nadu S Kranti,SKr,UP,4,MJRI,1417,1417
+12651,MADURAI - DELHI H NIZAMUDDIN Tamil Nadu S Kranti,SKr,UP,5,WRR,1428,1428
+12651,MADURAI - DELHI H NIZAMUDDIN Tamil Nadu S Kranti,SKr,UP,6,CKNI,1438,1438
+12651,MADURAI - DELHI H NIZAMUDDIN Tamil Nadu S Kranti,SKr,UP,7,NGI,1448,1448
+12651,MADURAI - DELHI H NIZAMUDDIN Tamil Nadu S Kranti,SKr,UP,8,HGT,1463,1463
+12651,MADURAI - DELHI H NIZAMUDDIN Tamil Nadu S Kranti,SKr,UP,9,SNN,1478,1478
+12651,MADURAI - DELHI H NIZAMUDDIN Tamil Nadu S Kranti,SKr,UP,10,BPK,1484,1484
+12651,MADURAI - DELHI H NIZAMUDDIN Tamil Nadu S Kranti,SKr,UP,11,SEGM,1493,1493
+12652,DELHI H NIZAMUDDIN - MADURAI Tamil Nadu S Kranti,SKr,DN,0,SEGM,87,87
+12652,DELHI H NIZAMUDDIN - MADURAI Tamil Nadu S Kranti,SKr,DN,1,BPK,97,97
+12652,DELHI H NIZAMUDDIN - MADURAI Tamil Nadu S Kranti,SKr,DN,2,SNN,103,103
+12652,DELHI H NIZAMUDDIN - MADURAI Tamil Nadu S Kranti,SKr,DN,3,HGT,118,118
+12652,DELHI H NIZAMUDDIN - MADURAI Tamil Nadu S Kranti,SKr,DN,4,NGI,134,134
+12652,DELHI H NIZAMUDDIN - MADURAI Tamil Nadu S Kranti,SKr,DN,5,CKNI,145,145
+12652,DELHI H NIZAMUDDIN - MADURAI Tamil Nadu S Kranti,SKr,DN,6,WRR,155,155
+12652,DELHI H NIZAMUDDIN - MADURAI Tamil Nadu S Kranti,SKr,DN,7,MJRI,167,167
+12652,DELHI H NIZAMUDDIN - MADURAI Tamil Nadu S Kranti,SKr,DN,8,BUX,176,176
+12652,DELHI H NIZAMUDDIN - MADURAI Tamil Nadu S Kranti,SKr,DN,9,TAE,185,185
+12652,DELHI H NIZAMUDDIN - MADURAI Tamil Nadu S Kranti,SKr,DN,10,CD,199,199
+12652,DELHI H NIZAMUDDIN - MADURAI Tamil Nadu S Kranti,SKr,DN,11,BPQ,212,212
+12655,Navjeevan Express,SF,DN,0,SEGM,1360,1360
+12655,Navjeevan Express,SF,DN,1,BPK,1369,1369
+12655,Navjeevan Express,SF,DN,2,SNN,1374,1374
+12655,Navjeevan Express,SF,DN,3,HGT,1387,1389
+12655,Navjeevan Express,SF,DN,4,NGI,1402,1402
+12655,Navjeevan Express,SF,DN,5,CKNI,1412,1412
+12655,Navjeevan Express,SF,DN,6,WRR,1419,1421
+12655,Navjeevan Express,SF,DN,7,MJRI,1428,1428
+12655,Navjeevan Express,SF,DN,8,BUX,1434,1434
+12655,Navjeevan Express,SF,DN,9,TAE,1439,1439
+12655,Navjeevan Express,SF,DN,10,CD,1448,1450
+12655,Navjeevan Express,SF,DN,11,BPQ,1515,1525
+12656,Navajivan Express,SF,UP,0,BPQ,20,20
+12656,Navajivan Express,SF,UP,1,CD,38,39
+12656,Navajivan Express,SF,UP,2,TAE,52,52
+12656,Navajivan Express,SF,UP,3,BUX,60,60
+12656,Navajivan Express,SF,UP,4,MJRI,69,69
+12656,Navajivan Express,SF,UP,5,WRR,79,80
+12656,Navajivan Express,SF,UP,6,CKNI,86,86
+12656,Navajivan Express,SF,UP,7,NGI,93,93
+12656,Navajivan Express,SF,UP,8,HGT,102,104
+12656,Navajivan Express,SF,UP,9,SNN,127,127
+12656,Navajivan Express,SF,UP,10,BPK,136,136
+12656,Navajivan Express,SF,UP,11,SEGM,150,150
+12669,CHENNAI CENTRAL - CHHAPRA Ganga Kaveri Exp,SF,UP,0,BPQ,500,500
+12669,CHENNAI CENTRAL - CHHAPRA Ganga Kaveri Exp,SF,UP,1,CD,518,520
+12669,CHENNAI CENTRAL - CHHAPRA Ganga Kaveri Exp,SF,UP,2,TAE,533,533
+12669,CHENNAI CENTRAL - CHHAPRA Ganga Kaveri Exp,SF,UP,3,BUX,541,541
+12669,CHENNAI CENTRAL - CHHAPRA Ganga Kaveri Exp,SF,UP,4,MJRI,549,549
+12669,CHENNAI CENTRAL - CHHAPRA Ganga Kaveri Exp,SF,UP,5,WRR,560,560
+12669,CHENNAI CENTRAL - CHHAPRA Ganga Kaveri Exp,SF,UP,6,CKNI,569,569
+12669,CHENNAI CENTRAL - CHHAPRA Ganga Kaveri Exp,SF,UP,7,NGI,579,579
+12669,CHENNAI CENTRAL - CHHAPRA Ganga Kaveri Exp,SF,UP,8,HGT,593,593
+12669,CHENNAI CENTRAL - CHHAPRA Ganga Kaveri Exp,SF,UP,9,SNN,607,607
+12669,CHENNAI CENTRAL - CHHAPRA Ganga Kaveri Exp,SF,UP,10,BPK,613,613
+12669,CHENNAI CENTRAL - CHHAPRA Ganga Kaveri Exp,SF,UP,11,SEGM,623,625
+12670,CHHAPRA - CHENNAI CENTRAL Ganga Kaveri Exp,SF,DN,0,SEGM,1245,1245
+12670,CHHAPRA - CHENNAI CENTRAL Ganga Kaveri Exp,SF,DN,1,BPK,1255,1255
+12670,CHHAPRA - CHENNAI CENTRAL Ganga Kaveri Exp,SF,DN,2,SNN,1261,1261
+12670,CHHAPRA - CHENNAI CENTRAL Ganga Kaveri Exp,SF,DN,3,HGT,1276,1276
+12670,CHHAPRA - CHENNAI CENTRAL Ganga Kaveri Exp,SF,DN,4,NGI,1292,1292
+12670,CHHAPRA - CHENNAI CENTRAL Ganga Kaveri Exp,SF,DN,5,CKNI,1303,1303
+12670,CHHAPRA - CHENNAI CENTRAL Ganga Kaveri Exp,SF,DN,6,WRR,1313,1313
+12670,CHHAPRA - CHENNAI CENTRAL Ganga Kaveri Exp,SF,DN,7,MJRI,1325,1325
+12670,CHHAPRA - CHENNAI CENTRAL Ganga Kaveri Exp,SF,DN,8,BUX,1334,1334
+12670,CHHAPRA - CHENNAI CENTRAL Ganga Kaveri Exp,SF,DN,9,TAE,1343,1343
+12670,CHHAPRA - CHENNAI CENTRAL Ganga Kaveri Exp,SF,DN,10,CD,1358,1360
+12670,CHHAPRA - CHENNAI CENTRAL Ganga Kaveri Exp,SF,DN,11,BPQ,1395,1405
+12687,Chennai Dehradun Express,SF,UP,0,BPQ,40,40
+12687,Chennai Dehradun Express,SF,UP,1,CD,52,52
+12687,Chennai Dehradun Express,SF,UP,2,TAE,64,64
+12687,Chennai Dehradun Express,SF,UP,3,BUX,73,73
+12687,Chennai Dehradun Express,SF,UP,4,MJRI,81,81
+12687,Chennai Dehradun Express,SF,UP,5,WRR,92,92
+12687,Chennai Dehradun Express,SF,UP,6,CKNI,101,101
+12687,Chennai Dehradun Express,SF,UP,7,NGI,111,111
+12687,Chennai Dehradun Express,SF,UP,8,HGT,125,125
+12687,Chennai Dehradun Express,SF,UP,9,SNN,139,139
+12687,Chennai Dehradun Express,SF,UP,10,BPK,145,145
+12687,Chennai Dehradun Express,SF,UP,11,SEGM,155,156
+12688,Dehradun Chennai Express,SF,DN,0,SEGM,581,581
+12688,Dehradun Chennai Express,SF,DN,1,BPK,591,591
+12688,Dehradun Chennai Express,SF,DN,2,SNN,597,597
+12688,Dehradun Chennai Express,SF,DN,3,HGT,613,613
+12688,Dehradun Chennai Express,SF,DN,4,NGI,629,629
+12688,Dehradun Chennai Express,SF,DN,5,CKNI,640,640
+12688,Dehradun Chennai Express,SF,DN,6,WRR,651,651
+12688,Dehradun Chennai Express,SF,DN,7,MJRI,663,663
+12688,Dehradun Chennai Express,SF,DN,8,BUX,672,672
+12688,Dehradun Chennai Express,SF,DN,9,TAE,681,681
+12688,Dehradun Chennai Express,SF,DN,10,CD,695,695
+12688,Dehradun Chennai Express,SF,DN,11,BPQ,710,720
+12707,Andhra Pradesh Sampark Kranti Express,SKr,UP,0,BPQ,1369,1369
+12707,Andhra Pradesh Sampark Kranti Express,SKr,UP,1,CD,1382,1382
+12707,Andhra Pradesh Sampark Kranti Express,SKr,UP,2,TAE,1395,1395
+12707,Andhra Pradesh Sampark Kranti Express,SKr,UP,3,BUX,1404,1404
+12707,Andhra Pradesh Sampark Kranti Express,SKr,UP,4,MJRI,1413,1413
+12707,Andhra Pradesh Sampark Kranti Express,SKr,UP,5,WRR,1424,1424
+12707,Andhra Pradesh Sampark Kranti Express,SKr,UP,6,CKNI,1434,1434
+12707,Andhra Pradesh Sampark Kranti Express,SKr,UP,7,NGI,1445,1445
+12707,Andhra Pradesh Sampark Kranti Express,SKr,UP,8,HGT,1460,1460
+12707,Andhra Pradesh Sampark Kranti Express,SKr,UP,9,SNN,1475,1475
+12707,Andhra Pradesh Sampark Kranti Express,SKr,UP,10,BPK,1481,1481
+12707,Andhra Pradesh Sampark Kranti Express,SKr,UP,11,SEGM,1491,1491
+12708,Andhra Pradesh Sampark Kranti Express,SKr,DN,0,SEGM,81,81
+12708,Andhra Pradesh Sampark Kranti Express,SKr,DN,1,BPK,90,90
+12708,Andhra Pradesh Sampark Kranti Express,SKr,DN,2,SNN,96,96
+12708,Andhra Pradesh Sampark Kranti Express,SKr,DN,3,HGT,110,110
+12708,Andhra Pradesh Sampark Kranti Express,SKr,DN,4,NGI,124,124
+12708,Andhra Pradesh Sampark Kranti Express,SKr,DN,5,CKNI,135,135
+12708,Andhra Pradesh Sampark Kranti Express,SKr,DN,6,WRR,144,144
+12708,Andhra Pradesh Sampark Kranti Express,SKr,DN,7,MJRI,155,155
+12708,Andhra Pradesh Sampark Kranti Express,SKr,DN,8,BUX,163,163
+12708,Andhra Pradesh Sampark Kranti Express,SKr,DN,9,TAE,171,171
+12708,Andhra Pradesh Sampark Kranti Express,SKr,DN,10,CD,184,184
+12708,Andhra Pradesh Sampark Kranti Express,SKr,DN,11,BPQ,196,196
+12721,Dakshin SF Express,SF,UP,0,BPQ,330,330
+12721,Dakshin SF Express,SF,UP,1,CD,349,350
+12721,Dakshin SF Express,SF,UP,2,TAE,364,364
+12721,Dakshin SF Express,SF,UP,3,BUX,373,374
+12721,Dakshin SF Express,SF,UP,4,MJRI,383,383
+12721,Dakshin SF Express,SF,UP,5,WRR,395,396
+12721,Dakshin SF Express,SF,UP,6,CKNI,404,404
+12721,Dakshin SF Express,SF,UP,7,NGI,414,414
+12721,Dakshin SF Express,SF,UP,8,HGT,426,427
+12721,Dakshin SF Express,SF,UP,9,SNN,447,447
+12721,Dakshin SF Express,SF,UP,10,BPK,455,455
+12721,Dakshin SF Express,SF,UP,11,SEGM,472,473
+12722,Dakshin SF Express,SF,DN,0,SEGM,1133,1133
+12722,Dakshin SF Express,SF,DN,1,BPK,1141,1141
+12722,Dakshin SF Express,SF,DN,2,SNN,1146,1146
+12722,Dakshin SF Express,SF,DN,3,HGT,1161,1163
+12722,Dakshin SF Express,SF,DN,4,NGI,1176,1176
+12722,Dakshin SF Express,SF,DN,5,CKNI,1186,1186
+12722,Dakshin SF Express,SF,DN,6,WRR,1193,1195
+12722,Dakshin SF Express,SF,DN,7,MJRI,1206,1206
+12722,Dakshin SF Express,SF,DN,8,BUX,1214,1216
+12722,Dakshin SF Express,SF,DN,9,TAE,1228,1228
+12722,Dakshin SF Express,SF,DN,10,CD,1246,1248
+12722,Dakshin SF Express,SF,DN,11,BPQ,1305,1320
+12723,Andhra Pradesh Express,SF,UP,0,BPQ,755,755
+12723,Andhra Pradesh Express,SF,UP,1,CD,774,775
+12723,Andhra Pradesh Express,SF,UP,2,TAE,788,788
+12723,Andhra Pradesh Express,SF,UP,3,BUX,796,796
+12723,Andhra Pradesh Express,SF,UP,4,MJRI,804,804
+12723,Andhra Pradesh Express,SF,UP,5,WRR,815,815
+12723,Andhra Pradesh Express,SF,UP,6,CKNI,824,824
+12723,Andhra Pradesh Express,SF,UP,7,NGI,834,834
+12723,Andhra Pradesh Express,SF,UP,8,HGT,849,849
+12723,Andhra Pradesh Express,SF,UP,9,SNN,863,863
+12723,Andhra Pradesh Express,SF,UP,10,BPK,868,868
+12723,Andhra Pradesh Express,SF,UP,11,SEGM,877,877
+12724,Andhra Pradesh Express,SF,DN,0,SEGM,650,650
+12724,Andhra Pradesh Express,SF,DN,1,BPK,658,658
+12724,Andhra Pradesh Express,SF,DN,2,SNN,663,663
+12724,Andhra Pradesh Express,SF,DN,3,HGT,676,676
+12724,Andhra Pradesh Express,SF,DN,4,NGI,690,690
+12724,Andhra Pradesh Express,SF,DN,5,CKNI,699,699
+12724,Andhra Pradesh Express,SF,DN,6,WRR,707,707
+12724,Andhra Pradesh Express,SF,DN,7,MJRI,717,717
+12724,Andhra Pradesh Express,SF,DN,8,BUX,725,725
+12724,Andhra Pradesh Express,SF,DN,9,TAE,732,732
+12724,Andhra Pradesh Express,SF,DN,10,CD,744,746
+12724,Andhra Pradesh Express,SF,DN,11,BPQ,800,810
+12787,Bilaspur Tirunelveli SF Express,SF,DN,0,SEGM,989,989
+12787,Bilaspur Tirunelveli SF Express,SF,DN,1,BPK,1000,1000
+12787,Bilaspur Tirunelveli SF Express,SF,DN,2,SNN,1006,1006
+12787,Bilaspur Tirunelveli SF Express,SF,DN,3,HGT,1022,1022
+12787,Bilaspur Tirunelveli SF Express,SF,DN,4,NGI,1038,1038
+12787,Bilaspur Tirunelveli SF Express,SF,DN,5,CKNI,1050,1050
+12787,Bilaspur Tirunelveli SF Express,SF,DN,6,WRR,1060,1060
+12787,Bilaspur Tirunelveli SF Express,SF,DN,7,MJRI,1072,1072
+12787,Bilaspur Tirunelveli SF Express,SF,DN,8,BUX,1081,1081
+12787,Bilaspur Tirunelveli SF Express,SF,DN,9,TAE,1091,1091
+12787,Bilaspur Tirunelveli SF Express,SF,DN,10,CD,1105,1105
+12787,Bilaspur Tirunelveli SF Express,SF,DN,11,BPQ,1120,1130
+12788,Tirunelveli Bilaspur SF Express,SF,UP,0,BPQ,700,700
+12788,Tirunelveli Bilaspur SF Express,SF,UP,1,CD,712,712
+12788,Tirunelveli Bilaspur SF Express,SF,UP,2,TAE,725,725
+12788,Tirunelveli Bilaspur SF Express,SF,UP,3,BUX,734,734
+12788,Tirunelveli Bilaspur SF Express,SF,UP,4,MJRI,742,742
+12788,Tirunelveli Bilaspur SF Express,SF,UP,5,WRR,753,753
+12788,Tirunelveli Bilaspur SF Express,SF,UP,6,CKNI,762,762
+12788,Tirunelveli Bilaspur SF Express,SF,UP,7,NGI,773,773
+12788,Tirunelveli Bilaspur SF Express,SF,UP,8,HGT,787,787
+12788,Tirunelveli Bilaspur SF Express,SF,UP,9,SNN,802,802
+12788,Tirunelveli Bilaspur SF Express,SF,UP,10,BPK,807,807
+12788,Tirunelveli Bilaspur SF Express,SF,UP,11,SEGM,817,817
+12791,SECUNDERABAD - DANAPUR SF EXP,SF,UP,0,BPQ,970,970
+12791,SECUNDERABAD - DANAPUR SF EXP,SF,UP,1,CD,988,989
+12791,SECUNDERABAD - DANAPUR SF EXP,SF,UP,2,TAE,1000,1000
+12791,SECUNDERABAD - DANAPUR SF EXP,SF,UP,3,BUX,1007,1007
+12791,SECUNDERABAD - DANAPUR SF EXP,SF,UP,4,MJRI,1014,1014
+12791,SECUNDERABAD - DANAPUR SF EXP,SF,UP,5,WRR,1024,1024
+12791,SECUNDERABAD - DANAPUR SF EXP,SF,UP,6,CKNI,1031,1031
+12791,SECUNDERABAD - DANAPUR SF EXP,SF,UP,7,NGI,1040,1040
+12791,SECUNDERABAD - DANAPUR SF EXP,SF,UP,8,HGT,1053,1053
+12791,SECUNDERABAD - DANAPUR SF EXP,SF,UP,9,SNN,1065,1065
+12791,SECUNDERABAD - DANAPUR SF EXP,SF,UP,10,BPK,1070,1070
+12791,SECUNDERABAD - DANAPUR SF EXP,SF,UP,11,SEGM,1079,1080
+12792,DANAPUR - SECUNDERABAD SF EXP,SF,DN,0,SEGM,776,776
+12792,DANAPUR - SECUNDERABAD SF EXP,SF,DN,1,BPK,784,784
+12792,DANAPUR - SECUNDERABAD SF EXP,SF,DN,2,SNN,789,789
+12792,DANAPUR - SECUNDERABAD SF EXP,SF,DN,3,HGT,802,802
+12792,DANAPUR - SECUNDERABAD SF EXP,SF,DN,4,NGI,815,815
+12792,DANAPUR - SECUNDERABAD SF EXP,SF,DN,5,CKNI,824,824
+12792,DANAPUR - SECUNDERABAD SF EXP,SF,DN,6,WRR,833,833
+12792,DANAPUR - SECUNDERABAD SF EXP,SF,DN,7,MJRI,842,842
+12792,DANAPUR - SECUNDERABAD SF EXP,SF,DN,8,BUX,850,850
+12792,DANAPUR - SECUNDERABAD SF EXP,SF,DN,9,TAE,857,857
+12792,DANAPUR - SECUNDERABAD SF EXP,SF,DN,10,CD,870,871
+12792,DANAPUR - SECUNDERABAD SF EXP,SF,DN,11,BPQ,925,935
+12803,Visakhapatnam-Nizamuddin SwarnaJayanthi Express,SF,UP,0,BPQ,1285,1285
+12803,Visakhapatnam-Nizamuddin SwarnaJayanthi Express,SF,UP,1,CD,1297,1297
+12803,Visakhapatnam-Nizamuddin SwarnaJayanthi Express,SF,UP,2,TAE,1309,1309
+12803,Visakhapatnam-Nizamuddin SwarnaJayanthi Express,SF,UP,3,BUX,1317,1317
+12803,Visakhapatnam-Nizamuddin SwarnaJayanthi Express,SF,UP,4,MJRI,1325,1325
+12803,Visakhapatnam-Nizamuddin SwarnaJayanthi Express,SF,UP,5,WRR,1335,1335
+12803,Visakhapatnam-Nizamuddin SwarnaJayanthi Express,SF,UP,6,CKNI,1344,1344
+12803,Visakhapatnam-Nizamuddin SwarnaJayanthi Express,SF,UP,7,NGI,1354,1354
+12803,Visakhapatnam-Nizamuddin SwarnaJayanthi Express,SF,UP,8,HGT,1368,1368
+12803,Visakhapatnam-Nizamuddin SwarnaJayanthi Express,SF,UP,9,SNN,1382,1382
+12803,Visakhapatnam-Nizamuddin SwarnaJayanthi Express,SF,UP,10,BPK,1387,1387
+12803,Visakhapatnam-Nizamuddin SwarnaJayanthi Express,SF,UP,11,SEGM,1396,1396
+12804,Swarna Jayanti Express,SF,DN,0,SEGM,42,42
+12804,Swarna Jayanti Express,SF,DN,1,BPK,52,52
+12804,Swarna Jayanti Express,SF,DN,2,SNN,59,59
+12804,Swarna Jayanti Express,SF,DN,3,HGT,75,75
+12804,Swarna Jayanti Express,SF,DN,4,NGI,92,92
+12804,Swarna Jayanti Express,SF,DN,5,CKNI,104,104
+12804,Swarna Jayanti Express,SF,DN,6,WRR,114,114
+12804,Swarna Jayanti Express,SF,DN,7,MJRI,127,127
+12804,Swarna Jayanti Express,SF,DN,8,BUX,136,136
+12804,Swarna Jayanti Express,SF,DN,9,TAE,146,146
+12804,Swarna Jayanti Express,SF,DN,10,CD,161,161
+12804,Swarna Jayanti Express,SF,DN,11,BPQ,175,185
+12861,Link Superfast Express,SF,UP,0,BPQ,330,330
+12861,Link Superfast Express,SF,UP,1,CD,349,350
+12861,Link Superfast Express,SF,UP,2,TAE,364,364
+12861,Link Superfast Express,SF,UP,3,BUX,373,374
+12861,Link Superfast Express,SF,UP,4,MJRI,383,383
+12861,Link Superfast Express,SF,UP,5,WRR,395,396
+12861,Link Superfast Express,SF,UP,6,CKNI,404,404
+12861,Link Superfast Express,SF,UP,7,NGI,414,414
+12861,Link Superfast Express,SF,UP,8,HGT,426,427
+12861,Link Superfast Express,SF,UP,9,SNN,447,447
+12861,Link Superfast Express,SF,UP,10,BPK,455,455
+12861,Link Superfast Express,SF,UP,11,SEGM,472,473
+12967,Chennai-Jaipur SF Express,SF,UP,0,BPQ,480,480
+12967,Chennai-Jaipur SF Express,SF,UP,1,CD,498,500
+12967,Chennai-Jaipur SF Express,SF,UP,2,TAE,512,512
+12967,Chennai-Jaipur SF Express,SF,UP,3,BUX,520,520
+12967,Chennai-Jaipur SF Express,SF,UP,4,MJRI,528,528
+12967,Chennai-Jaipur SF Express,SF,UP,5,WRR,538,538
+12967,Chennai-Jaipur SF Express,SF,UP,6,CKNI,547,547
+12967,Chennai-Jaipur SF Express,SF,UP,7,NGI,557,557
+12967,Chennai-Jaipur SF Express,SF,UP,8,HGT,571,571
+12967,Chennai-Jaipur SF Express,SF,UP,9,SNN,584,584
+12967,Chennai-Jaipur SF Express,SF,UP,10,BPK,589,589
+12967,Chennai-Jaipur SF Express,SF,UP,11,SEGM,599,600
+12968,Jaipur-Chennai SF Express,SF,DN,0,SEGM,914,914
+12968,Jaipur-Chennai SF Express,SF,DN,1,BPK,922,922
+12968,Jaipur-Chennai SF Express,SF,DN,2,SNN,927,927
+12968,Jaipur-Chennai SF Express,SF,DN,3,HGT,940,940
+12968,Jaipur-Chennai SF Express,SF,DN,4,NGI,953,953
+12968,Jaipur-Chennai SF Express,SF,DN,5,CKNI,962,962
+12968,Jaipur-Chennai SF Express,SF,DN,6,WRR,971,971
+12968,Jaipur-Chennai SF Express,SF,DN,7,MJRI,980,980
+12968,Jaipur-Chennai SF Express,SF,DN,8,BUX,988,988
+12968,Jaipur-Chennai SF Express,SF,DN,9,TAE,995,995
+12968,Jaipur-Chennai SF Express,SF,DN,10,CD,1008,1010
+12968,Jaipur-Chennai SF Express,SF,DN,11,BPQ,1060,1070
+12969,Coimbatore-Jaipur Express,SF,UP,0,BPQ,480,480
+12969,Coimbatore-Jaipur Express,SF,UP,1,CD,499,500
+12969,Coimbatore-Jaipur Express,SF,UP,2,TAE,512,512
+12969,Coimbatore-Jaipur Express,SF,UP,3,BUX,520,520
+12969,Coimbatore-Jaipur Express,SF,UP,4,MJRI,528,528
+12969,Coimbatore-Jaipur Express,SF,UP,5,WRR,538,538
+12969,Coimbatore-Jaipur Express,SF,UP,6,CKNI,547,547
+12969,Coimbatore-Jaipur Express,SF,UP,7,NGI,557,557
+12969,Coimbatore-Jaipur Express,SF,UP,8,HGT,571,571
+12969,Coimbatore-Jaipur Express,SF,UP,9,SNN,584,584
+12969,Coimbatore-Jaipur Express,SF,UP,10,BPK,589,589
+12969,Coimbatore-Jaipur Express,SF,UP,11,SEGM,599,600
+12970,Jaipur-Coimbatore Express,SF,DN,0,SEGM,914,914
+12970,Jaipur-Coimbatore Express,SF,DN,1,BPK,922,922
+12970,Jaipur-Coimbatore Express,SF,DN,2,SNN,927,927
+12970,Jaipur-Coimbatore Express,SF,DN,3,HGT,940,940
+12970,Jaipur-Coimbatore Express,SF,DN,4,NGI,953,953
+12970,Jaipur-Coimbatore Express,SF,DN,5,CKNI,962,962
+12970,Jaipur-Coimbatore Express,SF,DN,6,WRR,971,971
+12970,Jaipur-Coimbatore Express,SF,DN,7,MJRI,980,980
+12970,Jaipur-Coimbatore Express,SF,DN,8,BUX,988,988
+12970,Jaipur-Coimbatore Express,SF,DN,9,TAE,995,995
+12970,Jaipur-Coimbatore Express,SF,DN,10,CD,1008,1010
+12970,Jaipur-Coimbatore Express,SF,DN,11,BPQ,1060,1070
+12975,Mysore-Jaipur SF Express,SF,UP,0,BPQ,480,480
+12975,Mysore-Jaipur SF Express,SF,UP,1,CD,499,500
+12975,Mysore-Jaipur SF Express,SF,UP,2,TAE,512,512
+12975,Mysore-Jaipur SF Express,SF,UP,3,BUX,520,520
+12975,Mysore-Jaipur SF Express,SF,UP,4,MJRI,528,528
+12975,Mysore-Jaipur SF Express,SF,UP,5,WRR,538,538
+12975,Mysore-Jaipur SF Express,SF,UP,6,CKNI,547,547
+12975,Mysore-Jaipur SF Express,SF,UP,7,NGI,557,557
+12975,Mysore-Jaipur SF Express,SF,UP,8,HGT,571,571
+12975,Mysore-Jaipur SF Express,SF,UP,9,SNN,584,584
+12975,Mysore-Jaipur SF Express,SF,UP,10,BPK,589,589
+12975,Mysore-Jaipur SF Express,SF,UP,11,SEGM,599,600
+12976,Jaipur-Mysore SF Express,SF,DN,0,SEGM,914,914
+12976,Jaipur-Mysore SF Express,SF,DN,1,BPK,922,922
+12976,Jaipur-Mysore SF Express,SF,DN,2,SNN,927,927
+12976,Jaipur-Mysore SF Express,SF,DN,3,HGT,940,940
+12976,Jaipur-Mysore SF Express,SF,DN,4,NGI,953,953
+12976,Jaipur-Mysore SF Express,SF,DN,5,CKNI,962,962
+12976,Jaipur-Mysore SF Express,SF,DN,6,WRR,970,970
+12976,Jaipur-Mysore SF Express,SF,DN,7,MJRI,980,980
+12976,Jaipur-Mysore SF Express,SF,DN,8,BUX,987,987
+12976,Jaipur-Mysore SF Express,SF,DN,9,TAE,995,995
+12976,Jaipur-Mysore SF Express,SF,DN,10,CD,1008,1010
+12976,Jaipur-Mysore SF Express,SF,DN,11,BPQ,1060,1075
+15015,GORAKHPUR - YESVANTPUR Exp,Exp,DN,0,SEGM,368,368
+15015,GORAKHPUR - YESVANTPUR Exp,Exp,DN,1,BPK,380,380
+15015,GORAKHPUR - YESVANTPUR Exp,Exp,DN,2,SNN,387,387
+15015,GORAKHPUR - YESVANTPUR Exp,Exp,DN,3,HGT,404,404
+15015,GORAKHPUR - YESVANTPUR Exp,Exp,DN,4,NGI,423,423
+15015,GORAKHPUR - YESVANTPUR Exp,Exp,DN,5,CKNI,436,436
+15015,GORAKHPUR - YESVANTPUR Exp,Exp,DN,6,WRR,447,447
+15015,GORAKHPUR - YESVANTPUR Exp,Exp,DN,7,MJRI,461,461
+15015,GORAKHPUR - YESVANTPUR Exp,Exp,DN,8,BUX,471,471
+15015,GORAKHPUR - YESVANTPUR Exp,Exp,DN,9,TAE,482,482
+15015,GORAKHPUR - YESVANTPUR Exp,Exp,DN,10,CD,498,500
+15015,GORAKHPUR - YESVANTPUR Exp,Exp,DN,11,BPQ,516,516
+15016,YESVANTPUR - GORAKHPUR Exp,Exp,UP,0,BPQ,370,370
+15016,YESVANTPUR - GORAKHPUR Exp,Exp,UP,1,CD,389,390
+15016,YESVANTPUR - GORAKHPUR Exp,Exp,UP,2,TAE,407,407
+15016,YESVANTPUR - GORAKHPUR Exp,Exp,UP,3,BUX,419,419
+15016,YESVANTPUR - GORAKHPUR Exp,Exp,UP,4,MJRI,430,430
+15016,YESVANTPUR - GORAKHPUR Exp,Exp,UP,5,WRR,445,445
+15016,YESVANTPUR - GORAKHPUR Exp,Exp,UP,6,CKNI,457,457
+15016,YESVANTPUR - GORAKHPUR Exp,Exp,UP,7,NGI,471,471
+15016,YESVANTPUR - GORAKHPUR Exp,Exp,UP,8,HGT,491,491
+15016,YESVANTPUR - GORAKHPUR Exp,Exp,UP,9,SNN,510,510
+15016,YESVANTPUR - GORAKHPUR Exp,Exp,UP,10,BPK,518,518
+15016,YESVANTPUR - GORAKHPUR Exp,Exp,UP,11,SEGM,530,530
+15023,GORAKHPUR - YESVANTPUR Exp,Exp,DN,0,SEGM,712,712
+15023,GORAKHPUR - YESVANTPUR Exp,Exp,DN,1,BPK,721,721
+15023,GORAKHPUR - YESVANTPUR Exp,Exp,DN,2,SNN,727,727
+15023,GORAKHPUR - YESVANTPUR Exp,Exp,DN,3,HGT,741,741
+15023,GORAKHPUR - YESVANTPUR Exp,Exp,DN,4,NGI,756,756
+15023,GORAKHPUR - YESVANTPUR Exp,Exp,DN,5,CKNI,766,766
+15023,GORAKHPUR - YESVANTPUR Exp,Exp,DN,6,WRR,775,775
+15023,GORAKHPUR - YESVANTPUR Exp,Exp,DN,7,MJRI,786,786
+15023,GORAKHPUR - YESVANTPUR Exp,Exp,DN,8,BUX,794,794
+15023,GORAKHPUR - YESVANTPUR Exp,Exp,DN,9,TAE,803,803
+15023,GORAKHPUR - YESVANTPUR Exp,Exp,DN,10,CD,816,818
+15023,GORAKHPUR - YESVANTPUR Exp,Exp,DN,11,BPQ,870,880
+15024,YESVANTPUR - GORAKHPUR Exp,Exp,UP,0,BPQ,1315,1315
+15024,YESVANTPUR - GORAKHPUR Exp,Exp,UP,1,CD,1332,1334
+15024,YESVANTPUR - GORAKHPUR Exp,Exp,UP,2,TAE,1345,1345
+15024,YESVANTPUR - GORAKHPUR Exp,Exp,UP,3,BUX,1353,1353
+15024,YESVANTPUR - GORAKHPUR Exp,Exp,UP,4,MJRI,1360,1360
+15024,YESVANTPUR - GORAKHPUR Exp,Exp,UP,5,WRR,1370,1370
+15024,YESVANTPUR - GORAKHPUR Exp,Exp,UP,6,CKNI,1378,1378
+15024,YESVANTPUR - GORAKHPUR Exp,Exp,UP,7,NGI,1387,1387
+15024,YESVANTPUR - GORAKHPUR Exp,Exp,UP,8,HGT,1400,1400
+15024,YESVANTPUR - GORAKHPUR Exp,Exp,UP,9,SNN,1413,1413
+15024,YESVANTPUR - GORAKHPUR Exp,Exp,UP,10,BPK,1418,1418
+15024,YESVANTPUR - GORAKHPUR Exp,Exp,UP,11,SEGM,1426,1426
+16031,Andaman Express,Exp,UP,0,BPQ,1370,1370
+16031,Andaman Express,Exp,UP,1,CD,1388,1389
+16031,Andaman Express,Exp,UP,2,TAE,1402,1402
+16031,Andaman Express,Exp,UP,3,BUX,1410,1410
+16031,Andaman Express,Exp,UP,4,MJRI,1419,1420
+16031,Andaman Express,Exp,UP,5,WRR,1432,1433
+16031,Andaman Express,Exp,UP,6,CKNI,1442,1442
+16031,Andaman Express,Exp,UP,7,NGI,1451,1451
+16031,Andaman Express,Exp,UP,8,HGT,1464,1465
+16031,Andaman Express,Exp,UP,9,SNN,1484,1484
+16031,Andaman Express,Exp,UP,10,BPK,1492,1492
+16031,Andaman Express,Exp,UP,11,SEGM,1509,1510
+16032,Andaman Express,Exp,DN,0,SEGM,709,709
+16032,Andaman Express,Exp,DN,1,BPK,717,717
+16032,Andaman Express,Exp,DN,2,SNN,721,721
+16032,Andaman Express,Exp,DN,3,HGT,736,738
+16032,Andaman Express,Exp,DN,4,NGI,751,751
+16032,Andaman Express,Exp,DN,5,CKNI,761,761
+16032,Andaman Express,Exp,DN,6,WRR,768,770
+16032,Andaman Express,Exp,DN,7,MJRI,784,786
+16032,Andaman Express,Exp,DN,8,BUX,795,795
+16032,Andaman Express,Exp,DN,9,TAE,803,803
+16032,Andaman Express,Exp,DN,10,CD,816,818
+16032,Andaman Express,Exp,DN,11,BPQ,870,880
+16093,Chennai Lucknow Express,Exp,UP,0,BPQ,1370,1370
+16093,Chennai Lucknow Express,Exp,UP,1,CD,1388,1389
+16093,Chennai Lucknow Express,Exp,UP,2,TAE,1403,1403
+16093,Chennai Lucknow Express,Exp,UP,3,BUX,1412,1412
+16093,Chennai Lucknow Express,Exp,UP,4,MJRI,1421,1421
+16093,Chennai Lucknow Express,Exp,UP,5,WRR,1432,1433
+16093,Chennai Lucknow Express,Exp,UP,6,CKNI,1442,1442
+16093,Chennai Lucknow Express,Exp,UP,7,NGI,1451,1451
+16093,Chennai Lucknow Express,Exp,UP,8,HGT,1464,1465
+16093,Chennai Lucknow Express,Exp,UP,9,SNN,1485,1485
+16093,Chennai Lucknow Express,Exp,UP,10,BPK,1492,1492
+16093,Chennai Lucknow Express,Exp,UP,11,SEGM,1509,1510
+16094,Lucknow Chennai Express,Exp,DN,0,SEGM,709,709
+16094,Lucknow Chennai Express,Exp,DN,1,BPK,717,717
+16094,Lucknow Chennai Express,Exp,DN,2,SNN,721,721
+16094,Lucknow Chennai Express,Exp,DN,3,HGT,736,738
+16094,Lucknow Chennai Express,Exp,DN,4,NGI,752,752
+16094,Lucknow Chennai Express,Exp,DN,5,CKNI,761,761
+16094,Lucknow Chennai Express,Exp,DN,6,WRR,768,770
+16094,Lucknow Chennai Express,Exp,DN,7,MJRI,784,786
+16094,Lucknow Chennai Express,Exp,DN,8,BUX,795,795
+16094,Lucknow Chennai Express,Exp,DN,9,TAE,803,803
+16094,Lucknow Chennai Express,Exp,DN,10,CD,816,818
+16094,Lucknow Chennai Express,Exp,DN,11,BPQ,870,880
+16317,Himsagar Express,Exp,UP,0,BPQ,1420,1420
+16317,Himsagar Express,Exp,UP,1,CD,1435,1437
+16317,Himsagar Express,Exp,UP,2,TAE,1449,1449
+16317,Himsagar Express,Exp,UP,3,BUX,1457,1457
+16317,Himsagar Express,Exp,UP,4,MJRI,1464,1464
+16317,Himsagar Express,Exp,UP,5,WRR,1475,1475
+16317,Himsagar Express,Exp,UP,6,CKNI,1483,1483
+16317,Himsagar Express,Exp,UP,7,NGI,1493,1493
+16317,Himsagar Express,Exp,UP,8,HGT,1506,1506
+16317,Himsagar Express,Exp,UP,9,SNN,1519,1519
+16317,Himsagar Express,Exp,UP,10,BPK,1525,1525
+16317,Himsagar Express,Exp,UP,11,SEGM,1534,1536
+16318,Himsagar Express,Exp,DN,0,SEGM,581,581
+16318,Himsagar Express,Exp,DN,1,BPK,589,589
+16318,Himsagar Express,Exp,DN,2,SNN,595,595
+16318,Himsagar Express,Exp,DN,3,HGT,608,608
+16318,Himsagar Express,Exp,DN,4,NGI,621,621
+16318,Himsagar Express,Exp,DN,5,CKNI,631,631
+16318,Himsagar Express,Exp,DN,6,WRR,639,639
+16318,Himsagar Express,Exp,DN,7,MJRI,649,649
+16318,Himsagar Express,Exp,DN,8,BUX,657,657
+16318,Himsagar Express,Exp,DN,9,TAE,665,665
+16318,Himsagar Express,Exp,DN,10,CD,678,680
+16318,Himsagar Express,Exp,DN,11,BPQ,710,720
+16325,Ahilyanagari Express,Exp,DN,0,SEGM,320,320
+16325,Ahilyanagari Express,Exp,DN,1,BPK,328,328
+16325,Ahilyanagari Express,Exp,DN,2,SNN,333,333
+16325,Ahilyanagari Express,Exp,DN,3,HGT,348,350
+16325,Ahilyanagari Express,Exp,DN,4,NGI,363,363
+16325,Ahilyanagari Express,Exp,DN,5,CKNI,373,373
+16325,Ahilyanagari Express,Exp,DN,6,WRR,381,381
+16325,Ahilyanagari Express,Exp,DN,7,MJRI,391,391
+16325,Ahilyanagari Express,Exp,DN,8,BUX,399,399
+16325,Ahilyanagari Express,Exp,DN,9,TAE,406,406
+16325,Ahilyanagari Express,Exp,DN,10,CD,416,418
+16325,Ahilyanagari Express,Exp,DN,11,BPQ,485,515
+16326,Ahilyanagari Express,Exp,UP,0,BPQ,795,795
+16326,Ahilyanagari Express,Exp,UP,1,CD,814,815
+16326,Ahilyanagari Express,Exp,UP,2,TAE,825,825
+16326,Ahilyanagari Express,Exp,UP,3,BUX,832,832
+16326,Ahilyanagari Express,Exp,UP,4,MJRI,839,839
+16326,Ahilyanagari Express,Exp,UP,5,WRR,848,848
+16326,Ahilyanagari Express,Exp,UP,6,CKNI,855,855
+16326,Ahilyanagari Express,Exp,UP,7,NGI,864,864
+16326,Ahilyanagari Express,Exp,UP,8,HGT,874,875
+16326,Ahilyanagari Express,Exp,UP,9,SNN,895,895
+16326,Ahilyanagari Express,Exp,UP,10,BPK,902,902
+16326,Ahilyanagari Express,Exp,UP,11,SEGM,919,920
+16327,Korba Tiruvananthapuram Express,Exp,DN,0,SEGM,345,345
+16327,Korba Tiruvananthapuram Express,Exp,DN,1,BPK,353,353
+16327,Korba Tiruvananthapuram Express,Exp,DN,2,SNN,358,358
+16327,Korba Tiruvananthapuram Express,Exp,DN,3,HGT,374,375
+16327,Korba Tiruvananthapuram Express,Exp,DN,4,NGI,388,388
+16327,Korba Tiruvananthapuram Express,Exp,DN,5,CKNI,398,398
+16327,Korba Tiruvananthapuram Express,Exp,DN,6,WRR,406,406
+16327,Korba Tiruvananthapuram Express,Exp,DN,7,MJRI,416,416
+16327,Korba Tiruvananthapuram Express,Exp,DN,8,BUX,424,424
+16327,Korba Tiruvananthapuram Express,Exp,DN,9,TAE,431,431
+16327,Korba Tiruvananthapuram Express,Exp,DN,10,CD,441,442
+16327,Korba Tiruvananthapuram Express,Exp,DN,11,BPQ,485,515
+16328,Trivandrum-Korba Express,Exp,UP,0,BPQ,795,795
+16328,Trivandrum-Korba Express,Exp,UP,1,CD,814,815
+16328,Trivandrum-Korba Express,Exp,UP,2,TAE,825,825
+16328,Trivandrum-Korba Express,Exp,UP,3,BUX,832,832
+16328,Trivandrum-Korba Express,Exp,UP,4,MJRI,839,839
+16328,Trivandrum-Korba Express,Exp,UP,5,WRR,848,848
+16328,Trivandrum-Korba Express,Exp,UP,6,CKNI,855,855
+16328,Trivandrum-Korba Express,Exp,UP,7,NGI,863,863
+16328,Trivandrum-Korba Express,Exp,UP,8,HGT,874,875
+16328,Trivandrum-Korba Express,Exp,UP,9,SNN,894,894
+16328,Trivandrum-Korba Express,Exp,UP,10,BPK,902,902
+16328,Trivandrum-Korba Express,Exp,UP,11,SEGM,919,920
+16359,ERNAKULAM - PATNA Exp,Exp,UP,0,BPQ,260,260
+16359,ERNAKULAM - PATNA Exp,Exp,UP,1,CD,278,279
+16359,ERNAKULAM - PATNA Exp,Exp,UP,2,TAE,290,290
+16359,ERNAKULAM - PATNA Exp,Exp,UP,3,BUX,298,298
+16359,ERNAKULAM - PATNA Exp,Exp,UP,4,MJRI,305,305
+16359,ERNAKULAM - PATNA Exp,Exp,UP,5,WRR,315,315
+16359,ERNAKULAM - PATNA Exp,Exp,UP,6,CKNI,323,323
+16359,ERNAKULAM - PATNA Exp,Exp,UP,7,NGI,332,332
+16359,ERNAKULAM - PATNA Exp,Exp,UP,8,HGT,345,345
+16359,ERNAKULAM - PATNA Exp,Exp,UP,9,SNN,358,358
+16359,ERNAKULAM - PATNA Exp,Exp,UP,10,BPK,363,363
+16359,ERNAKULAM - PATNA Exp,Exp,UP,11,SEGM,372,373
+16360,PATNA - ERNAKULAM Express,Exp,DN,0,SEGM,981,981
+16360,PATNA - ERNAKULAM Express,Exp,DN,1,BPK,990,990
+16360,PATNA - ERNAKULAM Express,Exp,DN,2,SNN,995,995
+16360,PATNA - ERNAKULAM Express,Exp,DN,3,HGT,1008,1008
+16360,PATNA - ERNAKULAM Express,Exp,DN,4,NGI,1022,1022
+16360,PATNA - ERNAKULAM Express,Exp,DN,5,CKNI,1031,1031
+16360,PATNA - ERNAKULAM Express,Exp,DN,6,WRR,1040,1040
+16360,PATNA - ERNAKULAM Express,Exp,DN,7,MJRI,1050,1050
+16360,PATNA - ERNAKULAM Express,Exp,DN,8,BUX,1058,1058
+16360,PATNA - ERNAKULAM Express,Exp,DN,9,TAE,1066,1066
+16360,PATNA - ERNAKULAM Express,Exp,DN,10,CD,1079,1080
+16360,PATNA - ERNAKULAM Express,Exp,DN,11,BPQ,1140,1150
+16687,Navyug Express,Exp,UP,0,BPQ,1420,1420
+16687,Navyug Express,Exp,UP,1,CD,1436,1437
+16687,Navyug Express,Exp,UP,2,TAE,1449,1449
+16687,Navyug Express,Exp,UP,3,BUX,1457,1457
+16687,Navyug Express,Exp,UP,4,MJRI,1465,1465
+16687,Navyug Express,Exp,UP,5,WRR,1475,1475
+16687,Navyug Express,Exp,UP,6,CKNI,1484,1484
+16687,Navyug Express,Exp,UP,7,NGI,1493,1493
+16687,Navyug Express,Exp,UP,8,HGT,1507,1507
+16687,Navyug Express,Exp,UP,9,SNN,1520,1520
+16687,Navyug Express,Exp,UP,10,BPK,1525,1525
+16687,Navyug Express,Exp,UP,11,SEGM,1535,1536
+16688,Navyug Express,Exp,DN,0,SEGM,581,581
+16688,Navyug Express,Exp,DN,1,BPK,589,589
+16688,Navyug Express,Exp,DN,2,SNN,595,595
+16688,Navyug Express,Exp,DN,3,HGT,608,608
+16688,Navyug Express,Exp,DN,4,NGI,621,621
+16688,Navyug Express,Exp,DN,5,CKNI,631,631
+16688,Navyug Express,Exp,DN,6,WRR,639,639
+16688,Navyug Express,Exp,DN,7,MJRI,649,649
+16688,Navyug Express,Exp,DN,8,BUX,657,657
+16688,Navyug Express,Exp,DN,9,TAE,665,665
+16688,Navyug Express,Exp,DN,10,CD,678,680
+16688,Navyug Express,Exp,DN,11,BPQ,710,720
+16787,TIRUNELVELI - KATRA Exp,Exp,UP,0,BPQ,1420,1420
+16787,TIRUNELVELI - KATRA Exp,Exp,UP,1,CD,1436,1437
+16787,TIRUNELVELI - KATRA Exp,Exp,UP,2,TAE,1449,1449
+16787,TIRUNELVELI - KATRA Exp,Exp,UP,3,BUX,1456,1456
+16787,TIRUNELVELI - KATRA Exp,Exp,UP,4,MJRI,1464,1464
+16787,TIRUNELVELI - KATRA Exp,Exp,UP,5,WRR,1474,1474
+16787,TIRUNELVELI - KATRA Exp,Exp,UP,6,CKNI,1483,1483
+16787,TIRUNELVELI - KATRA Exp,Exp,UP,7,NGI,1492,1492
+16787,TIRUNELVELI - KATRA Exp,Exp,UP,8,HGT,1505,1505
+16787,TIRUNELVELI - KATRA Exp,Exp,UP,9,SNN,1519,1519
+16787,TIRUNELVELI - KATRA Exp,Exp,UP,10,BPK,1524,1524
+16787,TIRUNELVELI - KATRA Exp,Exp,UP,11,SEGM,1534,1536
+17005,HYDERABAD DECCAN - RAXAUL Exp,Exp,UP,0,BPQ,280,280
+17005,HYDERABAD DECCAN - RAXAUL Exp,Exp,UP,1,CD,296,299
+17005,HYDERABAD DECCAN - RAXAUL Exp,Exp,UP,2,TAE,312,312
+17005,HYDERABAD DECCAN - RAXAUL Exp,Exp,UP,3,BUX,320,320
+17005,HYDERABAD DECCAN - RAXAUL Exp,Exp,UP,4,MJRI,329,329
+17005,HYDERABAD DECCAN - RAXAUL Exp,Exp,UP,5,WRR,340,340
+17005,HYDERABAD DECCAN - RAXAUL Exp,Exp,UP,6,CKNI,349,349
+17005,HYDERABAD DECCAN - RAXAUL Exp,Exp,UP,7,NGI,359,359
+17005,HYDERABAD DECCAN - RAXAUL Exp,Exp,UP,8,HGT,374,374
+17005,HYDERABAD DECCAN - RAXAUL Exp,Exp,UP,9,SNN,388,388
+17005,HYDERABAD DECCAN - RAXAUL Exp,Exp,UP,10,BPK,394,394
+17005,HYDERABAD DECCAN - RAXAUL Exp,Exp,UP,11,SEGM,403,403
+17006,RAXAUL - HYDERABAD Deccan Exp,Exp,DN,0,SEGM,890,890
+17006,RAXAUL - HYDERABAD Deccan Exp,Exp,DN,1,BPK,898,898
+17006,RAXAUL - HYDERABAD Deccan Exp,Exp,DN,2,SNN,903,903
+17006,RAXAUL - HYDERABAD Deccan Exp,Exp,DN,3,HGT,916,916
+17006,RAXAUL - HYDERABAD Deccan Exp,Exp,DN,4,NGI,930,930
+17006,RAXAUL - HYDERABAD Deccan Exp,Exp,DN,5,CKNI,939,939
+17006,RAXAUL - HYDERABAD Deccan Exp,Exp,DN,6,WRR,947,947
+17006,RAXAUL - HYDERABAD Deccan Exp,Exp,DN,7,MJRI,957,957
+17006,RAXAUL - HYDERABAD Deccan Exp,Exp,DN,8,BUX,965,965
+17006,RAXAUL - HYDERABAD Deccan Exp,Exp,DN,9,TAE,972,972
+17006,RAXAUL - HYDERABAD Deccan Exp,Exp,DN,10,CD,984,985
+17006,RAXAUL - HYDERABAD Deccan Exp,Exp,DN,11,BPQ,1020,1030
+18401,Puri - Okha (Weekly) Express,Exp,UP,0,BPQ,500,500
+18401,Puri - Okha (Weekly) Express,Exp,UP,1,CD,519,520
+18401,Puri - Okha (Weekly) Express,Exp,UP,2,TAE,535,535
+18401,Puri - Okha (Weekly) Express,Exp,UP,3,BUX,545,545
+18401,Puri - Okha (Weekly) Express,Exp,UP,4,MJRI,555,555
+18401,Puri - Okha (Weekly) Express,Exp,UP,5,WRR,568,568
+18401,Puri - Okha (Weekly) Express,Exp,UP,6,CKNI,579,579
+18401,Puri - Okha (Weekly) Express,Exp,UP,7,NGI,591,591
+18401,Puri - Okha (Weekly) Express,Exp,UP,8,HGT,608,608
+18401,Puri - Okha (Weekly) Express,Exp,UP,9,SNN,625,625
+18401,Puri - Okha (Weekly) Express,Exp,UP,10,BPK,632,632
+18401,Puri - Okha (Weekly) Express,Exp,UP,11,SEGM,642,642
+18402,Okha Puri Weekly Express,Exp,DN,0,SEGM,580,580
+18402,Okha Puri Weekly Express,Exp,DN,1,BPK,589,589
+18402,Okha Puri Weekly Express,Exp,DN,2,SNN,594,594
+18402,Okha Puri Weekly Express,Exp,DN,3,HGT,608,608
+18402,Okha Puri Weekly Express,Exp,DN,4,NGI,622,622
+18402,Okha Puri Weekly Express,Exp,DN,5,CKNI,632,632
+18402,Okha Puri Weekly Express,Exp,DN,6,WRR,641,641
+18402,Okha Puri Weekly Express,Exp,DN,7,MJRI,652,652
+18402,Okha Puri Weekly Express,Exp,DN,8,BUX,660,660
+18402,Okha Puri Weekly Express,Exp,DN,9,TAE,668,668
+18402,Okha Puri Weekly Express,Exp,DN,10,CD,678,680
+18402,Okha Puri Weekly Express,Exp,DN,11,BPQ,710,720
+22403,Puducherry-New Delhi SF Express,SF,UP,0,BPQ,250,250
+22403,Puducherry-New Delhi SF Express,SF,UP,1,CD,263,263
+22403,Puducherry-New Delhi SF Express,SF,UP,2,TAE,278,278
+22403,Puducherry-New Delhi SF Express,SF,UP,3,BUX,287,287
+22403,Puducherry-New Delhi SF Express,SF,UP,4,MJRI,297,297
+22403,Puducherry-New Delhi SF Express,SF,UP,5,WRR,309,309
+22403,Puducherry-New Delhi SF Express,SF,UP,6,CKNI,319,319
+22403,Puducherry-New Delhi SF Express,SF,UP,7,NGI,331,331
+22403,Puducherry-New Delhi SF Express,SF,UP,8,HGT,347,347
+22403,Puducherry-New Delhi SF Express,SF,UP,9,SNN,363,363
+22403,Puducherry-New Delhi SF Express,SF,UP,10,BPK,369,369
+22403,Puducherry-New Delhi SF Express,SF,UP,11,SEGM,379,379
+22404,New Delhi-Puducherry SF Exp,SF,DN,0,SEGM,1211,1211
+22404,New Delhi-Puducherry SF Exp,SF,DN,1,BPK,1222,1222
+22404,New Delhi-Puducherry SF Exp,SF,DN,2,SNN,1230,1230
+22404,New Delhi-Puducherry SF Exp,SF,DN,3,HGT,1248,1248
+22404,New Delhi-Puducherry SF Exp,SF,DN,4,NGI,1267,1267
+22404,New Delhi-Puducherry SF Exp,SF,DN,5,CKNI,1280,1280
+22404,New Delhi-Puducherry SF Exp,SF,DN,6,WRR,1292,1292
+22404,New Delhi-Puducherry SF Exp,SF,DN,7,MJRI,1306,1306
+22404,New Delhi-Puducherry SF Exp,SF,DN,8,BUX,1317,1317
+22404,New Delhi-Puducherry SF Exp,SF,DN,9,TAE,1328,1328
+22404,New Delhi-Puducherry SF Exp,SF,DN,10,CD,1344,1344
+22404,New Delhi-Puducherry SF Exp,SF,DN,11,BPQ,1360,1370
+22688,Chandigarh Chennai Express,SF,DN,0,SEGM,581,581
+22688,Chandigarh Chennai Express,SF,DN,1,BPK,591,591
+22688,Chandigarh Chennai Express,SF,DN,2,SNN,597,597
+22688,Chandigarh Chennai Express,SF,DN,3,HGT,613,613
+22688,Chandigarh Chennai Express,SF,DN,4,NGI,629,629
+22688,Chandigarh Chennai Express,SF,DN,5,CKNI,640,640
+22688,Chandigarh Chennai Express,SF,DN,6,WRR,651,651
+22688,Chandigarh Chennai Express,SF,DN,7,MJRI,663,663
+22688,Chandigarh Chennai Express,SF,DN,8,BUX,672,672
+22688,Chandigarh Chennai Express,SF,DN,9,TAE,681,681
+22688,Chandigarh Chennai Express,SF,DN,10,CD,695,695
+22688,Chandigarh Chennai Express,SF,DN,11,BPQ,710,720
+22815,Bilaspur-Ernakulam Express,SF,DN,0,SEGM,974,974
+22815,Bilaspur-Ernakulam Express,SF,DN,1,BPK,983,983
+22815,Bilaspur-Ernakulam Express,SF,DN,2,SNN,988,988
+22815,Bilaspur-Ernakulam Express,SF,DN,3,HGT,1000,1000
+22815,Bilaspur-Ernakulam Express,SF,DN,4,NGI,1013,1013
+22815,Bilaspur-Ernakulam Express,SF,DN,5,CKNI,1023,1023
+22815,Bilaspur-Ernakulam Express,SF,DN,6,WRR,1031,1031
+22815,Bilaspur-Ernakulam Express,SF,DN,7,MJRI,1040,1040
+22815,Bilaspur-Ernakulam Express,SF,DN,8,BUX,1048,1048
+22815,Bilaspur-Ernakulam Express,SF,DN,9,TAE,1056,1056
+22815,Bilaspur-Ernakulam Express,SF,DN,10,CD,1068,1069
+22815,Bilaspur-Ernakulam Express,SF,DN,11,BPQ,1120,1130
+22816,Ernakulam-Bilaspur Express,SF,UP,0,BPQ,700,700
+22816,Ernakulam-Bilaspur Express,SF,UP,1,CD,717,719
+22816,Ernakulam-Bilaspur Express,SF,UP,2,TAE,731,731
+22816,Ernakulam-Bilaspur Express,SF,UP,3,BUX,740,740
+22816,Ernakulam-Bilaspur Express,SF,UP,4,MJRI,748,748
+22816,Ernakulam-Bilaspur Express,SF,UP,5,WRR,758,758
+22816,Ernakulam-Bilaspur Express,SF,UP,6,CKNI,767,767
+22816,Ernakulam-Bilaspur Express,SF,UP,7,NGI,777,777
+22816,Ernakulam-Bilaspur Express,SF,UP,8,HGT,792,792
+22816,Ernakulam-Bilaspur Express,SF,UP,9,SNN,806,806
+22816,Ernakulam-Bilaspur Express,SF,UP,10,BPK,811,811
+22816,Ernakulam-Bilaspur Express,SF,UP,11,SEGM,820,820
+51195,Wardha Balharshah Passenger,Pass,DN,0,SEGM,438,438
+51195,Wardha Balharshah Passenger,Pass,DN,1,BPK,449,450
+51195,Wardha Balharshah Passenger,Pass,DN,2,SNN,458,459
+51195,Wardha Balharshah Passenger,Pass,DN,3,HGT,481,482
+51195,Wardha Balharshah Passenger,Pass,DN,4,NGI,500,500
+51195,Wardha Balharshah Passenger,Pass,DN,5,CKNI,513,514
+51195,Wardha Balharshah Passenger,Pass,DN,6,WRR,524,525
+51195,Wardha Balharshah Passenger,Pass,DN,7,MJRI,535,536
+51195,Wardha Balharshah Passenger,Pass,DN,8,BUX,546,547
+51195,Wardha Balharshah Passenger,Pass,DN,9,TAE,555,556
+51195,Wardha Balharshah Passenger,Pass,DN,10,CD,576,577
+51195,Wardha Balharshah Passenger,Pass,DN,11,BPQ,630,630
+51196,Ballarshah Wardha Mumbai Passenger,Pass,UP,0,BPQ,1050,1050
+51196,Ballarshah Wardha Mumbai Passenger,Pass,UP,1,CD,1076,1078
+51196,Ballarshah Wardha Mumbai Passenger,Pass,UP,2,TAE,1100,1102
+51196,Ballarshah Wardha Mumbai Passenger,Pass,UP,3,BUX,1108,1110
+51196,Ballarshah Wardha Mumbai Passenger,Pass,UP,4,MJRI,1123,1125
+51196,Ballarshah Wardha Mumbai Passenger,Pass,UP,5,WRR,1133,1135
+51196,Ballarshah Wardha Mumbai Passenger,Pass,UP,6,CKNI,1145,1147
+51196,Ballarshah Wardha Mumbai Passenger,Pass,UP,7,NGI,1156,1158
+51196,Ballarshah Wardha Mumbai Passenger,Pass,UP,8,HGT,1168,1170
+51196,Ballarshah Wardha Mumbai Passenger,Pass,UP,9,SNN,1188,1190
+51196,Ballarshah Wardha Mumbai Passenger,Pass,UP,10,BPK,1198,1200
+51196,Ballarshah Wardha Mumbai Passenger,Pass,UP,11,SEGM,1266,1266
+57135,Nagpur Kazipet Passenger,Pass,DN,0,SEGM,1310,1310
+57135,Nagpur Kazipet Passenger,Pass,DN,1,BPK,1325,1326
+57135,Nagpur Kazipet Passenger,Pass,DN,2,SNN,1335,1336
+57135,Nagpur Kazipet Passenger,Pass,DN,3,HGT,1359,1360
+57135,Nagpur Kazipet Passenger,Pass,DN,4,NGI,1381,1382
+57135,Nagpur Kazipet Passenger,Pass,DN,5,CKNI,1389,1390
+57135,Nagpur Kazipet Passenger,Pass,DN,6,WRR,1409,1410
+57135,Nagpur Kazipet Passenger,Pass,DN,7,MJRI,1424,1425
+57135,Nagpur Kazipet Passenger,Pass,DN,8,BUX,1439,1441
+57135,Nagpur Kazipet Passenger,Pass,DN,9,TAE,1449,1450
+57135,Nagpur Kazipet Passenger,Pass,DN,10,CD,1484,1485
+57135,Nagpur Kazipet Passenger,Pass,DN,11,BPQ,1630,1640
+57136,Kazipet Nagpur Passenger,Pass,UP,0,BPQ,240,240
+57136,Kazipet Nagpur Passenger,Pass,UP,1,CD,263,264
+57136,Kazipet Nagpur Passenger,Pass,UP,2,TAE,287,288
+57136,Kazipet Nagpur Passenger,Pass,UP,3,BUX,289,300
+57136,Kazipet Nagpur Passenger,Pass,UP,4,MJRI,309,310
+57136,Kazipet Nagpur Passenger,Pass,UP,5,WRR,324,325
+57136,Kazipet Nagpur Passenger,Pass,UP,6,CKNI,334,335
+57136,Kazipet Nagpur Passenger,Pass,UP,7,NGI,344,345
+57136,Kazipet Nagpur Passenger,Pass,UP,8,HGT,369,370
+57136,Kazipet Nagpur Passenger,Pass,UP,9,SNN,389,390
+57136,Kazipet Nagpur Passenger,Pass,UP,10,BPK,399,400
+57136,Kazipet Nagpur Passenger,Pass,UP,11,SEGM,419,420
