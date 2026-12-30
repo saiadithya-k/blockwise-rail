@@ -76,7 +76,7 @@ header .seg button{background:transparent;border-color:#111;color:#111}header .s
 </div></section>
 
 <style>
-.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:30px 36px;margin-top:20px}
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:30px 36px;margin-top:20px}
 .bar{display:grid;grid-template-columns:118px 1fr 58px;gap:8px;align-items:center;font-size:14px;padding:3px 0}.bar div{height:16px;background:var(--rule);position:relative}
 .bar div i{position:absolute;inset:0 auto 0 0;background:var(--soft);border-radius:0 3px 3px 0}.bar.on div i{background:var(--ink)}.bar.on{font-weight:600}.bar b{font-weight:inherit;text-align:right;font-variant-numeric:tabular-nums}
 </style>
@@ -167,7 +167,7 @@ async function decide(dec){const b=blockOf(job),officer=$('off').value.trim(),no
 function bars(el,items,on){el.innerHTML=items.map(([t,s,rows,d])=>{const mx=Math.max(...rows.map(r=>r[1]+(r[2]||0)),1e-9);
  return`<div><h3>${t}</h3><p class="small soft" style="margin:2px 0 8px">${s}</p>${rows.map(([k,v,c])=>`<div class="bar ${k===on?'on':''}" title="${NAMES[k]||esc(k)}: ${fmt(v,d)}${c?' ± '+fmt(c,d):''}"><span>${NAMES[k]||esc(k)}</span><div><i style="width:${100*Math.max(0,v)/mx}%"></i>${c?`<i style="left:${100*Math.max(0,v-c)/mx}%;width:${200*c/mx}%;height:2px;top:7px;background:var(--red)"></i>`:''}</div><b>${fmt(v,d)}</b></div>`).join('')}</div>`}).join('')}
 const METRICS=[['delay_min','Train delay','minutes a week, lower is better',0],['jobs_done_pct','Jobs completed','percent, higher is better',1],['survived','Plans that survive','percent of disrupted weeks',1],['critical_done_pct','Critical jobs on time','percent',1],['burst_blocks_pct','Blocks that overrun','percent of booked blocks, lower is better',1],['total_cost','Total cost','delay plus risk and overdue cost of undone work',0]];
-function compare(){const ks=Object.keys(D.plans);$('cmpnote').textContent=`Means over ${P().kpi_scenarios} simulated disrupted weeks. The red line is the 95% confidence interval.`;
+function compare(){const ks=Object.keys(D.plans);$('cmpnote').textContent=`Means over ${P().kpi_scenarios} simulated disrupted weeks. The red line is the 95% confidence interval. One week is an example, not evidence; the 20-week test is further down.`;
  bars($('cmp'),METRICS.map(([m,t,s,d])=>[t,s,ks.map(k=>[k,D.plans[k].kpi[m][0],D.plans[k].kpi[m][1]]),d]),cur)}
 function experiments(){const S=D.results?.summary_normal;if(!S){$('exp').hidden=true;return}
  const ks=[...new Set(S.map(r=>r.planner))],g=(k,m)=>S.find(r=>r.planner===k&&r.metric===m);

@@ -104,6 +104,7 @@ class PlannerConfig:
     levels: tuple = (0.5, 0.65, 0.8, 0.9)       # booking quantiles the solver may choose per block
     point_level: float = 0.5               # duration quantile used by the normal planner
     critical_level: float = 0.9           # critical jobs are never booked below this
+    crew_guard: float = 0.0                # if set, crews and machines are kept free until this duration quantile
     cvar: float = 0.3                     # share of the tail (CVaR 90) in the delay cost
     scenarios: int = 40
     use_risk_model: bool = True

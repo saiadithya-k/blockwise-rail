@@ -1,0 +1,29 @@
+name: tests
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.10", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: pip install -e ".[dev]"
+      - run: ruff check .
+      - run: blockwise train
+      - run: pytest
+      - run: blockwise plan --seed 7 --planner robust
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t blockwise .
+      - run: |
+          docker run -d -p 8000:8000 --name bw blockwise
+          for i in $(seq 20); do curl -sf localhost:8000/api/meta && exit 0; sleep 2; done
+          docker logs bw; exit 1

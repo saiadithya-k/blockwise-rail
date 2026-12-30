@@ -54,6 +54,7 @@ class Column:
     delay: float
     burst: float
     cost: float
+    guard: int = 0          # crews and machines count as busy until here, at least the booked end
 
     @property
     def end(self):
@@ -157,6 +158,7 @@ def columns(inst: Instance, bel: Beliefs, cfg: PlannerConfig, ctx: Context, post
         levels = cfg.levels if bel.robust and not bel.flat else (cfg.point_level,)
         if crit and len(levels) > 1:
             levels = tuple(q for q in levels if q >= cfg.critical_level) or (max(levels),)
+        keep_free = bel.booked(minutes, cfg.crew_guard) if cfg.crew_guard and bel.robust else 0
         options = {}
         for q in levels:
             n = bel.booked(minutes, q)
@@ -184,7 +186,8 @@ def columns(inst: Instance, bel: Beliefs, cfg: PlannerConfig, ctx: Context, post
                 miss = sum(post[j.id] + (cfg.weights.drop if j.id in ctx.published else 0) for j in b)
                 ok &= total < miss
             for i in _pick(starts, total, ok, cfg.slots_per_day, set(extra)):
-                c = Column(b, int(starts[i]), n, q, float(delay[i]), burst, float(total[i]))
+                c = Column(b, int(starts[i]), n, q, float(delay[i]), burst, float(total[i]),
+                           int(starts[i]) + max(n, keep_free))
                 if _allowed(c, inst, ctx):
                     out.append(c)
     return out
@@ -243,16 +246,16 @@ def _travel_cliques(m, cols, x, ids, a, b, gap):
 
     For every start time t at b: a column at a that ends in (t - gap, t] clashes with every column at b starting
     at t. Columns at a that contain a common point also clash with each other, so they go into one clique."""
-    at_a = sorted((c for c in ids if cols[c].jobs[0].section == a), key=lambda i: cols[i].end)
+    at_a = sorted((c for c in ids if cols[c].jobs[0].section == a), key=lambda i: cols[i].guard)
     at_b = defaultdict(list)
     for i in ids:
         if cols[i].jobs[0].section == b:
             at_b[cols[i].start].append(i)
-    ends = [cols[i].end for i in at_a]
+    ends = [cols[i].guard for i in at_a]
     for t, js in at_b.items():
         left = at_a[bisect_right(ends, t - gap):bisect_right(ends, t - 15)]
         while left:
-            point = cols[left[0]].end
+            point = cols[left[0]].guard
             clique = [i for i in left if cols[i].start < point]
             m.add_at_most_one([x[i] for i in js + clique])
             left = [i for i in left if cols[i].start >= point]
@@ -297,7 +300,7 @@ def _model(inst, cols, post, cfg, ctx, soft_critical):
     for items in [*by_seg.values(), *by_disc.values()]:
         _at_most_one(m, items)
     for ids in by_res.values():      # crews and machines: 15 min minimum changeover everywhere
-        _at_most_one(m, [(cols[i].start, cols[i].end + 15, x[i]) for i in ids])
+        _at_most_one(m, [(cols[i].start, cols[i].guard + 15, x[i]) for i in ids])
     used = defaultdict(int)
     for f in ctx.frozen:
         for j in f.jobs:
@@ -316,7 +319,7 @@ def _clashes(cols, chosen, by_res) -> set:
         use = sorted((i for i in ids if i in on), key=lambda i: cols[i].start)
         for i, k in zip(use, use[1:]):
             a, b = cols[i].jobs[0].section, cols[k].jobs[0].section
-            if cols[k].start < cols[i].end + C.travel_min(a, b):
+            if cols[k].start < cols[i].guard + C.travel_min(a, b):
                 out.add((r, a, b))
     return out
 
@@ -348,7 +351,7 @@ class _Problem:
         if self.res[i].isdisjoint(self.res[k]):
             return False
         gap = C.travel_min(sa.section, sb.section)
-        return a.start < b.end + gap and b.start < a.end + gap
+        return a.start < b.guard + gap and b.start < a.guard + gap
 
     def build(self, prefer=()) -> set[int]:
         """Greedy plan: preferred columns first, then the best value per booked minute."""
@@ -532,3 +535,14 @@ def robust_same_workload(inst, reference: Plan, **kw) -> Plan:
 def padded(inst, **kw) -> Plan:
     """The cheap alternative to robust optimisation: the normal planner with every duration padded to P80."""
     return optimise(inst, replace(PlannerConfig(), mode="normal", point_level=.8, **kw), name="padded")
+
+
+def guarded(inst, reference: Plan | None = None, **kw) -> Plan:
+    """Robust plan that also keeps every crew and machine free until the P90 finish of its previous block.
+
+    The line reopens at the booked end, but the crew's next job is placed as if the block may run long. Added after
+    the main experiment showed that `robust` protects trains but not crews."""
+    cfg = replace(PlannerConfig(), mode="robust", crew_guard=.9, **kw)
+    if reference:
+        cfg.min_jobs = len(reference.starts())
+    return optimise(inst, cfg, name="guarded_same_workload" if reference else "guarded")

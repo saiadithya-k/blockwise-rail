@@ -38,3 +38,16 @@ every job 20 % longer than the history the models learned from.
 
 **Statistics.** The instance is the unit of analysis (n = 20): scenarios are averaged within an instance first, then a 95 %
 t-interval is taken over instances. Comparisons with `normal` are paired by instance.
+
+---
+
+## Follow-up experiment (added after seeing the main results)
+
+The main experiment showed that `padded` survives more disrupted weeks than `robust`. Reading the model explains why: `robust` prices what an
+overrun does to trains, but not that the crew then arrives late at its next block. The fix (`guarded`) keeps crews and machines free until the
+P90 finish of their previous block, while the line is still booked for the length the solver chooses.
+
+Testing the fix on the same instances would be unfair, so it uses **fresh seeds 2000-2019**, checked first only on development seeds.
+
+*Written before running it.* Hypothesis 1: `guarded` survives more often than `robust`. Hypothesis 2: at equal workload, `guarded_same_workload`
+survives more often than `normal`. Both are judged by the paired 95 % interval. The main results stay as they are.

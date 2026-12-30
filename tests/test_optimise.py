@@ -121,3 +121,21 @@ def test_optimise_is_deterministic_in_what_it_values(week):
     inst, _, p = week
     q = optimise(inst, PlannerConfig(time_limit=20), name="robust")
     assert q.solver["objective"] == pytest.approx(p.solver["objective"], rel=0.005)
+
+
+def test_crew_guard_keeps_crews_free_after_the_booked_end():
+    from blockwise.optimise import guarded
+    inst = generate(21, n_jobs=30)
+    p = guarded(inst, time_limit=20)
+    assert check(inst, p) == []
+    bel = Beliefs(inst, PlannerConfig(crew_guard=.9))
+    use = {}
+    for b in p.blocks:
+        js = [inst.job(j) for j in b.jobs]
+        long = max(b.end, b.start + bel.booked(bel.bundle_minutes(js), .9))
+        for r in {r for j in js for r in (j.crew, j.machine) if r}:
+            use.setdefault(r, []).append((b.start, long, b.section))
+    for items in use.values():
+        items.sort()
+        for (_, e, s), (t, _, q) in zip(items, items[1:]):
+            assert t >= e + C.travel_min(s, q)

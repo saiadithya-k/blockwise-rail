@@ -14,7 +14,7 @@ from .baselines import fcfs, greedy
 from .checker import check
 from .config import RESULTS, SETUP, PlannerConfig, Weights
 from .instance import generate
-from .optimise import normal, optimise, padded, robust, robust_same_workload
+from .optimise import guarded, normal, optimise, padded, robust, robust_same_workload
 from .replan import apply_event, diff, keep_going, random_disruption, repair_greedy, replan
 from .simulate import make_scenarios, simulate, true_risk
 
@@ -72,6 +72,36 @@ def run_instance(seed: int, n_scenarios: int = 100, n_stress: int = 40) -> pd.Da
     df.to_csv(f, index=False)
     print(f"instance {seed}: {time.time() - t0:.0f}s", flush=True)
     return df
+
+
+FOLLOW_SEEDS = tuple(range(2000, 2020))
+
+
+def run_followup(seed: int, n_scenarios: int = 100) -> pd.DataFrame:
+    """Second experiment on fresh instances: does guarding crews close the gap to simple padding?"""
+    f = CACHE / f"follow_{seed}.csv"
+    if f.exists():
+        return pd.read_csv(f)
+    CACHE.mkdir(parents=True, exist_ok=True)
+    inst = generate(seed)
+    n = normal(inst, time_limit=LIMIT)
+    plans = [n, padded(inst, time_limit=LIMIT), robust(inst, time_limit=LIMIT), guarded(inst, time_limit=LIMIT),
+             robust_same_workload(inst, n, time_limit=2 * LIMIT), guarded(inst, n, time_limit=2 * LIMIT)]
+    risk, scs = true_risk(inst), make_scenarios(inst, n_scenarios)
+    rows = [{"seed": seed, "planner": p.planner, **plan_facts(inst, p), "k": sc.k,
+             **simulate(p, inst, sc, True, risk).metrics} for p in plans for sc in scs]
+    df = pd.DataFrame(rows)
+    df.to_csv(f, index=False)
+    print(f"follow-up {seed}", flush=True)
+    return df
+
+
+def followup_experiment(seeds=FOLLOW_SEEDS, procs: int = 2) -> None:
+    df = pd.concat(_pool(run_followup, seeds, procs))
+    df.to_csv(RESULTS / "followup_raw.csv.gz", index=False)
+    a, b = summarise(df)
+    a.to_csv(RESULTS / "summary_followup.csv", index=False)
+    b.to_csv(RESULTS / "paired_followup.csv", index=False)
 
 
 def _pool(fn, items, procs):
@@ -195,5 +225,6 @@ def run_all(procs: int = 2) -> None:
     main_experiment(procs=procs)
     replan_experiment(procs=procs)
     sweep_experiment(procs=procs)
+    followup_experiment(procs=procs)
     (RESULTS / "meta.json").write_text(json.dumps({"simulated": True, "test_seeds": TEST_SEEDS, "scenarios": 100,
                                                    "stress_scenarios": 40, "hours": (time.time() - t0) / 3600}))
