@@ -110,7 +110,8 @@ class Beliefs:
 
 
 def postpone_cost(inst: Instance, bel: Beliefs, cfg: PlannerConfig) -> dict[str, float]:
-    return {j.id: cfg.weights.risk * (float(bel.p[i]) * j.consequence + OVERDUE[j.priority])
+    return {j.id: cfg.weights.risk * (float(bel.p[i]) * j.consequence
+                                      + OVERDUE[j.priority] * (1 + j.carried))
             for i, j in enumerate(inst.jobs)}
 
 
@@ -466,7 +467,8 @@ def optimise(inst: Instance, cfg: PlannerConfig | None = None, ctx: Context | No
         blocks.append(Block(f"B{n:03d}" if not ctx.frozen else f"R{n:03d}", j0.section, j0.line, c.start, c.end,
                             [j.id for j in c.jobs], any(j.power_off for j in c.jobs),
                             any(j.disconnect for j in c.jobs), c.level,
-                            {"delay": round(c.delay, 1), "burst_min": round(c.burst, 1), "total": round(c.cost, 1)}))
+                            {"p50": int(np.quantile(bel.bundle_minutes(c.jobs), .5)),
+                             "delay": round(c.delay, 1), "burst_min": round(c.burst, 1), "total": round(c.cost, 1)}))
     done = {j for b in blocks for j in b.jobs}
     evidence = _evidence(inst, quotes, bel, post)
     un = {}

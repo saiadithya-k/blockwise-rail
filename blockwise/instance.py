@@ -33,6 +33,7 @@ class Job:
     requested_at: int           # order in which the request reached control
     consequence: int
     features: dict = field(default_factory=dict)
+    carried: int = 0            # how many weekly plans have already postponed this job
 
 
 @dataclass

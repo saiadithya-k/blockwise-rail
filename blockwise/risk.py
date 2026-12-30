@@ -10,6 +10,7 @@ from sklearn.metrics import average_precision_score, brier_score_loss, log_loss,
 from sklearn.model_selection import GroupShuffleSplit
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
+from threadpoolctl import threadpool_limits
 
 from .history import RISK_FEATURES, risk_history
 
@@ -64,4 +65,5 @@ class RiskModel:
 
     def predict(self, jobs) -> np.ndarray:
         x = np.array([[j.features[k] for k in RISK_FEATURES] for j in jobs], float)
-        return self.model.predict_proba(x)[:, 1]
+        with threadpool_limits(1):
+            return self.model.predict_proba(x)[:, 1]

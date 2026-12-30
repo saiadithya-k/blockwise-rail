@@ -12,7 +12,6 @@ from . import corridor as C
 from .config import CAUTION, CLEAR, POWER_ZONE
 from .traffic import dispatch
 
-
 # Trains win back part of a hold from timetable slack, which this estimate ignores. Ratio simulated/estimated delay,
 # measured on development seeds 4-6 only (scripts/calibrate_delay.py), never on test instances.
 RECOVERED = 0.76

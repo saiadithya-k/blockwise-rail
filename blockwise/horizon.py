@@ -78,7 +78,7 @@ def plan_weeks(inst: Instance, cfg: PlannerConfig | None = None) -> dict:
         sub = week_instance(inst, w, todo)
         plan = optimise(sub, cfg, name=f"robust_week_{w + 1}")
         out.append((sub, plan))
-        # ageing rule: every postponement raises a job's priority by one, so nothing is postponed for ever
-        carry = [replace(j, priority=max(1, j.priority - 1)) for j in todo if j.id in plan.unscheduled
-                 and (not j.critical or j.deadline > (w + 1) * WEEK)]
+        # ageing rule: every postponement raises the priority and the overdue cost, so nothing waits for ever
+        carry = [replace(j, priority=max(1, j.priority - 1), carried=j.carried + 1) for j in todo
+                 if j.id in plan.unscheduled and (not j.critical or j.deadline > (w + 1) * WEEK)]
     return {"weeks": out, "assignment": week, "never": [j.id for j in carry], "seconds": time.perf_counter() - t0}

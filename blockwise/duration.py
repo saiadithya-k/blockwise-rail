@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import numpy as np
 from sklearn.ensemble import HistGradientBoostingRegressor
+from threadpoolctl import threadpool_limits
 
 from .config import JOB_TYPES
 from .history import duration_history
@@ -32,7 +33,8 @@ class DurationModel:
         self.models, self.shift, self.report = [], {}, {}
 
     def _raw(self, x):
-        return np.sort(np.column_stack([m.predict(x) for m in self.models]), axis=1)
+        with threadpool_limits(1):       # tiny inputs: worker threads only spin and can stall a busy laptop
+            return np.sort(np.column_stack([m.predict(x) for m in self.models]), axis=1)
 
     def _conformal(self, raw, types):
         s = np.array([self.shift.get(t, self.shift["*"]) for t in types])
