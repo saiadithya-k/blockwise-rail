@@ -43,7 +43,7 @@ class RiskModel:
         a, te = next(GroupShuffleSplit(1, test_size=.25, random_state=1).split(x, y, g))
         b, c = next(GroupShuffleSplit(1, test_size=.25, random_state=2).split(x[a], y[a], g.iloc[a]))
         tr, ca = a[b], a[c]
-        lr = make_pipeline(StandardScaler(), LogisticRegression(C=1.0, max_iter=1000)).fit(x[tr], y[tr])
+        lr = make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000)).fit(x[tr], y[tr])
         gb = HistGradientBoostingClassifier(learning_rate=.04, max_iter=160, max_leaf_nodes=8, min_samples_leaf=60,
                                             l2_regularization=1.0, random_state=0).fit(x[tr], y[tr])
         cand = {"logistic": lr, "gradient_boosting": gb,
