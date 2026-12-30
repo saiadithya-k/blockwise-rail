@@ -106,10 +106,10 @@ header .seg button{background:transparent;border-color:#111;color:#111}header .s
 
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
-const NAMES={fcfs:'First come',greedy:'Greedy',normal:'Normal optimised',padded:'Padded P80',robust:'Robust',robust_same_workload:'Robust, same work',repair:'Repaired',whatif:'What if',
+const NAMES={fcfs:'First come',greedy:'Greedy',normal:'Normal optimised',padded:'Padded P80',robust:'Robust',robust_same_workload:'Robust, same work',guarded:'Robust, crews guarded',guarded_same_workload:'Guarded, same work',repair:'Repaired',whatif:'What if',
 robust_no_risk:'No risk model',robust_no_duration:'No duration model',robust_no_sharing:'No sharing'};
 const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],DEP={ENG:'Track',TRD:'Overhead electric',SNT:'Signals'};
-let D,cur='robust',day=0,line='DN',job=null,live=false,decisions={},tmap={};
+let D,cur='guarded',day=0,line='DN',job=null,live=false,decisions={},tmap={};
 const hm=t=>{t=Math.round(t);const m=((t%1440)+1440)%1440;return DAYS[Math.floor(t/1440)%7]+' '+String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
 const P=()=>D.plans[cur],J=id=>P().jobmap?.[id]||D.jobmap[id],nice=t=>t.replaceAll('_',' ').toLowerCase().replace('ohe','OHE');
 const fmt=(v,d=0)=>v==null?'n/a':Number(v).toLocaleString('en-IN',{maximumFractionDigits:d,minimumFractionDigits:d});
@@ -169,14 +169,14 @@ function bars(el,items,on){el.innerHTML=items.map(([t,s,rows,d])=>{const mx=Math
 const METRICS=[['delay_min','Train delay','minutes a week, lower is better',0],['jobs_done_pct','Jobs completed','percent, higher is better',1],['survived','Plans that survive','percent of disrupted weeks',1],['critical_done_pct','Critical jobs on time','percent',1],['burst_blocks_pct','Blocks that overrun','percent of booked blocks, lower is better',1],['total_cost','Total cost','delay plus risk and overdue cost of undone work',0]];
 function compare(){const ks=Object.keys(D.plans);$('cmpnote').textContent=`Means over ${P().kpi_scenarios} simulated disrupted weeks. The red line is the 95% confidence interval. One week is an example, not evidence; the 20-week test is further down.`;
  bars($('cmp'),METRICS.map(([m,t,s,d])=>[t,s,ks.map(k=>[k,D.plans[k].kpi[m][0],D.plans[k].kpi[m][1]]),d]),cur)}
-function experiments(){const S=D.results?.summary_normal;if(!S){$('exp').hidden=true;return}
+function experiments(){const S=D.results?.summary_followup,M=D.results?.summary_normal;if(!S||!M){$('exp').hidden=true;return}
  const ks=[...new Set(S.map(r=>r.planner))],g=(k,m)=>S.find(r=>r.planner===k&&r.metric===m);
- $('enote').textContent='Each plan was replayed through the same 100 random disruption scenarios per week. Red lines are 95% confidence intervals over the 20 weeks. All maintenance data is simulated.';
- bars($('ecmp'),METRICS.map(([m,t,s,d])=>[t,s,ks.map(k=>[k,g(k,m).mean,g(k,m).ci95]),d]),'robust');
+ $('enote').textContent='Every plan met the same 100 random disruptions in each of 20 fresh weeks. Red lines are 95% confidence intervals over the weeks. All maintenance data is simulated. “Same work” plans must schedule at least as many jobs as the normal plan.';
+ bars($('ecmp'),METRICS.map(([m,t,s,d])=>[t,s,ks.map(k=>[k,g(k,m).mean,g(k,m).ci95]),d]),'guarded_same_workload');
  const cols=[...METRICS.map(m=>[m[0],m[1],m[3]]),['booked_hours','Booked hours',1],['hours_saved_sharing','Hours saved',1],['changes','Plan changes',2],['solver_seconds','Solver seconds',1],['gap_pct','Gap %',2]];
- $('etab').innerHTML=`<table><tr><th>Plan</th>${cols.map(c=>`<th class="n">${c[1]}</th>`).join('')}</tr>${ks.map(k=>`<tr><td class="name">${NAMES[k]||k}</td>${cols.map(c=>{const r=g(k,c[0]);return`<td class="n">${r&&r.mean!=null?fmt(r.mean,c[2])+' ± '+fmt(r.ci95,c[2]):'n/a'}</td>`}).join('')}</tr>`).join('')}</table>`}
+ const tab=(S,h)=>{const ks=[...new Set(S.map(r=>r.planner))],g=(k,m)=>S.find(r=>r.planner===k&&r.metric===m);return`<h3 style="margin:18px 0 6px">${h}</h3><table><tr><th>Plan</th>${cols.map(c=>`<th class="n">${c[1]}</th>`).join('')}</tr>${ks.map(k=>`<tr><td class="name">${NAMES[k]||k}</td>${cols.map(c=>{const r=g(k,c[0]);return`<td class="n">${r&&r.mean!=null?fmt(r.mean,c[2])+' ± '+fmt(r.ci95,c[2]):'n/a'}</td>`}).join('')}</tr>`).join('')}</table>`};$('etab').innerHTML=tab(S,'Follow-up: 20 fresh weeks')+tab(M,'Main experiment: 20 other weeks, with parts removed')}
 function repair(){const r=D.repair;if(!r)return;const d=r.diff;$('revent').textContent=`${hm(r.now)}: ${r.event}. The re-planner kept ${d.kept} jobs in place, moved ${d.moved.length} and dropped ${d.dropped.length}${d.added.length?`, and found room for ${d.added.length} more`:''}.`;
- const a=D.plans.robust,f=(p,j)=>p.blocks.find(b=>b.jobs.includes(j));
+ const a=D.plans.guarded,f=(p,j)=>p.blocks.find(b=>b.jobs.includes(j));
  $('rlist').innerHTML=d.moved.length+d.dropped.length+d.added.length?`<table><tr><th>Job</th><th>Before</th><th>After</th></tr>${[...d.moved,...d.dropped,...d.added].map(j=>`<tr><td>${esc(j)}</td><td>${f(a,j)?hm(f(a,j).start):'Not planned'}</td><td>${f(r,j)?hm(f(r,j).start):'Dropped'}</td></tr>`).join('')}</table>`:''}
 function month(){const m=D.month;if(!m){return}$('mnote').textContent=`${m.jobs} simulated jobs over four weeks. Week 1 is firm; later weeks are indicative and are planned again as the horizon rolls. ${m.never} jobs were still waiting at the end.`;
  const n=D.meta.sections.length;$('wk').innerHTML=m.weeks.map((w,i)=>`<div><h3>Week ${i+1}</h3><p class="small soft" style="margin:2px 0 8px">${w.planned} of ${w.candidates} jobs in ${w.blocks.length} blocks, ${w.carried} carried over</p><svg viewBox="0 0 336 ${n*14}" role="img" aria-label="Blocks of week ${i+1} by section and time">${[1,2,3,4,5,6].map(d=>`<path d="M${d*48} 0V${n*14}" stroke="var(--line)"/>`).join('')}${w.blocks.map(([s,l,a,b,ds])=>ds.map((d,k)=>`<rect x="${a/30}" y="${s*14+(l==='UP'?7.5:1)+k*5.5/ds.length}" width="${Math.max(2,(b-a)/30)}" height="${5.5/ds.length}" fill="var(--${d})"/>`).join('')).join('')}</svg></div>`).join('')}
@@ -186,7 +186,7 @@ function form(){const f=(id,t,min,max,step,v)=>`<label>${t}: <output id="o_${id}
  $('wmsg').textContent=live?'Change the priorities and solve again. It takes up to a minute.':'This copy shows a saved week. Run the project on your laptop to solve new plans here.';
  $('wf').innerHTML=f('w_delay','Weight of train delay',0,5,.25,1)+f('w_risk','Weight of postponed risk',0,5,.25,1)+f('w_burst','Price of an overrun minute',0,15,.5,3)+f('w_cvar','Caution about bad days',0,1,.1,.3)+
  `<label>Crew or machine missing all week<select id="w_un" ${dis}><option value="">None</option>${[...D.meta.crews,...D.meta.machines].map(c=>`<option>${esc(c)}</option>`).join('')}</select></label><label>Simulated week number<input id="w_seed" type="number" min="0" max="100000" value="${D.seed}" ${dis}></label><label class="row" style="display:flex"><input type="checkbox" id="w_share" checked ${dis} style="width:20px;min-height:0;height:20px"> Allow shared blocks</label><button id="solve" ${dis}>Solve this week</button>`}
-async function solve(){const b=$('solve'),v=i=>+$(i).value;b.disabled=true;b.textContent='Solving';const r=await api('api/plan',{seed:v('w_seed'),planner:'robust',delay:v('w_delay'),risk:v('w_risk'),burst_min:v('w_burst'),cvar:v('w_cvar'),sharing:$('w_share').checked,unavailable:$('w_un').value||null});
+async function solve(){const b=$('solve'),v=i=>+$(i).value;b.disabled=true;b.textContent='Solving';const r=await api('api/plan',{seed:v('w_seed'),planner:'guarded',delay:v('w_delay'),risk:v('w_risk'),burst_min:v('w_burst'),cvar:v('w_cvar'),sharing:$('w_share').checked,unavailable:$('w_un').value||null});
  b.disabled=false;b.textContent='Solve this week';if(r.error){$('wmsg').textContent=r.error;return}
  r.jobmap=Object.fromEntries(r.jobs.map(j=>[j.id,j]));D.plans.whatif=r;cur='whatif';job=null;for(const k in decisions)if(k.startsWith('whatif'))delete decisions[k];$('wmsg').textContent='Solved. The chart above now shows this plan.';draw();scrollTo({top:0,behavior:'smooth'})}
 
@@ -204,7 +204,7 @@ for(const i of['q','fd','fs'])$(i).addEventListener('input',list);$('bad').addEv
 $('wf').addEventListener('submit',e=>{e.preventDefault();solve()});$('wf').addEventListener('input',e=>{const o=$('o_'+e.target.id);if(o)o.textContent=e.target.value});
 (async()=>{const r=await fetch('demo.json').then(r=>r.ok?r.json():null).catch(()=>null);
  if(!r){$('figs').innerHTML='<p>The sample week is missing. Run <b>blockwise demo</b> once, then reload.</p>';return}
- D=r;D.jobmap=Object.fromEntries(D.jobs.map(j=>[j.id,j]));if(D.repair)D.plans.robust&&(D.repair.jobmap=D.jobmap);
+ D=r;D.jobmap=Object.fromEntries(D.jobs.map(j=>[j.id,j]));if(D.repair)D.repair.jobmap=D.jobmap;
  live=await fetch('api/meta').then(r=>r.ok&&r.headers.get('content-type')?.includes('json')).catch(()=>false);
  const crit=D.jobs.find(j=>j.critical&&blockOf(j.id));job=crit?.id||null;if(job){const b=blockOf(job);day=Math.floor(b.start/1440);line=b.line}
  form();draw();repair();month();experiments();const ro=new ResizeObserver(()=>chart());ro.observe($('chart').parentElement)})();

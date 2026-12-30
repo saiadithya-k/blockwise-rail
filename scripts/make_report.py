@@ -12,7 +12,8 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 RES, IMG = ROOT / "results", ROOT / "docs" / "img"
 NAMES = {"fcfs": "First come", "greedy": "Greedy", "normal": "Normal CP-SAT", "padded": "Padded P80", "robust": "Robust",
-         "robust_same_workload": "Robust, same workload", "robust_no_risk": "Robust, no risk model",
+         "robust_same_workload": "Robust, same workload", "guarded": "Robust, crews guarded", "guarded_same_workload": "Guarded, same workload",
+         "robust_no_risk": "Robust, no risk model",
          "robust_no_duration": "Robust, no duration model", "robust_no_sharing": "Robust, no sharing",
          "no_replan": "No re-planning", "repair_greedy": "Greedy repair", "replan_minimal": "CP-SAT, few changes",
          "replan_full": "CP-SAT, free re-solve"}
@@ -58,7 +59,7 @@ def bars(df, planners, metrics, path, ncol=3):
     y = np.arange(len(planners))[::-1]
     for ax, (m, t) in zip(np.ravel(axs), metrics):
         d = df[df.metric == m].set_index("planner").reindex(planners)
-        ax.barh(y, d["mean"], .62, color=["#111" if p.startswith("robust") else "#a9a8a3" for p in planners])
+        ax.barh(y, d["mean"], .62, color=["#111" if p.startswith(("robust", "guarded")) else "#a9a8a3" for p in planners])
         ax.errorbar(d["mean"], y, xerr=d.ci95, fmt="none", ecolor="#c8171e", lw=2)
         ax.set_yticks(y, [NAMES[p] for p in planners])
         ax.set_title(t, loc="left", fontsize=11, fontweight="bold")
@@ -133,6 +134,17 @@ def main():
                 table(w, ks, [c for c in COLS if c[0] not in ("survived_strict", "passenger_delay_min", "total_cost")])]
         frontier(w)
         out += ["\n![frontier](../docs/img/frontier.png)\n"]
+    if (RES / "summary_followup.csv").exists():
+        f, fp = load("summary_followup"), load("paired_followup")
+        order = ["normal", "padded", "robust", "guarded", "robust_same_workload", "guarded_same_workload"]
+        bars(f, order, [("survived", "Plans that survive a disrupted week, %"), ("delay_min", "Train delay, minutes per week"),
+                        ("jobs_done_pct", "Jobs done, %"), ("burst_blocks_pct", "Blocks that overrun, %"),
+                        ("booked_hours", "Booked block hours"), ("total_cost", "Total cost, weighted minutes")],
+             IMG / "followup.png")
+        out += ["\n## Follow-up: guarding crews, 20 fresh instances\n",
+                "Planned after the main result, tested on new seeds (see `docs/EXPERIMENT_PROTOCOL.md`).\n\n",
+                table(f, order, COLS), "\nDifference from the normal plan, paired by instance:\n\n",
+                table(fp, order[1:], COLS, "diff_vs_normal"), "\n![follow-up](../docs/img/followup.png)\n"]
     r, d = rep["risk"], rep["duration"]
     out += ["\n## Models\n", f"Chosen risk model: **{r['chosen']}** (lowest Brier score on the calibration split).\n\n",
             "| Risk model | ROC AUC | PR AUC | Brier | Calibration error |\n|---|---:|---:|---:|---:|\n" + "\n".join(

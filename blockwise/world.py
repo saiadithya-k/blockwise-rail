@@ -5,8 +5,8 @@ from __future__ import annotations
 
 import numpy as np
 
-# type -> (median ratio of actual to requested minutes, log-sd). Tuned so total overrun lands inside the
-# 5-23 % range of burst time/granted time reported for real corridors in the UCLA 2026 study (A14).
+# type -> (median ratio of actual to requested minutes, log-sd). Tuned so total overrun lands between
+# 5 and 23 % of booked time; WR-BPQ, this corridor, had about 23 % in the UCLA 2026 study, others 1-5 % (A14).
 DURATION = {
     "TAMPING": (1.02, .15), "RAIL_RENEWAL": (1.10, .20), "BALLAST_CLEANING": (1.14, .24),
     "WELD_REPAIR": (1.00, .18), "TURNOUT_REPAIR": (1.08, .24), "OHE_INSPECTION": (0.98, .12),

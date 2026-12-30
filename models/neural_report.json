@@ -1,0 +1,22 @@
+{
+ "simulated": true,
+ "device": "cpu",
+ "rows": 1000000,
+ "parameters": 82554,
+ "train_seconds": 35.0,
+ "neural": {
+  "pinball": 0.05666603237469858,
+  "coverage_p50": 0.49655,
+  "coverage_p90": 0.8969
+ },
+ "boosted_12k_rows": {
+  "pinball": 0.05749650019126721,
+  "coverage_p50": 0.492,
+  "coverage_p90": 0.907
+ },
+ "best_possible": {
+  "pinball": 0.05664623828504728,
+  "coverage_p50": 0.4948,
+  "coverage_p90": 0.89725
+ }
+}

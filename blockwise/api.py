@@ -15,7 +15,7 @@ from . import service
 from .baselines import fcfs, greedy
 from .config import CREWS, DAY, MACHINES, RESULTS, ROOT, PlannerConfig, Weights
 from .instance import generate
-from .optimise import Context, optimise, robust_same_workload
+from .optimise import Context, guarded, optimise
 from .plan import Plan
 from .replan import Disruption, apply_event, diff, keep_going, repair_greedy, replan
 from .simulate import make_scenarios
@@ -29,7 +29,7 @@ PLANS: OrderedDict[str, tuple] = OrderedDict()   # plan id -> (instance, plan)
 
 class WhatIf(BaseModel):
     seed: int = Field(42, ge=0, le=10**6)
-    planner: str = Field("robust", pattern="^(fcfs|greedy|normal|robust|robust_same_workload)$")
+    planner: str = Field("guarded", pattern="^(fcfs|greedy|normal|robust|guarded|guarded_same_workload)$")
     delay: float = Field(1, ge=0, le=20)
     risk: float = Field(1, ge=0, le=20)
     block_min: float = Field(.6, ge=0, le=20)
@@ -101,18 +101,19 @@ def make_plan(q: WhatIf):
     if q.unavailable:
         if q.unavailable not in CREWS and q.unavailable not in {m for ms in MACHINES.values() for m in ms}:
             raise HTTPException(422, f"Unknown crew or machine {q.unavailable}")
-        if q.planner in ("fcfs", "greedy", "robust_same_workload"):
-            raise HTTPException(422, "Resource outages need the normal or robust planner.")
+        if q.planner in ("fcfs", "greedy", "guarded_same_workload"):
+            raise HTTPException(422, "Resource outages need the normal, robust or guarded planner.")
         ctx.unavailable = {q.unavailable: [(0, 7 * DAY)]}
     with LOCK:
         if q.planner in ("fcfs", "greedy"):
             plan = {"fcfs": fcfs, "greedy": greedy}[q.planner](inst)
         else:
             mode = "normal" if q.planner == "normal" else "robust"
-            cfg = PlannerConfig(mode=mode, cvar=q.cvar, sharing=q.sharing, time_limit=q.time_limit, weights=w)
-            if q.planner == "robust_same_workload":
+            cfg = PlannerConfig(mode=mode, cvar=q.cvar, sharing=q.sharing, time_limit=q.time_limit, weights=w,
+                                crew_guard=.9 if q.planner == "guarded" else 0.0)
+            if q.planner == "guarded_same_workload":
                 ref = optimise(inst, PlannerConfig(mode="normal", time_limit=q.time_limit))
-                plan = robust_same_workload(inst, ref, weights=w, time_limit=q.time_limit)
+                plan = guarded(inst, ref, weights=w, time_limit=q.time_limit)
             else:
                 plan = optimise(inst, cfg, ctx, q.planner)
         return {"plan_id": _keep(inst, plan), "seed": q.seed, "jobs": service.job_rows(inst),
@@ -129,7 +130,7 @@ def make_repair(q: Event):
                    {q.resource: [(now, now + int(q.hours * 60))]})
     with LOCK:
         new = {"none": keep_going, "greedy": repair_greedy}[q.method](inst, plan, d) if q.method in ("none", "greedy") \
-            else replan(inst, plan, d, q.method == "minimal")
+            else replan(inst, plan, d, q.method == "minimal", PlannerConfig(time_limit=20, crew_guard=.9))
         ni = apply_event(inst, plan, d)[0]
         return {"plan_id": _keep(ni, new), "event": d.detail, "now": now, "diff": diff(plan, new),
                 **service.view(ni, new, make_scenarios(ni, 20), plan, d.detail)}

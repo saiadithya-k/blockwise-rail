@@ -57,7 +57,8 @@ def job_rows(inst: Instance) -> list[dict]:
 
 def results() -> dict:
     out = {}
-    for name in ("summary_normal", "summary_stress", "summary_held_to_booked_end", "paired_normal", "summary_replan",
+    for name in ("summary_normal", "summary_stress", "summary_held_to_booked_end", "paired_normal", "summary_followup",
+                 "summary_replan",
                  "summary_sweep"):
         f = RESULTS / f"{name}.csv"
         if f.exists():

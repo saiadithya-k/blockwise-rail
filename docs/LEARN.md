@@ -83,6 +83,10 @@ Same model, different prices. Each column is priced over 40 imagined weeks with 
 **Newsvendor link.** If a booked minute costs 0.6 and an overrun minute costs 3, the best booking level alone would be 1 - 0.6/3 = 80 %. The solver
 moves away from 80 % when a crew or a train path makes another length cheaper.
 
+**Crew guard.** The first robust version forgot one thing: when a block runs long, the crew reaches its next job late. The guarded version keeps crews
+and machines free until the P90 finish, although the line may be booked for less. It raised survival from 90.1 % to 93.7 % on fresh weeks, and from
+71.3 % to 89.0 % when the workload is held equal.
+
 ## 11. The checker: `checker.py`
 
 Separate code that re-tests all 14 rules on the finished plan. It shares no logic with the planners. The tests break plans on purpose (**fault

@@ -91,7 +91,7 @@ def test_baselines_obey_every_rule(seed):
 
 
 def test_total_overrun_is_in_the_reported_range():
-    """Real corridors report burst time of 5-23 % of granted time (UCLA 2026)."""
+    """Assumption A14: between 5 and 23 % of booked time. This corridor had about 23 % (UCLA 2026)."""
     from blockwise.history import duration_history
     r = duration_history(20000, seed=5)
     over = (np.maximum(r.ratio - 1, 0) * r.requested).sum() / r.requested.sum()

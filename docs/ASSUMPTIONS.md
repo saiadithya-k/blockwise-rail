@@ -54,7 +54,7 @@ The full pages could not be opened during development. Read the originals before
 | A11 | Cost of a failure (1,500-7,000 weighted delay minutes by job type) and of postponing (200-600 by priority) | Drives how many jobs are worth doing |
 | A12 | A crew is booked for at most 8 h per day | |
 | A13 | Crews travel at 40 km/h between section midpoints plus 20 min | |
-| A14 | True durations are lognormal with rare breakdowns, scaled so total overrun lies within the 5-23 % burst share that can be derived from the UCLA report. 51 % of passenger trains are late by 28 min on average; about 4 unplanned freight trains per line per day | Decides how much robustness is worth |
+| A14 | True durations are lognormal with rare breakdowns, scaled so total overrun is 5-23 % of booked time. Burst share derived from the UCLA report: about 1 % (SSM-DDU), 5 % (BOE-NJP, SEB-SSM) and 23 % (WR-BPQ, this corridor). The high end is therefore deliberate. 51 % of passenger trains are late by 28 min on average; about 4 unplanned freight trains per line per day | Decides how much robustness is worth |
 | A15 | Control refuses a block that would start more than 30 min late | Drives the survival metric |
 | A16 | Blocks starting within 2 h of a disruption can no longer be moved | |
 | A17 | The 4-week assignment plans 30 % of theoretical crew hours | |
