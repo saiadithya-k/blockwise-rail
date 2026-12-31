@@ -24,11 +24,11 @@ H4, validity: robust plans of the adaptive rule failed in 10.7 % of weeks, targe
 ### Hardest test: every rival at its own cheapest setting
 Exploratory, added after the main result. A rival may use the setting that was cheapest on other corridors, whatever its reliability. Blockwise keeps one calibrated setting. `Typical` is the mean of the savings per corridor, so big corridors do not dominate.
 
-| Rival | Rival cost | Blockwise cost | Difference % | Typical % | Better on corridors % | p | Rival weeks failed % | Blockwise weeks failed % |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Tuned greedy | 43,260 | 27,052 | -37.5 ± 18.6 | -29.0 ± 3.9 | 100 | <0.001 | 29.8 | 8.5 |
-| Optimised, padded | 28,147 | 27,052 | -3.9 ± 4.1 | -7.5 ± 3.5 | 78 | <0.001 | 17.9 | 8.5 |
-| Light robustness | 37,886 | 27,052 | -28.6 ± 20.4 | -18.3 ± 3.7 | 98 | <0.001 | 6.8 | 8.5 |
+| Rival | Rival cost | Blockwise cost | Difference % | Typical % | Better on corridors % | p | Rival weeks failed % | Blockwise weeks failed % | Rival hours | Blockwise hours |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Tuned greedy | 43,260 | 27,052 | -37.5 ± 18.6 | -29.0 ± 3.9 | 100 | <0.001 | 29.8 | 8.5 | 131 | 121 |
+| Optimised, padded | 28,147 | 27,052 | -3.9 ± 4.1 | -7.5 ± 3.5 | 78 | <0.001 | 17.9 | 8.5 | 152 | 121 |
+| Light robustness | 37,886 | 27,052 | -28.6 ± 20.4 | -18.3 ± 3.7 | 98 | <0.001 | 6.8 | 8.5 | 105 | 121 |
 
 ### How protection is chosen (share of failed weeks, %)
 | Rule | Tuned greedy | Optimised, padded | Light robustness | Blockwise robust |
@@ -47,16 +47,16 @@ Exploratory, added after the main result. A rival may use the setting that was c
 | Optimised, no buffer | 42.1 ± 6.3 | 38,200 ± 12,839 | 37,126 ± 12,809 | 104.6 ± 6.8 |
 
 ### Where it is weakest
-Corridors with the highest failure rate of the calibrated robust plan. The promise is an average, so single corridors may exceed it.
+Corridors with the highest failure rate at one calibrated setting. The promise is an average, so single corridors may exceed it.
 
 | Corridor | Zone | Weeks failed % | Cost saved against tuned greedy % |
 |---|---:|---:|---:|
-| SNIE-GOY | NCR | 23 | 38 |
-| LXD-RNTL | SER | 18 | 16 |
-| SEGM-BPQ | CR | 18 | 27 |
-| PVU-CGY | SR | 17 | 30 |
-| PURI-KIS | ECOR | 16 | 28 |
-| PDU-VSKP | ECOR | 15 | 23 |
+| SNIE-GOY | NCR | 23 | 13 |
+| KSX-RNC | SER | 21 | 41 |
+| JSR-KGA | NCR | 14 | 32 |
+| TWG-KCA | ECR | 13 | 35 |
+| LXD-RNTL | SER | 13 | 7 |
+| PAR-KRI | CR | 13 | 48 |
 
 ### Solver
 | Method | Plans | Median time (s) | Slowest (s) | Median gap % | Largest gap % |
@@ -140,65 +140,68 @@ Rule violations over all stress tests: **0**.
 
 | Level | Sections | Jobs | Status | Jobs left out | Critical left out | Gap % | Seconds | Weeks failed % | Violations |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 1x normal work | 10 | 82 | OPTIMAL | 0 | 0 | 0.5 | 12.3 | 7 | 0 |
-| 1.5x normal work | 10 | 123 | FEASIBLE | 6 | 0 | 20.3 | 63.1 | 16 | 0 |
-| 2x normal work | 10 | 164 | FEASIBLE | 37 | 0 | 49.0 | 66.2 | 17 | 0 |
-| 3x normal work | 10 | 246 | NO_VALID_PLAN | 79 | 1 | 100.0 | 155.6 | 100 | 0 |
-| 4x normal work | 10 | 328 | FEASIBLE | 135 | 0 | 100.0 | 114.1 | 22 | 0 |
+| 1x normal work | 10 | 82 | OPTIMAL | 0 | 0 | 0.5 | 14.1 | 7 | 0 |
+| 1.5x normal work | 10 | 123 | FEASIBLE | 6 | 0 | 20.3 | 63.5 | 16 | 0 |
+| 2x normal work | 10 | 164 | FEASIBLE | 37 | 0 | 49.0 | 67.2 | 17 | 0 |
+| 3x normal work | 10 | 246 | NO_VALID_PLAN | 79 | 1 | 100.0 | 159.7 | 100 | 0 |
+| 4x normal work | 10 | 328 | FEASIBLE | 135 | 0 | 100.0 | 117.7 | 22 | 0 |
 
 **Corridor length**
 
 | Level | Sections | Jobs | Status | Jobs left out | Critical left out | Gap % | Seconds | Weeks failed % | Python memory (MB) | Violations |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 72 km (KIM-LKD) | 7 | 52 | OPTIMAL | 2 | 0 | 0.4 | 7.3 | 10 | 11 | 0 |
-| 136 km (SEGM-BPQ) | 10 | 97 | FEASIBLE | 6 | 0 | 11.4 | 77.4 | 20 | 20 | 0 |
-| 204 km (TVC-ERS) | 21 | 146 | FEASIBLE | 2 | 0 | 10.0 | 73.6 | 26 | 21 | 0 |
-| 282 km (NGP-ET) | 25 | 201 | FEASIBLE | 7 | 0 | 19.6 | 71.6 | 24 | 22 | 0 |
-| 363 km (BZA-VSKP) | 34 | 259 | FEASIBLE | 22 | 0 | 5.2 | 77.4 | 36 | 34 | 0 |
-| 270 km (HWH-DHN) | 27 | 192 | FEASIBLE | 5 | 0 | 6.8 | 71.8 | 44 | 29 | 0 |
+| 72 km (KIM-LKD) | 7 | 52 | OPTIMAL | 2 | 0 | 0.4 | 13.5 | 10 | 11 | 0 |
+| 136 km (SEGM-BPQ) | 10 | 97 | FEASIBLE | 6 | 0 | 11.7 | 79.5 | 20 | 20 | 0 |
+| 204 km (TVC-ERS) | 21 | 146 | FEASIBLE | 2 | 0 | 10.0 | 75.3 | 26 | 21 | 0 |
+| 282 km (NGP-ET) | 25 | 201 | FEASIBLE | 7 | 0 | 19.6 | 73.4 | 24 | 22 | 0 |
+| 363 km (BZA-VSKP) | 34 | 259 | FEASIBLE | 22 | 0 | 5.2 | 76.7 | 36 | 34 | 0 |
+| 270 km (HWH-DHN) | 27 | 192 | FEASIBLE | 5 | 0 | 6.8 | 71.7 | 44 | 29 | 0 |
 
 **Sensors missing**
 
-| Level | Sections | Status | Jobs left out | Seconds | Weeks failed % | Violations |
-|---|---:|---:|---:|---:|---:|---:|
-| 10 % of values | 7 | OPTIMAL | 8 | 1.7 | 6 | 0 |
-| 30 % of values | 7 | OPTIMAL | 8 | 1.7 | 4 | 0 |
-| 60 % of values | 7 | OPTIMAL | 7 | 1.7 | 7 | 0 |
-| 100 % of values | 7 | OPTIMAL | 8 | 1.7 | 5 | 0 |
+| Level | Sections | Status | Jobs left out | Seconds | Weeks failed % | Total cost | Violations |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 0 % of values | 7 | OPTIMAL | 34 | 1.3 | 1 | 18170 | 0 |
+| 10 % of values | 7 | OPTIMAL | 33 | 1.4 | 2 | 18088 | 0 |
+| 30 % of values | 7 | OPTIMAL | 35 | 1.4 | 1 | 18926 | 0 |
+| 60 % of values | 7 | OPTIMAL | 35 | 1.3 | 2 | 18937 | 0 |
+| 100 % of values | 7 | OPTIMAL | 35 | 1.3 | 2 | 19241 | 0 |
 
 **Sensors wild**
 
-| Level | Sections | Status | Jobs left out | Seconds | Weeks failed % | Violations |
-|---|---:|---:|---:|---:|---:|---:|
-| 10 % of values | 7 | OPTIMAL | 8 | 1.7 | 6 | 0 |
-| 30 % of values | 7 | OPTIMAL | 8 | 1.7 | 4 | 0 |
-| 60 % of values | 7 | OPTIMAL | 7 | 1.7 | 7 | 0 |
-| 100 % of values | 7 | OPTIMAL | 8 | 1.7 | 6 | 0 |
+| Level | Sections | Status | Jobs left out | Seconds | Weeks failed % | Total cost | Violations |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 0 % of values | 7 | OPTIMAL | 34 | 1.4 | 1 | 18170 | 0 |
+| 10 % of values | 7 | OPTIMAL | 33 | 1.3 | 2 | 18088 | 0 |
+| 30 % of values | 7 | OPTIMAL | 36 | 1.3 | 1 | 18980 | 0 |
+| 60 % of values | 7 | OPTIMAL | 35 | 1.3 | 2 | 19183 | 0 |
+| 100 % of values | 7 | OPTIMAL | 35 | 1.3 | 2 | 19362 | 0 |
 
 **Sensors stuck at zero**
 
-| Level | Sections | Status | Jobs left out | Seconds | Weeks failed % | Violations |
-|---|---:|---:|---:|---:|---:|---:|
-| 10 % of values | 7 | OPTIMAL | 8 | 1.7 | 3 | 0 |
-| 30 % of values | 7 | OPTIMAL | 9 | 1.6 | 6 | 0 |
-| 60 % of values | 7 | OPTIMAL | 8 | 1.7 | 6 | 0 |
-| 100 % of values | 7 | OPTIMAL | 8 | 1.7 | 8 | 0 |
+| Level | Sections | Status | Jobs left out | Seconds | Weeks failed % | Total cost | Violations |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 0 % of values | 7 | OPTIMAL | 34 | 1.4 | 1 | 18170 | 0 |
+| 10 % of values | 7 | OPTIMAL | 35 | 1.3 | 2 | 18115 | 0 |
+| 30 % of values | 7 | OPTIMAL | 47 | 1.3 | 1 | 20708 | 0 |
+| 60 % of values | 7 | OPTIMAL | 47 | 1.2 | 1 | 21112 | 0 |
+| 100 % of values | 7 | OPTIMAL | 51 | 1.1 | 1 | 21663 | 0 |
 
 **Simultaneous failures**
 
 | Level | Sections | Jobs | Status | Jobs left out | Critical left out | Gap % | Seconds | Weeks failed % | Violations |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | 1 of 15 crews and machines for 48 h | 10 | 85 | NO_VALID_PLAN | 5 | 1 | 0.5 | 1.9 | 100 | 0 |
-| 3 of 15 crews and machines for 48 h | 10 | 85 | OPTIMAL | 1 | 0 | 0.0 | 5.6 | 11 | 0 |
-| 6 of 15 crews and machines for 48 h | 10 | 85 | OPTIMAL | 1 | 0 | 0.1 | 6.8 | 12 | 0 |
-| 10 of 15 crews and machines for 48 h | 10 | 85 | NO_VALID_PLAN | 5 | 1 | 0.4 | 1.8 | 100 | 0 |
-| 15 of 15 crews and machines for 48 h | 10 | 85 | NO_VALID_PLAN | 6 | 1 | 0.5 | 61.0 | 100 | 0 |
+| 3 of 15 crews and machines for 48 h | 10 | 85 | OPTIMAL | 1 | 0 | 0.0 | 5.5 | 11 | 0 |
+| 6 of 15 crews and machines for 48 h | 10 | 85 | OPTIMAL | 1 | 0 | 0.1 | 6.7 | 12 | 0 |
+| 10 of 15 crews and machines for 48 h | 10 | 85 | NO_VALID_PLAN | 5 | 1 | 0.4 | 1.9 | 100 | 0 |
+| 15 of 15 crews and machines for 48 h | 10 | 85 | NO_VALID_PLAN | 6 | 1 | 0.5 | 61.1 | 100 | 0 |
 
 **Random plans**
 
 | Level | Status | Seconds | Violations |
 |---|---:|---:|---:|
-| 300 plans on 41 corridors | done | 87.1 | 0 |
+| 300 plans on 41 corridors | done | 78.7 | 0 |
 
 ## Lateness model on real observations
 Real, not simulated: 1.28 million station arrivals of September 2024. Pinball loss, lower is better; coverage should equal the level.

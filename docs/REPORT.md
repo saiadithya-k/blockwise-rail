@@ -56,7 +56,7 @@ The protocol, the main outcome (total cost) and four hypotheses were fixed befor
 
 **Limits of the promise.** It holds for targets from 5 to 30 % on unseen corridors. With jobs 20 % longer 26 % of weeks fail; with three times more breakdowns, 50 %.
 
-**Stress.** Work of 1.5 times the normal amount removes the proof of optimality; from twice the amount on, a fifth or more of the jobs are left out, and at three times one critical job could not be placed and the plan was declared invalid. On corridors above about 200 km 24-44 % of weeks failed. No hard rule was broken in any test. Damaged sensor values barely changed results on the corridor tested.
+**Stress.** Work of 1.5 times the normal amount removes the proof of optimality; from twice the amount on, a fifth or more of the jobs are left out, and at three times one critical job could not be placed and the plan was declared invalid. On corridors above about 200 km 24-44 % of weeks failed. No hard rule was broken in any test. On one corridor and three weeks, cost rose by 6 % when every sensor value was missing and by 19 % when every value was wrongly zero, because a plausible zero cannot be recognised as an error. Losing a single machine for 48 hours can already make a critical job impossible; the plan is then declared invalid.
 
 **Repair.** After a mid-week event a greedy repair (0.02 s) was as good as re-optimisation within the measured uncertainty.
 

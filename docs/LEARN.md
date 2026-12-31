@@ -99,7 +99,9 @@ After a breakdown, blocks that start within two hours are frozen. The quick gree
 
 ## 17. Breaking it on purpose (new): `stress.py`, `inputs.py`
 
-More work, longer lines, missing or wild sensor values, many failures at once, random plans. `inputs.py` replaces impossible values and says so. A value that is wrong but plausible, such as a sensor stuck at zero, cannot be detected this way.
+More work, longer lines, missing or wild sensor values, many failures at once, random plans. `inputs.py` replaces impossible values and says so. A value that is wrong but plausible, such as a sensor stuck at zero, cannot be detected this way: with every value stuck at zero, cost rose 19 %, against 6 % when every value was missing.
+
+**Breaking points:** from about 1.5 times normal work the solver can no longer prove its plan is good; above about 200 km, 24-44 % of weeks fail; losing one machine for two days can make a critical job impossible. Even then no hard rule was broken: the plan is declared invalid instead.
 
 ## 18. Running it like a product (new): `api.py`, `log.py`, `monitor.py`, `models.py`
 

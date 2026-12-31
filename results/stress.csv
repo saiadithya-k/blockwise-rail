@@ -1,30 +1,33 @@
-test,level,sections,jobs,status,left_out,critical_left_out,gap_pct,seconds,fail,violations,python_mb
-demand,1x normal work,10.0,82.0,OPTIMAL,0.0,0.0,0.5,12.3,0.07,0,
-demand,1.5x normal work,10.0,123.0,FEASIBLE,6.0,0.0,20.3,63.1,0.16,0,
-demand,2x normal work,10.0,164.0,FEASIBLE,37.0,0.0,49.0,66.2,0.17,0,
-demand,3x normal work,10.0,246.0,NO_VALID_PLAN,79.0,1.0,100.0,155.6,1.0,0,
-demand,4x normal work,10.0,328.0,FEASIBLE,135.0,0.0,100.0,114.1,0.215,0,
-corridor length,72 km (KIM-LKD),7.0,52.0,OPTIMAL,2.0,0.0,0.4,7.3,0.095,0,11.0
-corridor length,136 km (SEGM-BPQ),10.0,97.0,FEASIBLE,6.0,0.0,11.4,77.4,0.205,0,20.0
-corridor length,204 km (TVC-ERS),21.0,146.0,FEASIBLE,2.0,0.0,10.0,73.6,0.255,0,21.0
-corridor length,282 km (NGP-ET),25.0,201.0,FEASIBLE,7.0,0.0,19.6,71.6,0.245,0,22.0
-corridor length,363 km (BZA-VSKP),34.0,259.0,FEASIBLE,22.0,0.0,5.2,77.4,0.355,0,34.0
-corridor length,270 km (HWH-DHN),27.0,192.0,FEASIBLE,5.0,0.0,6.8,71.8,0.445,0,29.0
-sensors missing,10 % of values,7.0,,OPTIMAL,8.0,,,1.7,0.055,0,
-sensors missing,30 % of values,7.0,,OPTIMAL,8.0,,,1.7,0.037,0,
-sensors missing,60 % of values,7.0,,OPTIMAL,7.0,,,1.7,0.068,0,
-sensors missing,100 % of values,7.0,,OPTIMAL,8.0,,,1.7,0.048,0,
-sensors wild,10 % of values,7.0,,OPTIMAL,8.0,,,1.7,0.055,0,
-sensors wild,30 % of values,7.0,,OPTIMAL,8.0,,,1.7,0.037,0,
-sensors wild,60 % of values,7.0,,OPTIMAL,7.0,,,1.7,0.068,0,
-sensors wild,100 % of values,7.0,,OPTIMAL,8.0,,,1.7,0.055,0,
-sensors stuck at zero,10 % of values,7.0,,OPTIMAL,8.0,,,1.7,0.033,0,
-sensors stuck at zero,30 % of values,7.0,,OPTIMAL,9.0,,,1.6,0.055,0,
-sensors stuck at zero,60 % of values,7.0,,OPTIMAL,8.0,,,1.7,0.06,0,
-sensors stuck at zero,100 % of values,7.0,,OPTIMAL,8.0,,,1.7,0.077,0,
-simultaneous failures,1 of 15 crews and machines for 48 h,10.0,85.0,NO_VALID_PLAN,5.0,1.0,0.5,1.9,1.0,0,
-simultaneous failures,3 of 15 crews and machines for 48 h,10.0,85.0,OPTIMAL,1.0,0.0,0.0,5.6,0.11,0,
-simultaneous failures,6 of 15 crews and machines for 48 h,10.0,85.0,OPTIMAL,1.0,0.0,0.1,6.8,0.12,0,
-simultaneous failures,10 of 15 crews and machines for 48 h,10.0,85.0,NO_VALID_PLAN,5.0,1.0,0.4,1.8,1.0,0,
-simultaneous failures,15 of 15 crews and machines for 48 h,10.0,85.0,NO_VALID_PLAN,6.0,1.0,0.5,61.0,1.0,0,
-random plans,300 plans on 41 corridors,,,done,,,,87.1,,0,
+test,level,sections,jobs,status,left_out,critical_left_out,gap_pct,seconds,fail,violations,python_mb,total_cost
+demand,1x normal work,10.0,82.0,OPTIMAL,0.0,0.0,0.5,14.1,0.07,0,,
+demand,1.5x normal work,10.0,123.0,FEASIBLE,6.0,0.0,20.3,63.5,0.16,0,,
+demand,2x normal work,10.0,164.0,FEASIBLE,37.0,0.0,49.0,67.2,0.17,0,,
+demand,3x normal work,10.0,246.0,NO_VALID_PLAN,79.0,1.0,100.0,159.7,1.0,0,,
+demand,4x normal work,10.0,328.0,FEASIBLE,135.0,0.0,100.0,117.7,0.215,0,,
+corridor length,72 km (KIM-LKD),7.0,52.0,OPTIMAL,2.0,0.0,0.4,13.5,0.095,0,11.0,
+corridor length,136 km (SEGM-BPQ),10.0,97.0,FEASIBLE,6.0,0.0,11.7,79.5,0.205,0,20.0,
+corridor length,204 km (TVC-ERS),21.0,146.0,FEASIBLE,2.0,0.0,10.0,75.3,0.255,0,21.0,
+corridor length,282 km (NGP-ET),25.0,201.0,FEASIBLE,7.0,0.0,19.6,73.4,0.245,0,22.0,
+corridor length,363 km (BZA-VSKP),34.0,259.0,FEASIBLE,22.0,0.0,5.2,76.7,0.355,0,34.0,
+corridor length,270 km (HWH-DHN),27.0,192.0,FEASIBLE,5.0,0.0,6.8,71.7,0.445,0,29.0,
+sensors missing,0 % of values,7.0,,OPTIMAL,34.0,,,1.3,0.013,0,,18170.0
+sensors missing,10 % of values,7.0,,OPTIMAL,33.0,,,1.4,0.022,0,,18088.0
+sensors missing,30 % of values,7.0,,OPTIMAL,35.0,,,1.4,0.01,0,,18926.0
+sensors missing,60 % of values,7.0,,OPTIMAL,35.0,,,1.3,0.017,0,,18937.0
+sensors missing,100 % of values,7.0,,OPTIMAL,35.0,,,1.3,0.017,0,,19241.0
+sensors wild,0 % of values,7.0,,OPTIMAL,34.0,,,1.4,0.013,0,,18170.0
+sensors wild,10 % of values,7.0,,OPTIMAL,33.0,,,1.3,0.022,0,,18088.0
+sensors wild,30 % of values,7.0,,OPTIMAL,36.0,,,1.3,0.01,0,,18980.0
+sensors wild,60 % of values,7.0,,OPTIMAL,35.0,,,1.3,0.017,0,,19183.0
+sensors wild,100 % of values,7.0,,OPTIMAL,35.0,,,1.3,0.017,0,,19362.0
+sensors stuck at zero,0 % of values,7.0,,OPTIMAL,34.0,,,1.4,0.013,0,,18170.0
+sensors stuck at zero,10 % of values,7.0,,OPTIMAL,35.0,,,1.3,0.015,0,,18115.0
+sensors stuck at zero,30 % of values,7.0,,OPTIMAL,47.0,,,1.3,0.012,0,,20708.0
+sensors stuck at zero,60 % of values,7.0,,OPTIMAL,47.0,,,1.2,0.008,0,,21112.0
+sensors stuck at zero,100 % of values,7.0,,OPTIMAL,51.0,,,1.1,0.008,0,,21663.0
+simultaneous failures,1 of 15 crews and machines for 48 h,10.0,85.0,NO_VALID_PLAN,5.0,1.0,0.5,1.9,1.0,0,,
+simultaneous failures,3 of 15 crews and machines for 48 h,10.0,85.0,OPTIMAL,1.0,0.0,0.0,5.5,0.11,0,,
+simultaneous failures,6 of 15 crews and machines for 48 h,10.0,85.0,OPTIMAL,1.0,0.0,0.1,6.7,0.12,0,,
+simultaneous failures,10 of 15 crews and machines for 48 h,10.0,85.0,NO_VALID_PLAN,5.0,1.0,0.4,1.9,1.0,0,,
+simultaneous failures,15 of 15 crews and machines for 48 h,10.0,85.0,NO_VALID_PLAN,6.0,1.0,0.5,61.1,1.0,0,,
+random plans,300 plans on 41 corridors,,,done,,,,78.7,,0,,
