@@ -38,7 +38,7 @@ def random_disruption(inst: Instance, plan: Plan, seed: int) -> Disruption:
     future = [b for b in plan.blocks if b.start >= now + FREEZE]
     kind = ["crew_out", "machine_out", "urgent_job"][int(rng.integers(3))]
     if kind == "machine_out":
-        machines = sorted({inst.job(j).machine for b in future for j in b.jobs} - {None})
+        machines = sorted({m for b in future for j in b.jobs if (m := inst.job(j).machine)})
         if machines:
             m = str(rng.choice(machines))
             hours = int(rng.integers(24, 49))

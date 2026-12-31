@@ -1,43 +1,39 @@
-# Review of existing work, and what is new here
+# Review of existing work, and what this project adds
 
-## What already exists
+Last reviewed 31 December 2026. For most papers only the abstract or a preprint could be read. No code was copied from any project.
 
-**Smart India Hackathon 2026, problem 26027.** The problem asks for automatic block planning that merges data from the track,
-signal and overhead-electric systems. At least eight public repositories attempt it. One README could be read in full
-([Youngmaster0304/sih26027-a-abps](https://github.com/Youngmaster0304/sih26027-a-abps)): it uses LightGBM with SHAP and OR-Tools CP-SAT on
-mostly synthetic data. It does not mention uncertain durations, an independent plan checker or confidence intervals. For
-[railopt-ai](https://github.com/farhanmd03/railopt-ai), [RailSetu](https://github.com/anandK-S/RailSetu),
-[SIH26-RailBlock](https://github.com/Santo29SL/SIH26-RailBlock) and others only search extracts were available, so **no claim is made about
-what they lack**. No code was copied from any of them.
+## Railway practice
 
-**Railway Board rolling block plan, December 2024.** Sets the 26-week, 4-week, weekly and daily rhythm, joint planning, and Railway Board
-approval for blocks above four hours. It is a procedure, not an algorithm.
+- **Railway Board rolling block plan, December 2024.** Sets the 26-week, 4-week and weekly rhythm, joint planning by departments, and approval for blocks above four hours. It is a procedure, not an algorithm.
+- **U. Shukla, UCLA 2026, "Track Allocation in Indian Railways".** On Wardha-Ballarshah about a quarter of the demanded block hours were granted, and overruns were about 23 % of the granted time.
+- **Swedish maintenance windows** ([Trafikverket study, diva2:1998785](https://www.diva-portal.org/smash/record.jsf?pid=diva2:1998785)). Work took about 5 % longer than booked in total, while many reserved windows stayed partly unused.
+- **Smart India Hackathon 2026, problem 26027** asks for automatic block planning. At least eight public repositories attempt it. Only one README could be read in full, so nothing is claimed about what the others lack.
 
-**UCLA 2026, "Track Allocation in Indian Railways" (U. Shukla).** A governance study of six corridors. It shows how much block time is
-refused and overrun. On Wardha-Ballarshah about a quarter of the demanded hours were granted. The part that was read contains no
-optimisation model.
+## Planning under uncertainty
 
-**Academic work.** Planning trains and maintenance together under uncertainty is *not* a new idea:
+Planning trains and maintenance together under uncertainty is **not** new:
 
-- D'Ariano, Meng, Centulio and Corman (2019), *Integrated stochastic optimization approaches for tactical scheduling of trains and
-  railway infrastructure maintenance*, Computers & Industrial Engineering 127, 1315-1335.
-- Bababeik et al. (2022), simultaneous scheduling of trains and track maintenance with stochastic blockage time, International Journal of
-  Rail Transportation 10(5).
-- Zhu and Goverde (2020), timetable rescheduling for disruptions of uncertain length, J. Rail Transport Planning & Management 15.
-- Robust rescheduling of timetables and maintenance windows with distributionally robust optimisation ([TRID 2712879](https://trid.trb.org/View/2712879)).
-- Conformal quantiles inside newsvendor decisions ([arXiv 2412.13159](https://arxiv.org/abs/2412.13159)).
+- D'Ariano, Meng, Centulio, Corman (2019), Computers & Industrial Engineering 127: stochastic planning of trains and maintenance.
+- Bababeik et al. (2022), Int. J. Rail Transportation 10(5): stochastic blockage time.
+- Stochastic programming for maintenance and trains, Omega 2024 ([S0305048323001639](https://www.sciencedirect.com/science/article/pii/S0305048323001639)).
+- Two-stage distributionally robust optimisation of trains and maintenance, Computers & Operations Research 2025 ([S0305054825002904](https://www.sciencedirect.com/science/article/pii/S0305054825002904)).
+- **Fischetti and Monaci (2009), light robustness.** Published, simple and reproducible, so it is the published baseline in the experiments here.
 
-## What this project adds
+## Calibrated promises
 
-These are combinations and engineering choices, not new theory:
+- Angelopoulos, Bates, Fisch, Lei, Schuster (2022), *Conformal Risk Control* ([arXiv 2208.02814](https://arxiv.org/abs/2208.02814)): the theorem used here.
+- Conformal methods inside decisions already exist: inverse conformal risk control ([2510.07750](https://arxiv.org/abs/2510.07750)), decision-calibrated sets for power systems ([2606.02081](https://arxiv.org/abs/2606.02081)), end-to-end conformal calibration for optimisation ([2409.20534](https://arxiv.org/abs/2409.20534)).
 
-1. **The buffer is a decision.** The solver chooses for every block how much spare time to book, from calibrated duration ranges, instead
-   of one padding rule for all.
-2. **Calibrated ranges feed the optimiser.** Conformal calibration makes "P90" mean 90 % on held-out jobs before it is used for planning.
-3. **Two fair counter-tests.** The robust plan is compared with simple padding, and with a version forced to do the same amount of work,
-   so reliability gained by simply doing less is visible.
-4. **A checker that is itself tested.** 14 rules, separate code, and one injected fault per rule.
-5. **Explanations that cannot invent facts.** Every sentence must cite a solver fact or a rule, and numbers are matched to the source.
+## Three possible contributions, and the choice
 
-Safe wording for interviews: "I have not found a public project for this problem that combines these parts, but I only reviewed a few, and
-the underlying ideas are published." Do not say "first" or "novel algorithm".
+| Candidate | For | Against | Decision |
+|---|---|---|---|
+| 1. Let the solver choose each block's buffer from a calibrated range | Already built in version 1 | On six development weeks it gave no measurable benefit over one level for all, and made solving about five times slower | Built, tested, **removed** |
+| 2. A reliability promise for the whole weekly plan: "at most 15 % of weeks fail", met by calibrating the planner's own prediction on past weeks | Planners think in weeks, not in P90 per job. Can be shown wrong by an experiment. Works on top of any planner | The theorem is published; needs past weeks that resemble future ones | **Chosen** |
+| 3. A graph neural network that forecasts lateness across the network | Real data available | Already published by the authors of the lateness data; their raw data has no licence; does not answer the planning question | Not built |
+
+## What can be claimed
+
+*"I applied conformal risk control to whole weekly maintenance plans, so protection adapts to how hard each week is, and tested it on simulated work for 41 real Indian corridors. The theorem and robust maintenance planning are published. I have not found this combination for railway blocks, but my review was limited."*
+
+Do not say "first", "novel algorithm" or "guaranteed". The promise is an average over weeks that resemble the past, inside a simulation.

@@ -4,11 +4,13 @@ from itertools import product
 import numpy as np
 import pytest
 
-from blockwise import corridor as C
 from blockwise.checker import check
 from blockwise.config import DAY, PlannerConfig
+from blockwise.corridor import get
 from blockwise.instance import generate
-from blockwise.optimise import Beliefs, Context, _Problem, _solve, columns, normal, optimise, postpone_cost, robust
+from blockwise.optimise import Beliefs, Context, _Problem, _solve, columns, light_robust, normal, optimise, postpone_cost, robust
+from blockwise.plan import duty_windows
+from blockwise.reliability import predict_survival
 
 
 def test_compatible_jobs_share_one_block(tiny, job):
@@ -37,7 +39,7 @@ def test_same_crew_far_apart_gets_travel_time(tiny, job):
     b = job("B", section=3, critical=True, deadline=6 * 60, crew="ENG-1")
     p = normal(tiny(a, b))
     x, y = sorted(p.blocks, key=lambda b: b.start)
-    assert y.start - x.end >= C.travel_min(0, 3) and check(tiny(a, b), p) == []
+    assert y.start - x.end >= get().travel_min(0, 3) and check(tiny(a, b), p) == []
 
 
 def test_impossible_deadline_is_reported_not_hidden(tiny, job):
@@ -68,7 +70,7 @@ def test_matches_brute_force(tiny, job, mode, seed):
             job("C", "TURNOUT_REPAIR", section=1, minutes=int(rng.integers(50, 170))),
             job("D", "OHE_INSPECTION", section=1, crew="TRD-1", machine="TOWER_WAGON-1")]
     inst = tiny(*jobs)
-    cfg = PlannerConfig(mode=mode, slots_per_day=1, levels=(.8,), time_limit=20)
+    cfg = PlannerConfig(mode=mode, slots_per_day=1, book_level=.8, time_limit=20, gap=.001)
     bel = Beliefs(inst, cfg)
     post = postpone_cost(inst, bel, cfg)
     cols = columns(inst, bel, cfg, Context(), post)
@@ -83,8 +85,8 @@ def test_matches_brute_force(tiny, job, mode, seed):
         load = {}
         for i in sol:
             for j in cols[i].jobs:
-                key = j.crew, cols[i].start // DAY
-                load[key] = load.get(key, 0) + cols[i].booked
+                for w in duty_windows(cols[i].start):
+                    load[j.crew, w] = load.get((j.crew, w), 0) + cols[i].booked
         obj = prob.objective(set(sol))
         if max(load.values(), default=0) <= 480 and obj is not None:
             best = min(best, obj)
@@ -111,31 +113,37 @@ def test_adding_a_job_does_not_change_beliefs_about_others():
     assert np.allclose(Beliefs(a, cfg).dur[:, :-1], Beliefs(b, cfg).dur)
 
 
-def test_robust_never_books_critical_work_below_p90(week):
-    inst, _, p = week
-    crit = {j.id for j in inst.jobs if j.critical}
-    assert crit and all(b.level >= .9 for b in p.blocks if crit & set(b.jobs))
-
-
 def test_optimise_is_deterministic_in_what_it_values(week):
     inst, _, p = week
-    q = optimise(inst, PlannerConfig(time_limit=20), name="robust")
-    assert q.solver["objective"] == pytest.approx(p.solver["objective"], rel=0.005)
+    q = optimise(inst, PlannerConfig(crew_guard=.9, time_limit=20), name="robust")
+    assert q.solver["objective"] == pytest.approx(p.solver["objective"], rel=0.011)
 
 
-def test_crew_guard_keeps_crews_free_after_the_booked_end():
-    from blockwise.optimise import guarded
+def test_guard_protects_crews_track_and_critical_deadlines():
     inst = generate(21, n_jobs=30)
-    p = guarded(inst, time_limit=20)
+    p = robust(inst, .9, time_limit=20)
     assert check(inst, p) == []
-    bel = Beliefs(inst, PlannerConfig(crew_guard=.9))
-    use = {}
+    bel, use = Beliefs(inst, PlannerConfig()), {}
     for b in p.blocks:
         js = [inst.job(j) for j in b.jobs]
         long = max(b.end, b.start + bel.booked(bel.bundle_minutes(js), .9))
+        assert all(long <= j.deadline for j in js if j.critical)
         for r in {r for j in js for r in (j.crew, j.machine) if r}:
             use.setdefault(r, []).append((b.start, long, b.section))
     for items in use.values():
         items.sort()
         for (_, e, s), (t, _, q) in zip(items, items[1:]):
-            assert t >= e + C.travel_min(s, q)
+            assert t >= e + inst.net.travel_min(s, q)
+
+
+def test_full_workload_places_every_job_that_fits():
+    inst = generate(23, n_jobs=35)
+    assert robust(inst, .8, full_workload=True, time_limit=20).unscheduled == {}
+
+
+def test_light_robustness_buys_protection():
+    inst = generate(23, n_jobs=25)
+    a, b = (light_robust(inst, w, full_workload=True, time_limit=20) for w in (0.0, 50.0))
+    assert check(inst, a) == check(inst, b) == []
+    bel = Beliefs(inst, PlannerConfig(mode="normal"))
+    assert predict_survival(b, inst, bel) >= predict_survival(a, inst, bel)

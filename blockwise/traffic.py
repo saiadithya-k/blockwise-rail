@@ -141,7 +141,8 @@ def dispatch(net: Corridor, trains: list[Train], closures: Closures | None = Non
             win = closures.all.get((line, sec), ())
             slow = closures.caution.get((line, sec), ())
             order = sorted((i for i in idx if trains[i].first <= k <= trains[i].last), key=ready.__getitem__)
-            free, p, waiting, m = -1e9, 0, [], len(order)
+            waiting: list[int] = []
+            free, p, m = -1e9, 0, len(order)
             while p < m or waiting:
                 if not waiting:
                     waiting.append(order[p])
@@ -162,6 +163,7 @@ def dispatch(net: Corridor, trains: list[Train], closures: Closures | None = Non
                     while p < m and ready[order[p]] <= best[0][0]:
                         waiting.append(order[p])
                         p += 1
+                assert best is not None
                 (e, _, _), i, run = best
                 waiting.remove(i)
                 if slow and any(a <= e < b for a, b in slow):

@@ -95,7 +95,7 @@ class Corridor:
     @cached_property
     def trains_per_day(self) -> dict:
         """Mean timetabled trains per day in each (line, section)."""
-        c = defaultdict(float)
+        c: dict = defaultdict(float)
         for p in self.paths:
             for s in list(self.order(p.line))[p.first:p.first + len(p.arr) - 1]:
                 c[p.line, s] += len(p.days) / 7
@@ -137,7 +137,7 @@ def straight_km(st, a: str, b: str) -> float:
 def find_route(a: str, b: str) -> list[str]:
     """Station list that most trains follow from a to b."""
     _, _, stops = national()
-    seen = Counter()
+    seen: Counter[tuple] = Counter()
     for codes, _, _ in stops.values():
         ia, ib = np.flatnonzero(codes == a), np.flatnonzero(codes == b)
         if len(ia) and len(ib):
@@ -148,7 +148,7 @@ def find_route(a: str, b: str) -> list[str]:
         raise RouteError(f"No timetabled train runs directly between {a} and {b}. Pick two stations on one route.")
     # prefer popular routes, then the one naming most stations
     top = seen.most_common(1)[0][1]
-    return list(max((s for s, n in seen.items() if n >= top / 4), key=len))
+    return list(max((s for s, n in seen.items() if n >= top / 4), key=lambda s: len(tuple(s))))
 
 
 def _sections(route, st) -> tuple[list[str], np.ndarray]:
@@ -180,7 +180,8 @@ def _collect(codes, km) -> tuple:
         if len(hit) < 2 or info.weekdays[t] == "none":
             continue
         step = 1 if hit[1][0] > hit[0][0] else -1
-        best, run = [], [hit[0]]
+        best: list[tuple] = []
+        run = [hit[0]]
         for prev, cur in zip(hit, hit[1:]):          # longest stretch that moves steadily along the corridor
             gap = (cur[0] - prev[0]) * step
             if 1 <= gap <= 2 and cur[1] - prev[2] <= 60 * abs(km[cur[0]] - km[prev[0]]) / 12 + 5:
@@ -205,7 +206,8 @@ def _collect(codes, km) -> tuple:
         day0 = int(full[0][2] // DAY)
         times = [(float(a - day0 * DAY), float(d - day0 * DAY)) for _, a, d in full]
         raw.append((line, first, times, t, day0))
-    out, taken = [], defaultdict(set)
+    out: list[Path] = []
+    taken: dict = defaultdict(set)
     known = [r for r in raw if info.weekdays[r[3]]]
     local = [r for r in raw if not info.weekdays[r[3]] and info.type[r[3]] not in TYPE_CLASS]
     guess = [r for r in raw if not info.weekdays[r[3]] and info.type[r[3]] in TYPE_CLASS]

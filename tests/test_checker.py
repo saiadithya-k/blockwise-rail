@@ -27,7 +27,8 @@ def test_valid_plans_are_clean(week):
 
 
 def _train_in(plan, block, electric=True):
-    return next(t for t in plan.trains if t["line"] == block.line and t["electric"] == electric)
+    return next(t for t in plan.trains if t["line"] == block.line and t["electric"] == electric
+                and len(t["path"]) == 10)
 
 
 def test_s1_train_inside_block(week, plan):
@@ -39,9 +40,9 @@ def test_s1_train_inside_block(week, plan):
 
 
 def test_s2_electric_train_under_dead_wire(week, plan):
-    from blockwise.config import POWER_ZONE
-    b = next(b for b in plan.blocks if b.power_off)
-    s = next(s for s, z in enumerate(POWER_ZONE) if z == POWER_ZONE[b.section] and s != b.section)
+    zones = week[0].net.power_zone
+    b = next(b for b in plan.blocks if b.power_off and zones.count(zones[b.section]) > 1)
+    s = next(s for s, z in enumerate(zones) if z == zones[b.section] and s != b.section)
     t = _train_in(plan, b)
     k = next(i for i, p in enumerate(t["path"]) if p[0] == s)
     t["path"][k][1:] = [b.start + 5, b.start + 12]
@@ -109,11 +110,12 @@ def test_s11_outside_horizon(week, plan):
     assert "S11" in rules(week[0], plan)
 
 
-def test_s12_crew_hours(tiny, job):
+def test_s12_crew_hours_across_midnight(tiny, job):
+    """Eight hours before midnight and more after it broke version 1's calendar-day rule."""
     inst = tiny(*(job(f"J{i}", "BALLAST_CLEANING", section=i % 3, machine="BCM-1", minutes=180) for i in range(3)))
     p = normal(inst)
     for i, b in enumerate(sorted(p.blocks, key=lambda b: b.start)):
-        b.start = DAY + i * 300
+        b.start = DAY - 400 + i * 300
         b.end = b.start + 200
     assert "S12" in rules(inst, p)
 
@@ -130,7 +132,7 @@ def test_s13_disconnection(tiny, job):
 
 
 def test_s14_two_trains_in_one_section(week, plan):
-    a, b = [t for t in plan.trains if t["line"] == "DN"][:2]
+    a, b = [t for t in plan.trains if t["line"] == "DN" and len(t["path"]) == 10][:2]
     b["path"] = copy.deepcopy(a["path"])
     assert "S14" in rules(week[0], plan)
     plan.trains = []
@@ -152,6 +154,7 @@ def test_checker_is_independent_of_the_planners():
     assert not _imports("checker") & {"optimise", "baselines", "costs", "traffic", "replan", "simulate", "models"}
 
 
-@pytest.mark.parametrize("module", "optimise baselines costs traffic replan horizon risk duration".split())
+@pytest.mark.parametrize("module", (
+    "optimise", "baselines", "costs", "traffic", "replan", "horizon", "risk", "duration", "reliability", "execution", "inputs"))
 def test_planners_cannot_see_the_hidden_world(module):
     assert not _imports(module) & {"world", "simulate"}

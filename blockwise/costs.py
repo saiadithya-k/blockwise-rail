@@ -57,9 +57,9 @@ class ZoneFlow:
         self.cw = np.concatenate([[0], np.cumsum(w)])
         self.cwe = np.vstack([np.zeros(e.shape[1]), np.cumsum(w[:, None] * self.e, axis=0)])
 
-    def hold(self, t, u):
+    def hold(self, t, u) -> tuple[np.ndarray, np.ndarray]:
         """Returns (weighted waiting minutes, number of trains held)."""
-        wait, n, prev = 0.0, 0, None
+        wait, n, prev = np.asarray(0.0), np.asarray(0), None
         for k in range(self.e.shape[1]):
             lo = np.searchsorted(self.x[:, k], t, "right")
             hi = np.searchsorted(self.e[:, k], u, "left")
@@ -72,7 +72,7 @@ class ZoneFlow:
         return wait, n
 
 
-def _fill(e, x):
+def _fill(e, x) -> tuple[np.ndarray, np.ndarray]:
     """Trains that join or leave inside a feeding zone get zero-length visits there, so arrays stay sorted."""
     e, x = e.copy(), x.copy()
     for k in range(1, e.shape[1]):               # after leaving: no longer present

@@ -1,11 +1,16 @@
 name: tests
 on: [push, pull_request]
+permissions:
+  contents: read
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     strategy:
       matrix:
-        python: ["3.10", "3.13"]
+        include:
+          - {os: ubuntu-latest, python: "3.10"}
+          - {os: ubuntu-latest, python: "3.13"}
+          - {os: windows-latest, python: "3.13"}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -15,9 +20,11 @@ jobs:
           cache-dependency-path: pyproject.toml
       - run: pip install -e ".[dev]"
       - run: ruff check .
+      - run: mypy
       - run: blockwise train
       - run: pytest
-      - run: blockwise plan --seed 7 --planner robust
+      - run: blockwise plan --corridor GHY-NBQ --seed 7
+      - run: blockwise report
   docker:
     runs-on: ubuntu-latest
     steps:
@@ -25,5 +32,5 @@ jobs:
       - run: docker build -t blockwise .
       - run: |
           docker run -d -p 8000:8000 --name bw blockwise
-          for i in $(seq 20); do curl -sf localhost:8000/api/meta && exit 0; sleep 2; done
+          for i in $(seq 20); do curl -sf localhost:8000/api/health && exit 0; sleep 2; done
           docker logs bw; exit 1

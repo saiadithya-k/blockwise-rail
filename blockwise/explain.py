@@ -71,7 +71,7 @@ def blockers(inst: Instance, plan: Plan, jid: str, start: int, end: int) -> list
 def facts(inst: Instance, plan: Plan, jid: str, before: Plan | None = None, event: str | None = None) -> list[dict]:
     j, b = inst.job(jid), plan.block_of(jid)
     ev = plan.solver.get("evidence", {}).get(jid, {})
-    out = []
+    out: list[dict] = []
 
     def add(kind, text):
         out.append({"id": f"F{len(out) + 1}", "kind": kind, "text": text})

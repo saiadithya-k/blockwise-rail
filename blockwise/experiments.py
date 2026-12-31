@@ -3,8 +3,10 @@ from __future__ import annotations
 
 import json
 import time
+from collections.abc import Callable
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import replace
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -16,12 +18,13 @@ from .checker import check
 from .config import RESULTS, SETUP, PlannerConfig, Weights
 from .instance import generate
 from .optimise import Beliefs, light_robust, normal, optimise, padded, robust
-from .reliability import calibrate, pick, predict_survival
+from .reliability import calibrate, pick, predict_survival, save_calibration
 from .replan import apply_event, diff, keep_going, random_disruption, repair_greedy, replan
 from .simulate import SHIFTS, failure_rate, make_scenarios, sample_ratios, simulate, true_risk
 
 TARGET, LIMIT, CACHE = .15, 45, RESULTS / "cache"
-FAMILIES = {"greedy": (smart_greedy, (.5, .65, .8, .9, .97)), "padded": (padded, (.7, .85, .95)),
+FAMILIES: dict[str, tuple[Callable, tuple[float, ...]]] = {
+    "greedy": (smart_greedy, (.5, .65, .8, .9, .97)), "padded": (padded, (.7, .85, .95)),
             "light": (light_robust, (1.0, 4.0)), "robust": (robust, (.6, .75, .9, .97))}
 METRICS = ("weighted_delay", "delay_min", "passenger_delay_min", "jobs_done_pct", "critical_done_pct", "booked_hours",
            "burst_blocks_pct", "changes", "risk_left", "total_cost")
@@ -69,7 +72,7 @@ def run_week(week: tuple[str, int]) -> pd.DataFrame:
         risk, scs = true_risk(inst), make_scenarios(inst, 40)
         ratios = {s: sample_ratios(inst, 200, s) for s in SHIFTS[:4]}
         base = normal(inst, time_limit=LIMIT, full_workload=True)
-        plans = [("requested", 0, greedy(inst)), ("normal", 0, base)]
+        plans: list[tuple[str, float, Any]] = [("requested", 0, greedy(inst)), ("normal", 0, base)]
         for name, (f, dials) in FAMILIES.items():
             for d in dials:
                 if name == "greedy":
@@ -90,7 +93,8 @@ def run_week(week: tuple[str, int]) -> pd.DataFrame:
     return _cached(f"week_{cid}_{seed}", work)
 
 
-ABLATIONS = {"full": {}, "no duration model": {"use_duration_model": False}, "no risk model": {"use_risk_model": False},
+ABLATIONS: dict[str, dict[str, Any]] = {"full": {}, "no duration model": {"use_duration_model": False},
+             "no risk model": {"use_risk_model": False},
              "no sharing": {"sharing": False}, "no scenario pricing": {"mode": "normal"}, "no crew guard": {"crew_guard": 0.0}}
 
 
@@ -109,7 +113,8 @@ def run_ablation(week) -> pd.DataFrame:
     return _cached(f"ablation_{cid}_{seed}", work)
 
 
-SWEEP = {"base": {}, "delay x0.5": {"delay": .5}, "delay x2": {"delay": 2.0}, "risk x0.5": {"risk": .5},
+SWEEP: dict[str, dict[str, float]] = {"base": {}, "delay x0.5": {"delay": .5}, "delay x2": {"delay": 2.0},
+         "risk x0.5": {"risk": .5},
          "risk x2": {"risk": 2.0}, "overrun price x0": {"burst_min": 0.0}, "overrun price x3": {"burst_min": 9.0}}
 
 
@@ -213,7 +218,7 @@ def reliability_table(df, target=TARGET, splits=500, seed=0) -> pd.DataFrame:
     for method in FAMILIES:
         pred, out, cols, where, dials = cube(df, method)
         ids = np.unique(where)
-        acc = {r: {c: [[], [], [], [], [], []] for c in ids} for r in RULES}
+        acc: dict[str, Any] = {r: {c: [[], [], [], [], [], []] for c in ids} for r in RULES}
         for _ in range(splits):
             hist = np.isin(where, rng.permutation(ids)[:len(ids) // 2 + 1])
             hp = pred[hist]
@@ -265,21 +270,61 @@ def analyse() -> None:
     rel.to_csv(RESULTS / "reliability.csv", index=False)
     hypotheses(rel).to_csv(RESULTS / "hypotheses.csv", index=False)
     rows = []
-    for t in (.05, .1, .15, .2, .3):
+    for t in TARGETS:
         r = reliability_table(df, t, 200)
         for (m, rule), g in r.groupby(["method", "rule"]):
             rows.append({"target": t, "method": m, "rule": rule, "fail": g.fail.mean(), "fail_ci": ci(g.fail)[1],
                          "weighted_delay": g.weighted_delay.mean(), "booked_hours": g.booked_hours.mean(),
                          "total_cost": g.total_cost.mean()})
     pd.DataFrame(rows).to_csv(RESULTS / "targets.csv", index=False)
-    shift = []
-    for m in FAMILIES:                 # calibrated under the old conditions, then conditions change
+    shift_table(df).to_csv(RESULTS / "shifts.csv", index=False)
+    pred, out, *_ = cube(df, "robust")      # what the live planner uses: all test weeks, one observed outcome each
+    draw = np.random.default_rng(11).integers(out.shape[2], size=len(out))
+    seen = np.take_along_axis(out, draw[:, None, None], axis=2)[:, :, 0].astype(float)
+    save_calibration([calibrate(pred, seen, t) for t in TARGETS])
+
+
+TARGETS = (.05, .1, .15, .2, .3)
+
+
+def shift_table(df, draws: int = 40, seed: int = 3) -> pd.DataFrame:
+    """Calibrated under the old conditions on all other corridors, then the conditions change."""
+    rng, rows = np.random.default_rng(seed), []
+    for m in FAMILIES:
         pred, out, cols, where, dials = cube(df, m)
         for rule in RULES:
-            k = choose(rule, pred, out[:, :, 0].astype(float), TARGET, dials, pred, m)
-            shift += [{"method": m, "rule": rule, "condition": s, "fail": cols[f"fail: {s}"][np.arange(len(k)), k].mean()}
-                      for s in SHIFTS]
-    pd.DataFrame(shift).to_csv(RESULTS / "shifts.csv", index=False)
+            got: dict[str, list[float]] = {s: [] for s in SHIFTS}
+            for c in np.unique(where):
+                hist, test = where != c, np.flatnonzero(where == c)
+                for _ in range(draws):
+                    d = rng.integers(out.shape[2], size=hist.sum())
+                    hf = np.take_along_axis(out[hist], d[:, None, None], axis=2)[:, :, 0].astype(float)
+                    k = choose(rule, pred[hist], hf, TARGET, dials, pred[test], m)
+                    for s in SHIFTS:
+                        got[s].append(cols[f"fail: {s}"][test, k].mean())
+            rows += [{"method": m, "rule": rule, "condition": s, "fail": float(np.mean(v))} for s, v in got.items()]
+    return pd.DataFrame(rows)
+
+
+def summarise(name: str, metrics: list[str]) -> None:
+    """Mean per method, and the paired difference from the first method, with 95 % intervals over corridors."""
+    d = pd.read_csv(RESULTS / f"{name}.csv")
+    first, rows = d.method.iloc[0], []
+    g = d.groupby(["method", "corridor"], sort=False)[metrics].mean()
+    for m in dict.fromkeys(d.method):
+        for x in metrics:
+            a, half = ci(g.loc[m][x])
+            diff, dh = ci(g.loc[m][x] - g.loc[first][x])
+            rows.append({"method": m, "metric": x, "mean": a, "ci95": half, "diff": diff, "diff_ci95": dh,
+                         "corridors": len(g.loc[m])})
+    pd.DataFrame(rows).to_csv(RESULTS / f"{name}_summary.csv", index=False)
+
+
+def summaries() -> None:
+    common = ["total_cost", "weighted_delay", "booked_hours", "jobs_done_pct", "critical_done_pct", "violations", "seconds"]
+    summarise("ablation", ["fail", *common])
+    summarise("sweep", ["fail", "scheduled", *common])
+    summarise("replan", ["changed_jobs", "valid_pct", *common])
 
 
 def run_all(procs: int = 2) -> None:
@@ -293,5 +338,6 @@ def run_all(procs: int = 2) -> None:
     pool(run_ablation, some, procs).to_csv(RESULTS / "ablation.csv", index=False)
     pool(run_replan, some, procs).to_csv(RESULTS / "replan.csv", index=False)
     pool(run_sweep, weeks[1:41:4], procs).to_csv(RESULTS / "sweep.csv", index=False)
+    summaries()
     (RESULTS / "meta.json").write_text(json.dumps({"protocol": 2, "simulated": True, "weeks": len(weeks), "target": TARGET,
                                                    "hours": round((time.time() - t0) / 3600, 2)}))

@@ -123,7 +123,7 @@ def smart_greedy(inst: Instance, level: float = .8, by_value: bool = True, skip:
             alone = alone + .5 * post[j.id] * (grid + n > j.deadline)
         slot = next((int(grid[i]) for i in np.argsort(alone, kind="stable") if led.feasible([j], grid[i], grid[i] + n)),
                     None)
-        best = (float(alone[slot // GRID]), None, slot, n) if slot is not None else (np.inf, None, None, 0)
+        best: tuple = (float(alone[slot // GRID]), None, slot, n) if slot is not None else (np.inf, None, None, 0)
         for b in led.blocks:                                    # or extend a compatible block, if cheaper
             members = [led.jobs[x] for x in b.jobs]
             if (b.section, b.line) != (j.section, j.line) or len(members) >= 3 \

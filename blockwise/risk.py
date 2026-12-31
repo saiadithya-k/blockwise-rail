@@ -53,7 +53,7 @@ class RiskModel:
         # choose on the calibration split, report on the untouched test split
         val = {k: brier_score_loss(y[ca], m.predict_proba(x[ca])[:, 1])
                for k, m in cand.items() if not k.endswith("_calibrated")}
-        best = min(val, key=val.get)
+        best = min(val, key=lambda k: val[k])
         test = {k: _score(y[te], m.predict_proba(x[te])[:, 1], df.true_p.to_numpy()[te]) for k, m in cand.items()}
         self.model = cand[best]
         self.report = {
@@ -65,5 +65,6 @@ class RiskModel:
 
     def predict(self, jobs) -> np.ndarray:
         x = np.array([[j.features[k] for k in RISK_FEATURES] for j in jobs], float)
+        assert self.model is not None, "train or load the model first"
         with threadpool_limits(1):
             return self.model.predict_proba(x)[:, 1]

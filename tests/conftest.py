@@ -29,4 +29,4 @@ def tiny():
 def week():
     """One small but complete instance with its two optimised plans."""
     inst = generate(21, n_jobs=30)
-    return inst, normal(inst, time_limit=20), robust(inst, time_limit=20)
+    return inst, normal(inst, time_limit=20), robust(inst, .9, time_limit=20)

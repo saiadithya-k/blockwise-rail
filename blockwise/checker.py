@@ -72,7 +72,7 @@ def check(inst, plan, trains: bool = True) -> list[Violation]:
             bad("S10", f"{jid} is both scheduled and unscheduled")
     blocks = [b for b in plan.blocks if b.jobs and all(j in jobs for j in b.jobs)]
 
-    use: dict[str, list] = defaultdict(list)
+    use: dict[tuple[str, str], list] = defaultdict(list)
     for b in blocks:
         js = [jobs[j] for j in b.jobs]
         length = b.end - b.start
@@ -105,7 +105,7 @@ def check(inst, plan, trains: bool = True) -> list[Violation]:
             if b1 == b2 or s2 < e1 + gap:
                 bad(rule, f"{res}: {b1} ends {e1}, needs {gap} min travel, {b2} starts {s2}")
         if rule == "S3":
-            per_day = defaultdict(int)
+            per_day: dict[int, int] = defaultdict(int)
             for s, e, _, _ in items:
                 for d in range(-3, s // SHIFT + 1):
                     if d * SHIFT <= s < d * SHIFT + 1440:

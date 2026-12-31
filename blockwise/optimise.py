@@ -23,7 +23,9 @@ from ortools.sat.python import cp_model
 
 from .config import CREW_DAY, DAY, GRID, MAX_BLOCK, MOVED, OVERDUE, SETUP, PlannerConfig
 from .costs import DelayTable
+from .inputs import clean
 from .instance import Instance, Job, compatible
+from .log import event
 from .models import load
 from .plan import Block, Plan, ceil5, duty_windows
 from .traffic import nominal_trains, publish, sample_traffic
@@ -64,7 +66,7 @@ def bundles(jobs: list[Job], sharing: bool = True, max_size: int = 3) -> list[tu
     seg = defaultdict(list)
     for j in jobs:
         seg[j.line, j.section].append(j)
-    out = []
+    out: list[tuple[Job, ...]] = []
     for js in seg.values():
         out += [(j,) for j in js]
         if sharing:
@@ -78,7 +80,9 @@ class Beliefs:
 
     def __init__(self, inst: Instance, cfg: PlannerConfig):
         risk, dur = load()
-        jobs = inst.jobs
+        jobs, self.repaired = clean(inst.jobs)
+        if self.repaired:
+            event("sensor values replaced", 30, seed=inst.seed, jobs=len(self.repaired))
         rng = np.random.default_rng([inst.seed, cfg.seed, 5])
         self.robust = cfg.mode == "robust"
         self.p = risk.predict(jobs) if cfg.use_risk_model else np.full(len(jobs), risk.base_rate)
@@ -91,8 +95,12 @@ class Beliefs:
                                  for j in jobs])
             self.dur = dur.sample(jobs, u)
             self.q = dur.quantiles(jobs)
+            for i, j in enumerate(jobs):                 # little is known about this job: widen its range by 15 %
+                if len(self.repaired.get(j.id, ())) >= 3:
+                    mid = np.median(self.dur[:, i])
+                    self.dur[:, i] = np.maximum(self.dur[:, i], mid + 1.15 * (self.dur[:, i] - mid))
         else:
-            self.dur, self.q = np.tile(req, (k, 1)), None
+            self.dur, self.q = np.tile(req, (k, 1)), None  # type: ignore[assignment]
         self.flat = not cfg.use_duration_model
         if self.robust:
             traffics = [sample_traffic(rng, inst) for _ in range(TRAFFIC_SCENARIOS)]
@@ -131,13 +139,13 @@ def price(b, starts, bel: Beliefs, cfg: PlannerConfig):
     if not bel.robust:
         d = bel.booked(m, cfg.point_level)
         return cfg.weights.delay * bel.tables[0].cost(j0.line, j0.section, starts, starts + d, power, disc)
-    d = m[:bel.k]
+    work = m[:bel.k]
     n = len(bel.tables)
-    cost = np.empty((len(starts), len(d)))
+    cost = np.empty((len(starts), len(work)))
     s = starts[:, None]
     for t, table in enumerate(bel.tables):
-        cost[:, t::n] = table.cost(j0.line, j0.section, np.broadcast_to(s, (len(starts), len(d[t::n]))),
-                                   s + d[t::n], power, disc)
+        cost[:, t::n] = table.cost(j0.line, j0.section, np.broadcast_to(s, (len(starts), len(work[t::n]))),
+                                   s + work[t::n], power, disc)
     return cfg.weights.delay * ((1 - cfg.cvar) * cost.mean(axis=1) + cfg.cvar * _cvar(cost))
 
 
@@ -192,7 +200,7 @@ def _pick(starts, cost, ok, per_day, always):
     day = starts // DAY
     for d in np.unique(day[ok]):
         idx = np.flatnonzero(ok & (day == d))
-        got = []
+        got: list[int] = []
         for i in idx[np.argsort(cost[idx], kind="stable")]:
             if all(abs(starts[i] - starts[g]) >= 60 for g in got):
                 got.append(i)
@@ -227,7 +235,7 @@ def _allowed(c: Column, inst: Instance, ctx: Context) -> bool:
 def _at_most_one(m, items):
     """items: (start, end, literal). Adds one clique per distinct start; enough to forbid every overlap."""
     items = sorted(items, key=lambda t: t[0])
-    active = []
+    active: list[tuple] = []
     for i, (s, e, v) in enumerate(items):
         active = [(a, b, w) for a, b, w in active if b > s] + [(s, e, v)]
         if len(active) > 1 and (i + 1 == len(items) or items[i + 1][0] != s):
@@ -291,7 +299,7 @@ def _model(inst, cols, post, cfg, ctx, soft_critical):
         _at_most_one(m, items)
     for ids in by_res.values():      # crews and machines: 15 min minimum changeover everywhere
         _at_most_one(m, [(cols[i].start, cols[i].guard + 15, x[i]) for i in ids])
-    used = defaultdict(int)
+    used: dict = defaultdict(int)
     for f in ctx.frozen:
         for j in f.jobs:
             for w in duty_windows(f.start):
@@ -327,7 +335,7 @@ class _Problem:
                                  + (1e6 if j.critical else 0)) for j in inst.jobs if j.id not in frozen}
         self.soft = soft_critical
         self.critical = {j.id for j in inst.jobs if j.critical and j.id in self.miss}
-        self.used0 = defaultdict(int)
+        self.used0: dict = defaultdict(int)
         for f in ctx.frozen:
             for j in f.jobs:
                 for w in duty_windows(f.start):
@@ -349,7 +357,9 @@ class _Problem:
         """Greedy plan: preferred columns first, then the best value per booked minute."""
         order = sorted(prefer, key=lambda i: -self.value[i])
         order += sorted(range(len(self.cols)), key=lambda i: -self.value[i] / self.cols[i].booked)
-        got, jobs, hours = [], set(), dict(self.used0)
+        got: list[int] = []
+        jobs: set[str] = set()
+        hours = dict(self.used0)
         for i in order:
             c = self.cols[i]
             if self.value[i] <= 0 or any(j.id in jobs for j in c.jobs):
@@ -437,7 +447,7 @@ def _solve(inst, cols, post, cfg, ctx, soft_critical, limit) -> _Result:
             break
         offer(prob.build(sol))
         add_travel(sorted({r for r, _, _ in new}))
-    if best is None:
+    if best is None or best_obj is None:
         return _Result("UNKNOWN", None, rounds=rounds)
     ok = best_obj - bound <= (cfg.gap + .001) * max(1.0, abs(best_obj))
     return _Result("OPTIMAL" if ok else "FEASIBLE", best, best_obj, bound, rounds)
@@ -496,12 +506,14 @@ def _assemble(inst, chosen, ctx, bel, post, quotes, r, invalid, name, t0, built,
         "gap": max(0.0, (obj - bound) / max(1.0, abs(obj))), "columns": n_cols, "rounds": r.rounds,
         "invalid_reason": invalid if missed else None, "missed_critical": missed, "evidence": evidence})
     publish(inst, plan)
+    event("plan solved", planner=name, corridor=inst.corridor, seed=inst.seed, status=status, blocks=len(blocks),
+          left_out=len(un), seconds=round(plan.solver["seconds"], 2), gap=round(plan.solver["gap"], 4), columns=n_cols)
     return plan
 
 
 def _evidence(inst, quotes, bel, post) -> dict:
     """Facts about each job that explanations may quote."""
-    best = defaultdict(dict)
+    best: dict[str, dict] = defaultdict(dict)
     for jid, cs in quotes.items():
         for c in cs:
             if c.start not in best[jid] or c.cost < best[jid][c.start].cost:
@@ -513,6 +525,7 @@ def _evidence(inst, quotes, bel, post) -> dict:
         out[j.id] = {"p_fail_14d": round(float(bel.p[i]), 4), "postpone_cost": round(post[j.id], 1),
                      "requested_min": j.duration,
                      "p50_min": round(float(bel.q[i, 3]), 1) if bel.q is not None else None,
+                     "p80_min": round(float(bel.q[i, 6]), 1) if bel.q is not None else None,
                      "p90_min": round(float(bel.q[i, 7]), 1) if bel.q is not None else None,
                      "cheapest_slot": slot[0] if slot else None, "alternatives": slot}
     return out

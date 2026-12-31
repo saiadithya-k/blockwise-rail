@@ -1,48 +1,17 @@
-instance 1001: 115s
-instance 1000: 169s
-instance 1002: 109s
-instance 1003: 85s
-instance 1004: 156s
-instance 1005: 134s
-instance 1007: 117s
-instance 1006: 187s
-instance 1008: 97s
-instance 1010: 138s
-instance 1009: 209s
-instance 1011: 137s
-instance 1012: 162s
-instance 1013: 93s
-instance 1015: 124s
-instance 1016: 128s
-instance 1014: 450s
-instance 1017: 171s
-instance 1018: 107s
-instance 1019: 454s
-replan 1001
-replan 1002
-replan 1000
-replan 1004
-replan 1003
-replan 1005
-replan 1007
-replan 1006
-replan 1008
-replan 1010
-replan 1009
-replan 1011
-replan 1013
-replan 1012
-replan 1015
-replan 1014
-replan 1016
-replan 1017
-replan 1018
-replan 1019
-sweep 1001
-sweep 1000
-sweep 1002
-sweep 1003
-sweep 1004
-sweep 1005
-sweep 1006
-sweep 1007
+week_BDI-DGN_5001: 92s
+week_BOBS-AII_5001: 90s
+week_BKI-JP_5001: 202s
+week_BWN-TPF_5001: 101s
+week_BYN-KOO_5001: 86s
+week_CLX-SKM_5001: 39s
+week_CDRA-QLD_5001: 108s
+week_CMC-VTK_5001: 110s
+week_CPR-ZRDE_5001: 55s
+week_DPH-BUA_5001: 45s
+week_DGR-JMT_5001: 69s
+week_GB-KLD_5001: 32s
+week_JAJ-BRYA_5001: 37s
+week_FZD-KLA_5001: 110s
+week_JBP-JKE_5001: 236s
+week_JSG-BNDM_5001: 158s
+week_JRU-HVR_5001: 385s

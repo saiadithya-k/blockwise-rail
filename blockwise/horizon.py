@@ -72,7 +72,8 @@ def plan_weeks(inst: Instance, cfg: PlannerConfig | None = None) -> dict:
     t0 = time.perf_counter()
     cfg = cfg or PlannerConfig(time_limit=20)
     week = assign_weeks(inst)
-    out, carry = [], []
+    out: list[tuple] = []
+    carry: list = []
     for w in range(inst.days // 7):
         todo = carry + [j for j in inst.jobs if week[j.id] == w]
         sub = week_instance(inst, w, todo)

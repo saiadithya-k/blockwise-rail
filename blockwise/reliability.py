@@ -16,10 +16,12 @@ errors of the duration model. The guarantee is an average over weeks, not a prom
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+import json
+from dataclasses import asdict, dataclass
 
 import numpy as np
 
+from .config import RESULTS
 from .execution import execute_blocks, survives
 
 TAUS = np.round(np.concatenate([[0], np.arange(.3, .9, .05), np.arange(.9, .996, .01), [1.01]]), 3)
@@ -57,3 +59,38 @@ def calibrate(predicted: np.ndarray, failed: np.ndarray, target: float) -> Calib
     ok = np.flatnonzero(bound <= target)
     k = int(ok[0]) if len(ok) else len(TAUS) - 1
     return Calibration(target, float(TAUS[k]), float(bound[k]), n, bool(len(ok)))
+
+
+DIALS = (.6, .75, .9, .97)
+
+
+def saved_calibration(target: float) -> Calibration:
+    """Threshold learned from the national test weeks (results/calibration.json), for the nearest listed target."""
+    f = RESULTS / "calibration.json"
+    if not f.exists():
+        return Calibration(target, .97, 1.0, 0, False)
+    rows = [Calibration(**r) for r in json.loads(f.read_text())]
+    return min(rows, key=lambda c: (abs(c.target - target), c.target))
+
+
+def save_calibration(rows: list[Calibration]) -> None:
+    (RESULTS / "calibration.json").write_text(json.dumps([asdict(r) for r in rows], indent=1))
+
+
+def plan_for_target(inst, target: float = .15, **kw):
+    """Cheapest protection whose predicted survival reaches the calibrated threshold. Returns (plan, calibration)."""
+    from .config import PlannerConfig
+    from .optimise import Beliefs, robust
+    cal = saved_calibration(target)
+    bel = Beliefs(inst, PlannerConfig(mode="normal"))
+    best = None
+    for d in DIALS:
+        plan = robust(inst, d, **kw)
+        p = predict_survival(plan, inst, bel)
+        plan.solver["reliability"] = {"dial": d, "predicted": round(p, 3), "target": cal.target, "tau": cal.tau,
+                                      "certified": cal.certified and p >= cal.tau, "calibration_weeks": cal.weeks}
+        if best is None or p > best.solver["reliability"]["predicted"]:
+            best = plan
+        if p >= cal.tau:
+            return plan, cal
+    return best, cal

@@ -1,171 +1,263 @@
-"""FastAPI backend for the dashboard. Simulated decision support only."""
+"""FastAPI backend. Interactive API documentation is at /docs. Simulated decision support only."""
 from __future__ import annotations
 
 import json
+import os
 import threading
-from collections import OrderedDict
+import time
+from collections import Counter, OrderedDict
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Literal
 
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
 from pydantic import BaseModel, Field
 
-from . import service
-from .baselines import fcfs, greedy
-from .config import CREWS, DAY, MACHINES, RESULTS, ROOT, PlannerConfig, Weights
-from .instance import generate
-from .optimise import Context, guarded, optimise
+from . import __version__, models, monitor, service
+from . import corridor as C
+from .baselines import smart_greedy
+from .checker import check
+from .config import DAY, RESULTS, ROOT, PlannerConfig, Weights
+from .instance import Instance, generate
+from .log import event
+from .optimise import Context, optimise
 from .plan import Plan
+from .reliability import plan_for_target
 from .replan import Disruption, apply_event, diff, keep_going, repair_greedy, replan
-from .simulate import make_scenarios
+from .simulate import make_scenarios, sample_ratios
 
-app = FastAPI(title="Blockwise", description=service.meta()["notice"])
+app = FastAPI(title="Blockwise", version=__version__, description=service.NOTICE)
 WEB = Path(__file__).parent / "web"
 STATE = ROOT / "state"
-LOCK = threading.Lock()                          # one solve at a time on a laptop
-PLANS: OrderedDict[str, tuple] = OrderedDict()   # plan id -> (instance, plan)
+READ_ONLY = os.environ.get("BLOCKWISE_READ_ONLY") == "1"        # for public hosting: no decisions are stored
+MAX_SOLVE = float(os.environ.get("BLOCKWISE_MAX_SECONDS", "40"))
+LOCK = threading.Lock()                          # one solve at a time on a small machine
+PLANS: OrderedDict[str, tuple[Instance, Plan]] = OrderedDict()
+STATS: Counter = Counter()
 
 
-class WhatIf(BaseModel):
-    seed: int = Field(42, ge=0, le=10**6)
-    planner: str = Field("guarded", pattern="^(fcfs|greedy|normal|robust|guarded|guarded_same_workload)$")
+class PlanRequest(BaseModel):
+    corridor: str = Field(C.DEFAULT, pattern="^[A-Za-z]{1,6}-[A-Za-z]{1,6}$", description="Two station codes on one route")
+    seed: int = Field(42, ge=0, le=10**6, description="Number of the simulated week")
+    planner: Literal["greedy", "normal", "robust"] = "robust"
+    target: float = Field(.15, ge=.02, le=.5, description="Share of weeks that may fail (robust only)")
     delay: float = Field(1, ge=0, le=20)
     risk: float = Field(1, ge=0, le=20)
-    block_min: float = Field(.6, ge=0, le=20)
     burst_min: float = Field(3, ge=0, le=50)
-    cvar: float = Field(.3, ge=0, le=1)
     sharing: bool = True
-    unavailable: str | None = None               # crew or machine out for the whole week
-    time_limit: float = Field(30, ge=2, le=120)
+    full_workload: bool = True
+    unavailable: str | None = Field(None, max_length=20, description="Crew or machine missing all week")
+    time_limit: float = Field(20, ge=2, le=120)
 
 
-class Event(BaseModel):
+class Outage(BaseModel):
     plan_id: str
-    resource: str
+    resource: str = Field(max_length=20)
     day: float = Field(ge=0, le=6.5)
     hours: float = Field(gt=0, le=96)
-    method: str = Field("minimal", pattern="^(minimal|full|greedy|none)$")
+    method: Literal["minimal", "full", "greedy", "none"] = "minimal"
 
 
 class Decision(BaseModel):
     plan_id: str
     block_id: str
-    decision: str = Field(pattern="^(approve|reject)$")
+    decision: Literal["approve", "reject"]
     officer: str = Field(min_length=2, max_length=60)
     note: str = Field("", max_length=300)
 
 
-def _keep(inst, plan) -> str:
-    pid = f"P{len(PLANS) + 1}-{datetime.now().strftime('%H%M%S%f')}"
+class Finished(BaseModel):
+    plan_id: str
+    job_id: str
+    actual_minutes: float = Field(gt=0, le=1440)
+
+
+@app.middleware("http")
+async def measure(request: Request, call_next):
+    t0 = time.perf_counter()
+    try:
+        response = await call_next(request)
+    except Exception as e:
+        STATS["errors"] += 1
+        event("request failed", 40, path=request.url.path, error=f"{type(e).__name__}: {e}")
+        return JSONResponse({"detail": "The planner hit an unexpected error. It was logged."}, 500)
+    STATS["requests"] += 1
+    STATS["request_ms"] += round(1000 * (time.perf_counter() - t0))
+    return response
+
+
+@app.exception_handler(C.RouteError)
+async def route_error(_: Request, e: C.RouteError):
+    return JSONResponse({"detail": str(e)}, 422)
+
+
+def _keep(inst: Instance, plan: Plan) -> str:
+    STATS["plans"] += 1
+    STATS[f"status_{plan.status}"] += 1
+    STATS["solve_ms"] += round(1000 * plan.solver["seconds"])
+    STATS["violations"] += len(check(inst, plan))
+    pid = f"P{STATS['plans']}-{datetime.now().strftime('%H%M%S%f')}"
     PLANS[pid] = (inst, plan)
     while len(PLANS) > 20:
         PLANS.popitem(last=False)
     return pid
 
 
-def _get(pid: str):
+def _get(pid: str) -> tuple[Instance, Plan]:
     if pid not in PLANS:
-        raise HTTPException(404, "Plan not found. Solve it again; plans are kept in memory only.")
+        raise HTTPException(404, "Plan not found. Solve it again: only the last 20 plans are kept.")
     return PLANS[pid]
 
 
-@app.get("/")
+def _known(net: C.Corridor, res: str) -> str:
+    if res not in net.crews and res not in {m for ms in net.machines.values() for m in ms}:
+        raise HTTPException(422, f"{net.id} has no crew or machine called {res}.")
+    return res
+
+
+@app.get("/", include_in_schema=False)
 def home():
     return FileResponse(WEB / "index.html")
 
 
+@app.get("/api/health")
+def health() -> dict:
+    """Is the service ready, and which model version is it using?"""
+    return {"status": "ok", "version": __version__, "model": models.info()["version"], "read_only": READ_ONLY,
+            "forecast": monitor.coverage(STATE / "actuals.jsonl")["status"], "simulated": True}
+
+
+@app.get("/metrics", response_class=PlainTextResponse)
+def metrics() -> str:
+    """Counters in Prometheus text format."""
+    lines = [f"blockwise_{k.lower()}_total {v}" for k, v in sorted(STATS.items())]
+    return "\n".join([*lines, f"blockwise_plans_in_memory {len(PLANS)}", ""])
+
+
 @app.get("/api/meta")
-def get_meta():
+def get_meta() -> dict:
     return service.meta()
 
 
-@app.get("/demo.json")
-def demo():
-    f = RESULTS / "demo.json"
+@app.get("/india.json", include_in_schema=False)
+def india():
+    return _file("india.json")
+
+
+@app.get("/evidence.json", include_in_schema=False)
+def evidence():
+    return service.evidence()
+
+
+@app.get("/corridors/{cid}.json", include_in_schema=False)
+def ready(cid: str):
+    if cid not in set(C.catalogue().id):
+        raise HTTPException(404, "No saved week for this corridor.")
+    return _file(f"corridors/{cid}.json")
+
+
+def _file(name: str) -> FileResponse:
+    f = RESULTS / name
     if not f.exists():
-        raise HTTPException(404, "Run `blockwise demo` once to build the sample week.")
+        raise HTTPException(404, "Run `blockwise demo` once to build the saved weeks.")
     return FileResponse(f)
 
 
-@app.get("/api/results")
-def get_results():
-    return service.results()
+@app.get("/api/corridor/{cid}")
+def corridor(cid: str) -> dict:
+    """Describe any corridor in India, given as FROM-TO station codes."""
+    return service.net_info(C.get(cid.upper()))
 
 
 @app.post("/api/plan")
-def make_plan(q: WhatIf):
-    inst = generate(q.seed)
-    w = Weights(delay=q.delay, risk=q.risk, block_min=q.block_min, burst_min=q.burst_min)
-    ctx = Context()
-    if q.unavailable:
-        if q.unavailable not in CREWS and q.unavailable not in {m for ms in MACHINES.values() for m in ms}:
-            raise HTTPException(422, f"Unknown crew or machine {q.unavailable}")
-        if q.planner in ("fcfs", "greedy", "guarded_same_workload"):
-            raise HTTPException(422, "Resource outages need the normal, robust or guarded planner.")
-        ctx.unavailable = {q.unavailable: [(0, 7 * DAY)]}
-    with LOCK:
-        if q.planner in ("fcfs", "greedy"):
-            plan = {"fcfs": fcfs, "greedy": greedy}[q.planner](inst)
+def make_plan(q: PlanRequest) -> dict:
+    """Generate a simulated week on a corridor, plan it and check the plan."""
+    inst = generate(q.seed, corridor=q.corridor.upper())
+    if len(inst.jobs) > 220:
+        raise HTTPException(422, f"{inst.corridor} needs {len(inst.jobs)} jobs a week. Pick a corridor below about 350 km here.")
+    w = Weights(delay=q.delay, risk=q.risk, burst_min=q.burst_min)
+    limit = min(q.time_limit, MAX_SOLVE)
+    ctx = Context(unavailable={_known(inst.net, q.unavailable): [(0, 7 * DAY)]}) if q.unavailable else Context()
+    if not LOCK.acquire(timeout=90):
+        raise HTTPException(503, "The planner is busy with another request. Try again in a minute.")
+    try:
+        if q.planner == "greedy":
+            if q.unavailable:
+                raise HTTPException(422, "Missing crews need the normal or robust planner.")
+            plan = smart_greedy(inst, .9)
+        elif q.planner == "robust" and not q.unavailable:
+            plan, _ = plan_for_target(inst, q.target, weights=w, sharing=q.sharing, full_workload=q.full_workload, time_limit=limit)
         else:
-            mode = "normal" if q.planner == "normal" else "robust"
-            cfg = PlannerConfig(mode=mode, cvar=q.cvar, sharing=q.sharing, time_limit=q.time_limit, weights=w,
-                                crew_guard=.9 if q.planner == "guarded" else 0.0)
-            if q.planner == "guarded_same_workload":
-                ref = optimise(inst, PlannerConfig(mode="normal", time_limit=q.time_limit))
-                plan = guarded(inst, ref, weights=w, time_limit=q.time_limit)
-            else:
-                plan = optimise(inst, cfg, ctx, q.planner)
-        return {"plan_id": _keep(inst, plan), "seed": q.seed, "jobs": service.job_rows(inst),
-                **service.view(inst, plan)}
+            cfg = PlannerConfig(mode=q.planner, crew_guard=.9 if q.planner == "robust" else 0.0, sharing=q.sharing, weights=w,
+                                full_workload=q.full_workload, time_limit=limit)
+            plan = optimise(inst, cfg, ctx, q.planner)
+        out = service.view(inst, plan, make_scenarios(inst, 10), sample_ratios(inst, 200))
+    finally:
+        LOCK.release()
+    return {"plan_id": _keep(inst, plan), "seed": q.seed, "net": service.net_info(inst.net), "jobs": service.job_rows(inst), **out}
 
 
 @app.post("/api/replan")
-def make_repair(q: Event):
+def make_repair(q: Outage) -> dict:
+    """Repair a plan after a crew or machine becomes unavailable."""
     inst, plan = _get(q.plan_id)
-    if q.resource not in CREWS and q.resource not in {m for ms in MACHINES.values() for m in ms}:
-        raise HTTPException(422, f"Unknown crew or machine {q.resource}")
+    _known(inst.net, q.resource)
     now = int(q.day * DAY) // 15 * 15
-    d = Disruption(now, "outage", f"{q.resource} unavailable for {q.hours:.0f} h",
-                   {q.resource: [(now, now + int(q.hours * 60))]})
+    d = Disruption(now, "outage", f"{q.resource} unavailable for {q.hours:.0f} h", {q.resource: [(now, now + int(q.hours * 60))]})
     with LOCK:
-        new = {"none": keep_going, "greedy": repair_greedy}[q.method](inst, plan, d) if q.method in ("none", "greedy") \
-            else replan(inst, plan, d, q.method == "minimal", PlannerConfig(time_limit=20, crew_guard=.9))
+        if q.method in ("none", "greedy"):
+            new = {"none": keep_going, "greedy": repair_greedy}[q.method](inst, plan, d)
+        else:
+            new = replan(inst, plan, d, q.method == "minimal", PlannerConfig(time_limit=min(20, MAX_SOLVE), crew_guard=.9))
         ni = apply_event(inst, plan, d)[0]
-        return {"plan_id": _keep(ni, new), "event": d.detail, "now": now, "diff": diff(plan, new),
-                **service.view(ni, new, make_scenarios(ni, 20), plan, d.detail)}
+        out = service.view(ni, new, make_scenarios(ni, 10), sample_ratios(ni, 200), plan, d.detail)
+    return {"plan_id": _keep(ni, new), "event": d.detail, "now": now, "diff": diff(plan, new), "jobs": service.job_rows(ni), **out}
 
 
 @app.post("/api/decision")
-def decide(q: Decision):
-    """Records a human decision in a local audit log. It changes nothing outside this program."""
+def decide(q: Decision) -> dict:
+    """Record a human decision in a local audit log. It changes nothing outside this program."""
     inst, plan = _get(q.plan_id)
     if q.block_id not in {b.id for b in plan.blocks}:
         raise HTTPException(404, "Block not found in this plan.")
-    if q.decision == "approve":
-        from .checker import check
-        if plan.status == "NO_VALID_PLAN" or check(inst, plan):
-            raise HTTPException(409, "The plan breaks a hard rule or misses a critical deadline: not accepted.")
-    STATE.mkdir(exist_ok=True)
-    row = {"time": datetime.now(timezone.utc).isoformat(timespec="seconds"), "simulated": True, **q.model_dump()}
-    with open(STATE / "decisions.jsonl", "a", encoding="utf-8") as f:
-        f.write(json.dumps(row) + "\n")
+    if q.decision == "approve" and (plan.status == "NO_VALID_PLAN" or check(inst, plan)):
+        raise HTTPException(409, "The plan breaks a hard rule or misses a critical deadline: not accepted.")
+    row = {"time": datetime.now(timezone.utc).isoformat(timespec="seconds"), "simulated": True, "stored": not READ_ONLY,
+           "corridor": inst.corridor, **q.model_dump()}
+    if not READ_ONLY:
+        STATE.mkdir(exist_ok=True)
+        with open(STATE / "decisions.jsonl", "a", encoding="utf-8") as f:
+            f.write(json.dumps(row) + "\n")
+    event("decision", decision=q.decision, block=q.block_id)
     return row
 
 
 @app.get("/api/decisions")
-def decisions():
+def decisions() -> list[dict]:
     f = STATE / "decisions.jsonl"
-    return JSONResponse([json.loads(x) for x in f.read_text(encoding="utf-8").splitlines()] if f.exists() else [])
+    return [json.loads(x) for x in f.read_text(encoding="utf-8").splitlines()] if f.exists() and not READ_ONLY else []
+
+
+@app.post("/api/finished")
+def finished(q: Finished) -> dict:
+    """Report how long a job really took. Used to watch whether the duration forecast is still trustworthy."""
+    if READ_ONLY:
+        raise HTTPException(403, "This public copy does not store data.")
+    inst, plan = _get(q.plan_id)
+    e = plan.solver.get("evidence", {}).get(q.job_id)
+    if not e or not e.get("p80_min"):
+        raise HTTPException(404, "This plan has no duration forecast for that job.")
+    monitor.record(q.job_id, e["p50_min"], e["p80_min"], q.actual_minutes, STATE / "actuals.jsonl")
+    return monitor.coverage(STATE / "actuals.jsonl")
 
 
 @app.post("/api/check")
-def check_plan(body: dict):
-    """Verify any plan JSON against the instance of its seed."""
-    from .checker import check
+def check_plan(body: dict) -> dict:
+    """Verify any plan against the simulated week it belongs to."""
     try:
-        plan = Plan.from_dict(body)
-        inst = generate(plan.seed)
-    except (KeyError, TypeError, ValueError) as e:
+        plan = Plan.from_dict({k: v for k, v in body.items() if k != "corridor"})
+        inst = generate(plan.seed, corridor=str(body.get("corridor", C.DEFAULT)))
+    except (KeyError, TypeError, AttributeError) as e:
         raise HTTPException(422, f"Not a plan: {e}") from e
     return {"violations": [str(v) for v in check(inst, plan)]}

@@ -1,0 +1,17 @@
+[
+ {
+  "version": "2.52e97e8003b4",
+  "data": "52e97e8003b4",
+  "simulated": true,
+  "trained_at": "2026-12-31T05:15:32+00:00",
+  "libraries": {
+   "scikit-learn": "1.9.1",
+   "numpy": "2.5.3"
+  },
+  "scores": {
+   "risk": "logistic",
+   "risk_brier": 0.10768150747407057,
+   "duration_p90_coverage": 0.8966666666666666
+  }
+ }
+]
