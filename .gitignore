@@ -8,3 +8,5 @@ state/
 results/cache/
 models/*.pt
 public/
+docs/INTERVIEW.md
+docs/RESUME.md
