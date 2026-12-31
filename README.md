@@ -1,14 +1,32 @@
-# Blockwise: planning railway repairs so the week does not fall apart
+<p align="center">
+  <a href="https://blockwise-rail.vercel.app"><img src="docs/readme/banner.svg" width="100%" alt="Blockwise: when can the line be closed for repair? A train waits at a red signal while the line is closed, then drives on."></a>
+</p>
 
-Track must be closed to be repaired. If one closure overruns, the crew reaches the next one late, and the weekly plan collapses. Blockwise plans these closures ("blocks") around the trains on **any main line in India** and tells you how likely the plan is to hold.
+<p align="center">
+  <a href="https://blockwise-rail.vercel.app"><img src="https://img.shields.io/badge/Live_demo-open-ffd21f?style=for-the-badge&labelColor=151e2d" alt="Live demo"></a>
+  <a href="https://github.com/saiadithya-k/blockwise-rail/actions/workflows/test.yml"><img src="https://github.com/saiadithya-k/blockwise-rail/actions/workflows/test.yml/badge.svg" height="28" alt="Test status"></a>
+  <img src="https://img.shields.io/badge/Python-3.10+-4d9bff?style=for-the-badge&labelColor=151e2d&logo=python&logoColor=white" alt="Python 3.10 or newer">
+  <img src="https://img.shields.io/badge/Optimiser-OR--Tools-ff7a33?style=for-the-badge&labelColor=151e2d" alt="Optimiser: OR-Tools">
+  <img src="https://img.shields.io/badge/API-FastAPI-1fd1b2?style=for-the-badge&labelColor=151e2d&logo=fastapi&logoColor=white" alt="API: FastAPI">
+  <img src="https://img.shields.io/badge/Licence-MIT-ff4d4d?style=for-the-badge&labelColor=151e2d" alt="Licence: MIT">
+</p>
 
+Track must be closed to be repaired. If one closure overruns, the crew reaches the next one late, and the weekly plan collapses. **Blockwise plans these closures ("blocks") around the trains on any main line in India and tells you how likely the plan is to hold.**
+
+> [!IMPORTANT]
 > **Simulated decision support.** Train times and train lateness are real. Every repair job, crew, machine, freight train and overrun is simulated. The program is not connected to any railway and cannot approve a real block.
 
-![Dashboard](docs/img/dashboard.png)
+## See it work
 
-**Live demo:** https://blockwise-rail.vercel.app (saved weeks, plus a live planner that solves and repairs new corridors; no login). Page and planner both run on Vercel: the page as static files, the FastAPI app as a Python function (`api/index.py`).
+<p align="center"><a href="https://blockwise-rail.vercel.app"><img src="docs/readme/demo.gif" width="100%" alt="Recording of the dashboard: a corridor is opened, a bad week shown, a new corridor planned and repaired after a breakdown"></a></p>
 
-## Result in 30 seconds
+<p align="center"><sub>Recorded from the real dashboard, waiting time cut. It opens a week, shows a bad week in red, plans Guwahati to New Bongaigaon, then repairs the plan after a machine breaks down.</sub></p>
+
+**Try it yourself:** open the [live demo](https://blockwise-rail.vercel.app), type `GHY-NBQ` under *Plan any corridor*, press **Solve**, then **Repair the plan**. No login. The first visit after a break takes a little longer.
+
+## The result
+
+<p align="center"><img src="docs/readme/results.svg" width="100%" alt="Weeks that fail: as requested 69.5 %, optimised without buffer 42.1 %, tuned simple rule 29.8 %, optimised with padding 17.9 %, Blockwise 8.5 %"></p>
 
 60 unseen simulated weeks, 41 real corridors, 15 railway zones, the same work for every method:
 
@@ -25,14 +43,58 @@ Track must be closed to be repaired. If one closure overruns, the crew reaches t
 - **0 rule violations** in 960 test plans and 300 random plans, tested by a separate checker.
 - **What makes the difference:** keeping crews, machines and track free until the *late* finish of each job. That alone cut failed weeks from 28 % to 10 % with no measurable extra cost.
 
-![Results](docs/img/main.png)
-
 ### Southern Railway in depth
 
 - **Independent test.** 72 simulated weeks on all 24 main double-line corridors of the zone, with every setting frozen from the national study: 1.3 % of weeks failed (promise: at most 15 %), at 12.9 ± 3.7 % lower cost than padding.
 - **First check against real blocks.** Southern Railway announced 15 maintenance blocks with place and time in 2025-26. Among daytime starts, my delay model finds only 22 % of the alternatives cheaper than the hour really chosen (chance: 50 %, p = 0.002). Over all 24 hours it is 30 % and not significant (p = 0.06). Encouraging, not proof: few notices, all from the Chennai division.
 
-### What did not work
+<p align="center"><img src="docs/readme/divider.svg" width="100%" alt=""></p>
+
+## How it works
+
+<p align="center"><img src="docs/readme/route.svg" width="100%" alt="Timetable, predict, price, optimise, check, decide"></p>
+
+1. **Any corridor.** Two station codes are enough. The route, the trains and their usual lateness come from public data.
+2. **Price first, choose later.** Every possible block is priced with prefix sums over the train paths. The optimiser then picks the best set, so it sees a clean yes/no problem. Median solving time was 2.3 seconds.
+3. **Ranges, not single numbers.** A calibrated model gives each job a duration range. "P90" covers 89.7 % of held-out simulated jobs.
+4. **A promise for the week.** Conformal risk control picks the protection level from past weeks.
+5. **Nothing is trusted.** A checker with its own code tests 14 rules. Tests break plans on purpose and demand the right alarm.
+6. **Reasons.** Every planned or postponed job has reasons with numbered facts and links to official rules. An optional language model may only reword them.
+
+<details>
+<summary><b>Full diagram</b></summary>
+
+Blue is real data, orange is simulated, yellow is the planner, green is the safety side.
+
+```mermaid
+flowchart LR
+  T[Real timetable and lateness<br/>all India] --> C[Any corridor<br/>FROM-TO]
+  C --> I[Week of jobs<br/>simulated]
+  H[Simulated history] --> M[Risk model<br/>duration ranges]
+  I --> P[Price every slot<br/>delay, overrun, risk]
+  M --> P
+  P --> S[Optimiser CP-SAT<br/>guards crews and machines]
+  W[60 past weeks] --> D[Calibrated setting<br/>at most 15 % fail]
+  D --> S
+  S --> K{Separate checker<br/>14 rules}
+  K --> U[Dashboard<br/>a person accepts or rejects]
+  U -->|breakdown| R[Repair] --> K
+  K --> X[Simulator<br/>measures the result]
+  classDef real fill:#2a6fdb,stroke:#151e2d,color:#fff
+  classDef sim fill:#ff7a33,stroke:#151e2d,color:#111
+  classDef brain fill:#ffd21f,stroke:#151e2d,color:#111
+  classDef safe fill:#1fd1b2,stroke:#151e2d,color:#111
+  class T,C real
+  class I,H,W,X sim
+  class M,P,S,D,R brain
+  class K,U safe
+```
+
+</details>
+
+## What did not work
+
+I report these on purpose. They matter as much as the good numbers.
 
 - **My main research idea.** Buying less protection in easy weeks kept its promise but saved nothing measurable (1.2 ± 1.8 %, p = 0.46). It was removed.
 - **The lead over padding is not certain on average**: 3.9 ± 4.1 %. It is clear on a typical corridor (7.5 ± 3.5 %) and in failed weeks (8.5 % against 17.9 %).
@@ -40,8 +102,6 @@ Track must be closed to be repaired. If one closure overruns, the crew reaches t
 - **Long lines are not solved.** Above about 200 km, 24-44 % of test weeks failed. The program then refuses to promise anything.
 - **An optimiser for repairs after a breakdown** was not measurably better than a simple rule, so the simple rule runs first.
 - **Forecasting real lateness** beats simple history on later days (P90 loss 9 % lower) but loses to it in two of three unseen zones.
-
-Everything: [results](results/RESULTS.md), [technical report](docs/REPORT.md), [rules fixed before testing](docs/EXPERIMENT_PROTOCOL.md), [audit with scores](docs/AUDIT.md).
 
 ## Run it
 
@@ -66,30 +126,7 @@ On Linux or macOS use `source .venv/bin/activate`. With Docker: `docker build -t
 | `blockwise site public` | writes a static dashboard that any free host can serve |
 | `pytest` | runs the tests |
 
-## How it works
-
-```mermaid
-flowchart LR
-  T[Real timetable and lateness<br/>all India] --> C[Any corridor<br/>FROM-TO]
-  C --> I[Week of jobs<br/>simulated]
-  H[Simulated history] --> M[Risk model<br/>duration ranges]
-  I --> P[Price every slot<br/>delay, overrun, risk]
-  M --> P
-  P --> S[Optimiser CP-SAT<br/>guards crews and machines]
-  W[60 past weeks] --> D[Calibrated setting<br/>at most 15 % fail]
-  D --> S
-  S --> K{Separate checker<br/>14 rules}
-  K --> U[Dashboard<br/>a person accepts or rejects]
-  U -->|breakdown| R[Repair] --> K
-  K --> X[Simulator<br/>measures the result]
-```
-
-1. **Any corridor.** Two station codes are enough. The route, the trains and their usual lateness come from public data.
-2. **Price first, choose later.** Every possible block is priced with prefix sums over the train paths. The optimiser then picks the best set, so it sees a clean yes/no problem. Median solving time was 2.3 seconds.
-3. **Ranges, not single numbers.** A calibrated model gives each job a duration range. "P90" covers 89.7 % of held-out simulated jobs.
-4. **A promise for the week.** Conformal risk control picks the protection level from past weeks.
-5. **Nothing is trusted.** A checker with its own code tests 14 rules. Tests break plans on purpose and demand the right alarm.
-6. **Reasons.** Every planned or postponed job has reasons with numbered facts and links to official rules. An optional language model may only reword them.
+<p align="center"><img src="docs/readme/divider.svg" width="100%" alt=""></p>
 
 ## Limits
 
@@ -98,6 +135,16 @@ flowchart LR
 - The models learn from data that I simulated. Their scores show the method works, not that it would work on real records.
 - No railway expert has reviewed the project yet. [Questions for one are ready](docs/EXPERT_REVIEW.md).
 - The optional language model was tested with stand-ins only.
+
+## Read more
+
+| Document | What is inside |
+|---|---|
+| [Results](results/RESULTS.md) | every table and chart |
+| [Technical report](docs/REPORT.md) | method and evidence |
+| [Rules fixed before testing](docs/EXPERIMENT_PROTOCOL.md) | hypotheses written down first |
+| [Audit](docs/AUDIT.md) | weak points and scores, before and after |
+| [Learn it step by step](docs/LEARN.md) | every part in simple words |
 
 ## Data and licences
 
