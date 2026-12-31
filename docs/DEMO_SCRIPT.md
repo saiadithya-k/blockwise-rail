@@ -1,6 +1,6 @@
 # Demo video script (under 2 minutes)
 
-Run `blockwise serve`, open http://localhost:8000, press **Watch the 2-minute demo**, then **Pause**, and use **Next** while you speak. About 230 words.
+Run `blockwise serve`, open http://localhost:8000, press **Take the tour**, then **Pause**, and use **Next** while you speak. About 230 words.
 
 | Time | Screen | Say |
 |---|---|---|
@@ -13,4 +13,4 @@ Run `blockwise serve`, open http://localhost:8000, press **Watch the 2-minute de
 | 1:25 | Evidence | "So I tested 60 unseen weeks on 41 corridors. 8.5 percent of weeks failed, against 18 for padding and 30 for the tuned simple rule. My own adaptive idea brought no gain, so I removed it." |
 | 1:45 | Limits at the bottom | "It is a simulation. It cannot approve a real block. Next I want railway planners to tell me what I got wrong." |
 
-If someone asks for more, type a new corridor such as `GHY-NBQ` under **Plan any corridor** and solve it live.
+If someone asks for more, press **Plan a corridor**, choose Guwahati to New Bongaigaon and solve it live, then use the **Breakdown** tab.

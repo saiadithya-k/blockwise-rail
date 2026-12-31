@@ -3,12 +3,12 @@
 </p>
 
 <p align="center">
-  <a href="https://blockwise-rail.vercel.app"><img src="https://img.shields.io/badge/Live_demo-open-ffd21f?style=for-the-badge&labelColor=151e2d" alt="Live demo"></a>
+  <a href="https://blockwise-rail.vercel.app"><img src="https://img.shields.io/badge/Live_demo-open-ffc46b?style=for-the-badge&labelColor=0b3f3e" alt="Live demo"></a>
   <a href="https://github.com/saiadithya-k/blockwise-rail/actions/workflows/test.yml"><img src="https://github.com/saiadithya-k/blockwise-rail/actions/workflows/test.yml/badge.svg" height="28" alt="Test status"></a>
-  <img src="https://img.shields.io/badge/Python-3.10+-4d9bff?style=for-the-badge&labelColor=151e2d&logo=python&logoColor=white" alt="Python 3.10 or newer">
-  <img src="https://img.shields.io/badge/Optimiser-OR--Tools-ff7a33?style=for-the-badge&labelColor=151e2d" alt="Optimiser: OR-Tools">
-  <img src="https://img.shields.io/badge/API-FastAPI-1fd1b2?style=for-the-badge&labelColor=151e2d&logo=fastapi&logoColor=white" alt="API: FastAPI">
-  <img src="https://img.shields.io/badge/Licence-MIT-ff4d4d?style=for-the-badge&labelColor=151e2d" alt="Licence: MIT">
+  <img src="https://img.shields.io/badge/Python-3.10+-6fa4f5?style=for-the-badge&labelColor=0b3f3e&logo=python&logoColor=white" alt="Python 3.10 or newer">
+  <img src="https://img.shields.io/badge/Optimiser-OR--Tools-f0a63c?style=for-the-badge&labelColor=0b3f3e" alt="Optimiser: OR-Tools">
+  <img src="https://img.shields.io/badge/API-FastAPI-e8719f?style=for-the-badge&labelColor=0b3f3e&logo=fastapi&logoColor=white" alt="API: FastAPI">
+  <img src="https://img.shields.io/badge/Licence-MIT-8fd6c9?style=for-the-badge&labelColor=0b3f3e" alt="Licence: MIT">
 </p>
 
 Track must be closed to be repaired. If one closure overruns, the crew reaches the next one late, and the weekly plan collapses. **Blockwise plans these closures ("blocks") around the trains on any main line in India and tells you how likely the plan is to hold.**
@@ -20,9 +20,9 @@ Track must be closed to be repaired. If one closure overruns, the crew reaches t
 
 <p align="center"><a href="https://blockwise-rail.vercel.app"><img src="docs/readme/demo.gif" width="100%" alt="Recording of the dashboard: a corridor is opened, a bad week shown, a new corridor planned and repaired after a breakdown"></a></p>
 
-<p align="center"><sub>Recorded from the real dashboard, waiting time cut. It opens a week, shows a bad week in red, plans Guwahati to New Bongaigaon, then repairs the plan after a machine breaks down.</sub></p>
+<p align="center"><sub>Recorded from the real dashboard, waiting time cut. It opens a week, shows a bad week in red, plans Guwahati to New Bongaigaon, then repairs that plan after a machine breaks down.</sub></p>
 
-**Try it yourself:** open the [live demo](https://blockwise-rail.vercel.app), type `GHY-NBQ` under *Plan any corridor*, press **Solve**, then **Repair the plan**. No login. The first visit after a break takes a little longer.
+**Try it yourself:** open the [live demo](https://blockwise-rail.vercel.app), press **Plan a corridor**, then **Solve**. Open the **Breakdown** tab and press **Repair the plan**. No login. The first visit after a break takes a little longer.
 
 ## The result
 
@@ -64,7 +64,7 @@ Track must be closed to be repaired. If one closure overruns, the crew reaches t
 <details>
 <summary><b>Full diagram</b></summary>
 
-Blue is real data, orange is simulated, yellow is the planner, green is the safety side.
+Blue is real data, orange is simulated, rose is the planner, green is the safety side.
 
 ```mermaid
 flowchart LR
@@ -80,10 +80,10 @@ flowchart LR
   K --> U[Dashboard<br/>a person accepts or rejects]
   U -->|breakdown| R[Repair] --> K
   K --> X[Simulator<br/>measures the result]
-  classDef real fill:#2a6fdb,stroke:#151e2d,color:#fff
-  classDef sim fill:#ff7a33,stroke:#151e2d,color:#111
-  classDef brain fill:#ffd21f,stroke:#151e2d,color:#111
-  classDef safe fill:#1fd1b2,stroke:#151e2d,color:#111
+  classDef real fill:#2f6fce,stroke:#0b3f3e,color:#fff
+  classDef sim fill:#f0a63c,stroke:#0b3f3e,color:#111
+  classDef brain fill:#e8719f,stroke:#0b3f3e,color:#111
+  classDef safe fill:#8fd6c9,stroke:#0b3f3e,color:#111
   class T,C real
   class I,H,W,X sim
   class M,P,S,D,R brain
@@ -112,7 +112,7 @@ python -m venv .venv
 .venv\Scripts\activate
 pip install -e ".[dev]"
 blockwise train        # about 10 seconds
-blockwise serve        # open http://localhost:8000 and press "Watch the 2-minute demo"
+blockwise serve        # open http://localhost:8000 and press "Take the tour"
 ```
 
 On Linux or macOS use `source .venv/bin/activate`. With Docker: `docker build -t blockwise .` then `docker run -p 8000:8000 blockwise`.

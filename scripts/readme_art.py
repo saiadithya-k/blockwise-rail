@@ -1,6 +1,6 @@
 """Draw the animated pictures in README.md from saved results.
 
-Needs fonttools and brotli, plus the Khand and Hind font files (npm: @fontsource/khand, @fontsource/hind).
+Needs fonttools and brotli, plus the Anek Latin font files (npm: @fontsource/anek-latin).
 Usage: python scripts/readme_art.py <folder that holds @fontsource>
 Text becomes outlines, so the pictures look the same everywhere and load nothing from outside.
 """
@@ -16,7 +16,7 @@ from fontTools.ttLib import TTFont
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs/readme"
 NAVY, SIGN, ORANGE, BLUE, TEAL, RED, WHITE, SOFT = (
-    "#151e2d", "#ffd21f", "#ff7a33", "#4d9bff", "#1fd1b2", "#ff4d4d", "#ffffff", "#b9c6da")
+    "#0b3f3e", "#ffc46b", "#f0a63c", "#6fa4f5", "#e8719f", "#ff8f8a", "#ffffff", "#a5c9c3")
 DEPT = {"ENG": ORANGE, "TRD": BLUE, "SNT": TEAL}
 CALM = "@media (prefers-reduced-motion:reduce){*{animation:none!important}}"
 
@@ -24,7 +24,7 @@ CALM = "@media (prefers-reduced-motion:reduce){*{animation:none!important}}"
 class Pen:
     def __init__(self, folder: Path) -> None:
         self.f = {k: TTFont(folder / f"{n}/files/{n}-latin-{w}-normal.woff2")
-                  for k, n, w in (("b", "khand", 700), ("m", "khand", 600), ("t", "hind", 500))}
+                  for k, n, w in (("b", "anek-latin", 700), ("m", "anek-latin", 600), ("t", "anek-latin", 500))}
 
     def text(self, s: str, x: float, y: float, size: float, fill: str, face: str = "t", anchor: str = "start") -> str:
         font = self.f[face]
@@ -57,7 +57,7 @@ def train(scale: float = 1) -> str:
 
 
 def track(w: int, y: int) -> str:
-    return (f'<path d="M0 {y + 5}H{w}" stroke="#46587a" stroke-width="7" stroke-dasharray="6 14"/>'
+    return (f'<path d="M0 {y + 5}H{w}" stroke="#2f6e6b" stroke-width="7" stroke-dasharray="6 14"/>'
             f'<path d="M0 {y}H{w}" stroke="{SOFT}" stroke-width="3"/>')
 
 
@@ -72,7 +72,7 @@ def banner(p: Pen) -> str:
     def ky(k: float) -> float:
         return y0 + k / km[-1] * (y1 - y0)
 
-    grid = "".join(f'<path d="M{x0} {ky(k):.1f}H{x1}" stroke="#2b3a55"/>' for k in km)
+    grid = "".join(f'<path d="M{x0} {ky(k):.1f}H{x1}" stroke="#1d5553"/>' for k in km)
     lines = []
     for tr in plan["trains"]:
         pts = tr[5]
@@ -83,7 +83,7 @@ def banner(p: Pen) -> str:
     lines.sort()
     paths = "".join(
         f'<path class="t" pathLength="1" style="animation-delay:{.05 * i:.2f}s" d="{path}" '
-        f'stroke="{"#5f7396" if kind == "FREIGHT" else WHITE}" stroke-width="{1.2 if kind == "FREIGHT" else 1.7}"/>'
+        f'stroke="{"#5f9a93" if kind == "FREIGHT" else WHITE}" stroke-width="{1.2 if kind == "FREIGHT" else 1.7}"/>'
         for i, (_, kind, path) in enumerate(lines))
     blocks, n = "", 0
     for b in plan["blocks"]:
@@ -98,9 +98,9 @@ def banner(p: Pen) -> str:
         n += 1
     ty, sx = 432, 760
     signal = (f'<path d="M{sx} {ty}V{ty - 66}" stroke="{SOFT}" stroke-width="4"/>'
-              f'<rect x="{sx - 11}" y="{ty - 104}" width="22" height="42" rx="6" fill="#0b1220" stroke="{SOFT}"/>'
+              f'<rect x="{sx - 11}" y="{ty - 104}" width="22" height="42" rx="6" fill="#062c2b" stroke="{SOFT}"/>'
               f'<circle class="r" cx="{sx}" cy="{ty - 93}" r="7" fill="{RED}"/>'
-              f'<circle class="g" cx="{sx}" cy="{ty - 73}" r="7" fill="{TEAL}"/>')
+              f'<circle class="g" cx="{sx}" cy="{ty - 73}" r="7" fill="#4fd6a8"/>')
     work = (f'<g class="w"><rect x="{sx + 130}" y="{ty - 34}" width="230" height="28" rx="3" fill="{SIGN}"/>'
             + "".join(f'<path d="M{sx + 142 + 32 * i} {ty - 6}l14-28h13l-14 28z" fill="{NAVY}"/>' for i in range(7))
             + p.text("Line closed for repair", sx + 245, ty - 45, 21, SIGN, "t", "middle") + "</g>")
@@ -120,7 +120,7 @@ def banner(p: Pen) -> str:
             f'<rect width="1280" height="460" rx="14" fill="{NAVY}"/>'
             f'<rect x="48" y="52" width="380" height="112" rx="8" fill="{SIGN}"/>'
             f'<rect x="56" y="60" width="364" height="96" rx="4" fill="none" stroke="#111" stroke-width="2.5"/>'
-            + p.text("Blockwise", 238, 134, 84, "#111", "b", "middle")
+            + p.text("Blockwise", 238, 132, 72, "#111", "b", "middle")
             + p.text("When can the line be", 48, 228, 46, WHITE, "m") + p.text("closed for repair?", 48, 274, 46, WHITE, "m")
             + p.text("Plans track repairs around real trains,", 48, 318, 23, SOFT)
             + p.text("on main lines across India.", 48, 348, 23, SOFT)
@@ -136,8 +136,8 @@ def results(p: Pen) -> str:
     runs = pd.read_csv(ROOT / "results/national.csv.gz")
     raw = {m: 100 * runs[runs.method == m].groupby("corridor")["fail: base"].mean().mean() for m in ("requested", "normal")}
     v = {r["rival"]: r for r in json.loads((ROOT / "results/evidence.json").read_text())["rivals"]}
-    rows = [("Book what is asked for", raw["requested"], "#8494b0"), ("Optimised, no buffer", raw["normal"], "#8494b0"),
-            ("Best tuned simple rule", 100 * v["greedy"]["rival_fail"], "#8494b0"),
+    rows = [("Book what is asked for", raw["requested"], "#6f9d97"), ("Optimised, no buffer", raw["normal"], "#6f9d97"),
+            ("Best tuned simple rule", 100 * v["greedy"]["rival_fail"], "#6f9d97"),
             ("Optimised with padding", 100 * v["padded"]["rival_fail"], BLUE), ("Blockwise", 100 * v["padded"]["robust_fail"], SIGN)]
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     for name, val, _ in rows:
@@ -166,7 +166,7 @@ def route(p: Pen) -> str:
     stops = [("Timetable", "real trains", BLUE), ("Predict", "how long jobs take", TEAL), ("Price", "every possible slot", ORANGE),
              ("Optimise", "best set of closures", SIGN), ("Check", "14 rules, own code", RED), ("Decide", "a person says yes", WHITE)]
     y, gap = 92, 188
-    body = f'<rect width="1140" height="190" rx="14" fill="{NAVY}"/><path d="M100 {y}H1040" stroke="#3b4d6e" stroke-width="10" stroke-linecap="round"/>'
+    body = f'<rect width="1140" height="190" rx="14" fill="{NAVY}"/><path d="M100 {y}H1040" stroke="#2b615f" stroke-width="10" stroke-linecap="round"/>'
     body += f'<path class="l" pathLength="1" d="M100 {y}H1040" stroke="{SIGN}" stroke-width="10" stroke-linecap="round"/>'
     for i, (a, b, c) in enumerate(stops):
         x = 100 + gap * i

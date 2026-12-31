@@ -5,122 +5,147 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="backend" content="">
 <title>Blockwise block planner</title>
-<meta name="claude:search" content="Dashboard that plans simulated railway maintenance blocks on corridors across India. A dark map of the rail network opens the page; choosing a corridor shows a time-distance train graph with trains and coloured blocks, plan comparison, reasons for each job and measured evidence. A guided demo walks through it. Yellow station boards, white chart paper. Also known as a train graph, control chart or possession planner.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600&family=Khand:wght@500;600&display=swap">
+<meta name="claude:search" content="Dashboard that plans simulated railway maintenance blocks on corridors across India. A map of the rail network with moving trains opens the page; choosing a corridor shows a time-distance train graph with trains and coloured blocks beside a panel with reasons, the job list and breakdown repair. Below: plan comparison, real Southern Railway blocks and measured evidence. A guided tour walks through it. Porcelain and peacock green with rose and marigold. Also known as a train graph, control chart or possession planner.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,400..700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#17181a);--ink:light-dark(#111,#f1f0ec);--soft:light-dark(#5b5b58,#a9a8a3);
---line:light-dark(#d9d8d3,#38393c);--rule:light-dark(#ecebe7,#25262a);--panel:light-dark(#f4f3ef,#1f2023);--board:#ffd21f;--red:light-dark(#c8171e,#ff6b63);
---ENG:light-dark(#c9551d,#e07a3a);--TRD:light-dark(#2a6fdb,#4b8dee);--SNT:light-dark(#0f9d8a,#1ba691)}
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f7f6,#0a1c1e);--card:light-dark(#fff,#0f2628);--ink:light-dark(#0f2f30,#e8f2f0);--soft:light-dark(#536b6b,#9db5b3);
+--line:light-dark(#d3dfdc,#27474a);--rule:light-dark(#e8efed,#183335);--tint:light-dark(#e4eeeb,#16363a);
+--brand:light-dark(#0e4f4d,#8fd6c9);--on:light-dark(#fff,#08201f);--rose:light-dark(#c2447f,#e273a8);--red:light-dark(#b3141f,#ff6f6a);
+--ENG:light-dark(#c98316,#c98f2e);--TRD:light-dark(#2f6fce,#5a8fe8);--SNT:light-dark(#c2447f,#d65c97);
+--deep:#0b3f3e;--ease:cubic-bezier(.2,.7,.2,1)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Hind,"Noto Sans",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3,.fig b{font-family:Khand,"Arial Narrow",sans-serif;font-weight:600;line-height:1.05;margin:0}
-h2{font-size:34px}h3{font-size:22px}p{margin:0;max-width:72ch}
-.wrap{max-width:1320px;margin:0 auto;padding:0 20px}section{padding:48px 0 0;scroll-margin-top:0}
-button,select,input{font:inherit;color:inherit;min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:4px;padding:6px 12px}
-button{cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}:focus-visible{outline:3px solid var(--TRD);outline-offset:2px}
-.seg{display:flex;flex-wrap:wrap}.seg button{border-radius:0;margin-left:-1px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.row{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}.soft{color:var(--soft)}.small{font-size:14px}.dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-weight:500;color:var(--soft)}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}a{color:inherit;text-underline-offset:3px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 "Anek Latin","Noto Sans",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-weight:600;line-height:1.1;margin:0;text-wrap:balance}h1,h2{font-stretch:112%;letter-spacing:-.02em}
+h2{font-size:clamp(28px,3.2vw,42px)}h3{font-size:20px}p{margin:0;max-width:66ch}
+.wrap{max-width:1440px;margin:0 auto;padding:0 clamp(16px,3vw,44px)}section{padding-top:clamp(64px,8vw,112px)}
+button,select,input{font:inherit;color:inherit;min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 14px}
+button{cursor:pointer;transition:background .15s,border-color .15s,color .15s}button:hover:not(:disabled){border-color:var(--brand)}button:disabled,input:disabled,select:disabled{opacity:.5;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+.main{background:var(--brand);border-color:var(--brand);color:var(--on);font-weight:600;padding-inline:22px}.main:hover:not(:disabled){background:color-mix(in srgb,var(--brand) 86%,var(--rose))}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--tint);border-radius:12px;padding:4px;gap:2px}.seg button{border:0;background:transparent;min-height:38px;padding:5px 13px;border-radius:9px;color:var(--soft)}
+.seg button:hover{color:var(--ink)}.seg button[aria-pressed=true],.seg button[aria-selected=true]{background:light-dark(#fff,#2b565a);color:var(--ink);font-weight:600;box-shadow:0 1px 2px #0b3f3e2e}
+.row{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center}.soft{color:var(--soft)}.small{font-size:15px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-weight:500;color:var(--soft);font-size:15px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}a{color:inherit;text-underline-offset:3px;text-decoration-color:var(--soft)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* top bar */
+#nav{position:sticky;top:0;z-index:12;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid transparent}#nav.on{border-color:var(--line)}
+#nav .wrap{display:flex;align-items:center;gap:8px 26px;height:64px}#nav .logo{font-size:23px;font-weight:700;font-stretch:115%;letter-spacing:-.02em;text-decoration:none;display:flex;align-items:center;gap:10px}
+#nav nav{display:flex;gap:4px;margin-right:auto}#nav nav a{text-decoration:none;padding:7px 12px;border-radius:9px;color:var(--soft)}#nav nav a:hover,#nav nav a.on{color:var(--ink);background:var(--tint)}
+#net{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--soft);white-space:nowrap}#net i{width:9px;height:9px;border-radius:50%;background:var(--soft)}#net.up i{background:#1fa37f}#net.wait i{background:var(--ENG);animation:beat 1.2s infinite alternate}@keyframes beat{to{opacity:.25}}
+#theme{width:44px;padding:0;background:transparent;border-color:transparent;display:grid;place-items:center}
+@media(max-width:1000px){#nav nav{display:none}#nav .logo{margin-right:auto}}@media(max-width:560px){#net span{display:none}#nav .wrap{gap:10px}#nav .main{padding-inline:13px;font-size:15px}#nav .logo{font-size:20px;gap:7px}}
+#nav .main{white-space:nowrap}
+
+/* opening */
+#top{padding-top:0}#top .wrap{display:grid;grid-template-columns:minmax(0,10fr) minmax(0,12fr);gap:20px clamp(20px,3vw,48px);align-items:center;padding-block:20px 0}
+#top h1{font-size:clamp(40px,5.6vw,80px);line-height:1;font-stretch:118%;letter-spacing:-.035em}#top .lead{font-size:clamp(18px,1.5vw,21px);margin-top:24px;color:var(--soft);max-width:52ch}
+#ask{margin-top:32px;display:flex;flex-wrap:wrap;gap:10px;align-items:end}#ask label{flex:1 1 260px;max-width:380px;display:grid;gap:6px;font-size:15px;color:var(--soft)}#ask select{color:var(--ink);font-size:18px;min-height:52px;width:100%}#ask button{min-height:52px}
+#hint{display:grid;grid-template-columns:repeat(4,auto);justify-content:start;gap:8px clamp(18px,2.4vw,38px);margin:30px 0 0;min-height:64px}#hint div{display:flex;flex-direction:column-reverse;justify-content:flex-end}#hint dd{margin:0;font-size:27px;font-weight:600;font-stretch:112%;line-height:1.1}#hint dt{font-size:15px;color:var(--soft);line-height:1.25;max-width:15ch}
+#mapbox{position:relative}#map{width:100%;display:block;cursor:pointer;touch-action:pan-y}#runs{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#view{position:absolute;right:0;top:12px}
+#simnote{margin-top:26px;font-size:15px;color:var(--soft)}#simnote b{color:var(--rose);font-weight:600}
+@media(max-width:900px){#top .wrap{grid-template-columns:minmax(0,1fr)}#hint{grid-template-columns:repeat(2,auto)}}
+
+/* workspace */
+#plan{padding-top:clamp(40px,5vw,72px);scroll-margin-top:-44px}#figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));margin:26px 0;border-block:1px solid var(--line)}
+.fig{padding:18px 20px 18px 0}.fig+.fig{padding-left:20px;border-left:1px solid var(--line)}.fig b{display:block;font-size:clamp(28px,2.7vw,40px);font-weight:600;font-stretch:112%;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums}.fig span{display:block;font-size:15px;line-height:1.35;color:var(--soft);margin-top:4px}
+#desk{display:grid;grid-template-columns:minmax(0,1fr) 408px;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+#board{padding:18px 20px 20px}#chart{width:100%;min-width:700px;display:block}#chart text{font-family:inherit;fill:var(--ink)}
+#side{border-left:1px solid var(--line);position:relative}#sidein{position:absolute;inset:0;display:flex;flex-direction:column}#tabs{margin:18px 18px 0;display:flex}#tabs button{flex:1;padding-inline:6px}.pane{flex:1;overflow-y:auto;padding:20px 20px 24px;overscroll-behavior:contain}
+@media(max-width:1100px){#desk{grid-template-columns:minmax(0,1fr)}#side{border-left:0;border-top:1px solid var(--line)}#sidein{position:static}.pane{max-height:620px}}
+@media(max-width:600px){.fig,.fig+.fig{padding:12px 12px 12px 0;border-left:0}#figs{grid-template-columns:1fr 1fr}#board{padding:12px}#desk{border-radius:14px}#days button{padding-inline:9px}}
+#chart .t{fill:none;stroke:var(--ink);stroke-width:1;opacity:.42}#chart .t.PREMIUM,#chart .t.SUPERFAST{stroke-width:1.5;opacity:.75}#chart .t.FREIGHT{stroke-dasharray:4 3;opacity:.34}#chart .t.on{stroke:var(--brand);stroke-width:3;opacity:1;stroke-dasharray:none}
+#chart .b{cursor:pointer}#chart .b .edge{transition:stroke-width .15s}#chart .b:hover .edge{stroke:var(--ink);stroke-width:1.5}#chart .b:focus-visible{outline:none}#chart .b:focus-visible .edge,#chart .b.sel .edge{stroke:var(--ink);stroke-width:3}
+#chart.fresh .b{animation:drop .55s var(--ease) both;transform-box:fill-box;transform-origin:0 50%}#chart.fresh .t{animation:come .7s both}@keyframes drop{from{opacity:0;transform:scaleX(.2)}}@keyframes come{from{opacity:0}}
+.key{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:15px;color:var(--soft);margin-top:12px}.key i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:7px;vertical-align:-2px}
+#tip{position:fixed;z-index:30;pointer-events:none;background:var(--ink);color:var(--bg);padding:7px 11px;font-size:15px;line-height:1.35;border-radius:8px;max-width:280px;display:none}
+.switch{display:flex;align-items:center;gap:10px;cursor:pointer}.switch input{appearance:none;width:42px;height:24px;min-height:0;border-radius:12px;background:var(--line);border:0;padding:0;position:relative;transition:background .2s;margin:0;cursor:pointer}.switch input::after{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;border-radius:50%;background:var(--card);transition:transform .2s var(--ease)}.switch input:checked{background:var(--red)}.switch input:checked::after{transform:translateX(18px)}
+#why h3{font-size:24px;font-stretch:110%}#why ul{padding:0;list-style:none;margin:16px 0}#why li{padding:10px 0;border-top:1px solid var(--rule);line-height:1.42;font-size:16px}.src{font-size:14px;color:var(--soft);white-space:nowrap}
+.dec{background:var(--tint);border-radius:14px;padding:16px;margin-bottom:4px}.dec h4{margin:0;font-size:18px;font-weight:600}.dec input{width:100%}
+#jobs{margin-top:12px}#jobs button{display:grid;grid-template-columns:6px 74px 1fr auto;gap:11px;width:100%;text-align:left;border:0;border-top:1px solid var(--rule);border-radius:0;align-items:center;padding:8px 6px;font-size:16px;background:transparent}#jobs button:hover{background:var(--rule)}#jobs button[aria-pressed=true]{background:var(--tint)}#jobs i{width:6px;height:24px;border-radius:3px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px}.form label{display:flex;flex-direction:column;gap:6px;font-size:15px;color:var(--soft)}.form label:has(output){display:block}.form output{color:var(--ink);font-weight:600}.form input,.form select{width:100%;color:var(--ink);font-size:17px}.form .main{align-self:end}#wf{grid-template-columns:1fr 1fr;gap:18px 22px}#wf .main{min-height:44px}@media(max-width:480px){#wf{grid-template-columns:1fr}}.form input[type=range]{padding:0;min-height:32px;accent-color:var(--brand);border:0;background:transparent}
+#rlist table{font-size:16px}#rlist td,#rlist th{padding:8px 4px}
+
+/* results */
+#grid th{white-space:nowrap}#grid td{min-width:128px}#grid td:first-child{min-width:190px;font-weight:500}#grid .v{font-variant-numeric:tabular-nums;font-size:19px}#grid .m{height:5px;border-radius:3px;background:var(--rule);margin-top:5px}#grid .m i{display:block;height:100%;border-radius:3px;background:color-mix(in srgb,var(--soft) 65%,var(--bg))}#grid tr.on{background:var(--tint)}#grid tr.on .m i{background:var(--brand)}#grid tr.on td{font-weight:600}#grid tr td:first-child{padding-left:16px}
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:40px 56px;margin-top:36px}
+.bar{display:grid;grid-template-columns:148px 1fr 62px;gap:10px;align-items:center;font-size:15px;padding:5px 0;line-height:1.2}.bar div{height:14px;background:var(--rule);position:relative;border-radius:4px}
+.bar i{position:absolute;inset:0 auto 0 0;background:color-mix(in srgb,var(--soft) 65%,var(--bg));border-radius:4px}.bar.on i{background:var(--brand)}.bar.on{font-weight:600}.bar b{font-weight:inherit;text-align:right;font-variant-numeric:tabular-nums}
+.bar u{position:absolute;height:2px;top:6px;background:var(--ink);opacity:.6}.bar s{position:absolute;width:2px;top:-4px;bottom:-4px;background:var(--red)}
+.strip{display:grid;grid-template-columns:minmax(170px,270px) 1fr 40px;gap:18px;align-items:center;padding:9px 0;border-top:1px solid var(--line);line-height:1.25}.strip svg{width:100%;height:28px;display:block;border-radius:6px}.strip b{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:600px){.strip{grid-template-columns:1fr 60px;gap:6px}.strip svg{grid-column:1/-1;grid-row:2}}
+.hours{display:grid;grid-template-columns:minmax(170px,270px) 1fr 40px;gap:18px;font-size:14px;color:var(--soft);margin-top:24px;padding-bottom:6px}.hours div{display:flex;justify-content:space-between}@media(max-width:600px){.hours{display:none}}
+/* the proof keeps one look in both themes */
+#proof{margin-top:clamp(64px,8vw,112px);padding-block:clamp(56px,7vw,96px);background:var(--deep);color:#eaf5f2;--ink:#eaf5f2;--soft:#a5c9c3;--bg:#0b3f3e;--line:#2b615f;--rule:#17524f;--brand:#ffc46b;--red:#ff8f8a;color-scheme:dark}
+#big{display:grid;grid-template-columns:auto 1fr;gap:10px 48px;align-items:center;margin:34px 0 10px}#big>b{font-size:clamp(84px,13vw,190px);font-weight:600;font-stretch:120%;letter-spacing:-.05em;line-height:.85;color:#ffc46b}#big p{font-size:clamp(20px,2vw,28px);line-height:1.3;max-width:26ch}@media(max-width:700px){#big{grid-template-columns:1fr}}
+footer{padding:clamp(48px,6vw,80px) 0}footer ul{padding:0;list-style:none;margin:22px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px 48px}footer li{border-top:2px solid var(--brand);padding-top:12px;color:var(--soft);font-size:16px}footer li b{display:block;color:var(--ink);font-weight:600;font-size:18px;margin-bottom:3px}
+
+/* new corridor */
+dialog{border:0;border-radius:20px;padding:0;background:var(--card);color:var(--ink);width:min(620px,calc(100vw - 24px));box-shadow:0 30px 80px #0008}dialog::backdrop{background:#062526b3;backdrop-filter:blur(4px)}dialog[open]{animation:rise .3s var(--ease)}@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+#dlg>div{padding:28px clamp(18px,4vw,32px) 30px}#dlg .x{margin-left:auto}#ideas{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 22px}#ideas button{min-height:38px;padding:4px 13px;border-radius:20px;font-size:15px}
+#busy{height:4px;border-radius:2px;background:var(--rule);overflow:hidden;margin-top:18px}#busy i{display:block;width:30%;height:100%;background:var(--rose);border-radius:2px;animation:slide 1.4s infinite ease-in-out}@keyframes slide{from{transform:translateX(-100%)}to{transform:translateX(340%)}}
+
+/* tour */
+#guide{position:fixed;right:22px;bottom:22px;z-index:20;width:min(430px,calc(100vw - 24px));background:var(--deep);color:#fff;padding:22px 24px 20px;border-radius:18px;box-shadow:0 16px 50px #0006;animation:rise .3s var(--ease)}#guide.left{right:auto;left:22px}
+#guide h3{font-size:25px;font-stretch:112%}#guide p{margin-top:8px;color:#d7e8e5}#guide button{background:transparent;color:#fff;border-color:#3c7270}#guide .go{background:#fff;color:var(--deep);border-color:#fff;font-weight:600}
+#prog{height:4px;background:#2b615f;border-radius:2px;margin:16px 0 14px;overflow:hidden}#prog i{display:block;height:100%;background:#ffc46b;width:0;transition:width .4s var(--ease)}
+@media(max-width:600px){#guide,#guide.left{left:12px;right:12px;bottom:10px;padding:14px 16px}#guide h3{font-size:20px}#guide p{font-size:16px;line-height:1.35}#guide .row{flex-wrap:nowrap;gap:8px}#guide button{padding:4px 11px;font-size:15px}#prog{margin:10px 0}}
 </style>
 </head>
 <body>
-<style>
-#top{background:#141d2b;color:#fff;position:relative;overflow:hidden}#top .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 40px;align-items:center;min-height:640px;padding-block:30px}
-#top h1{font-size:clamp(36px,4.6vw,58px)}#top p{font-size:18px;margin-top:16px}#map{width:100%;display:block;cursor:pointer;touch-action:pan-y}
-#top select,#top input{background:#22304a;border-color:#4a5b7a;color:#fff;color-scheme:dark}#top .go{background:var(--board);border-color:var(--board);color:#111;font-weight:600}
-#top .ghost{background:transparent;border-color:#fff;color:#fff}#sim{display:inline-block;border:2px solid var(--board);color:var(--board);padding:2px 10px;font-weight:600;margin-bottom:18px}
-#view button{background:transparent;border-color:#4a5b7a;color:#fff}#view button[aria-pressed=true]{background:#fff;color:#141d2b}
-#hint{min-height:48px;font-size:15px!important;color:#c9d3e6}#top label{display:grid;gap:4px;font-size:15px}
-@media(max-width:860px){#top .wrap{grid-template-columns:minmax(0,1fr);min-height:0}}
-</style>
+<div id="nav"><div class="wrap"><a class="logo" href="#top"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M4 1 9 25M12 1l5 24" stroke="var(--brand)" stroke-width="2.4" fill="none"/><rect x="14" y="7" width="12" height="10" rx="2.5" fill="var(--rose)"/></svg>Blockwise</a>
+  <nav aria-label="Sections"><a href="#plan">Planner</a><a href="#cmpsec">Compare</a><a href="#sr">Real blocks</a><a href="#proof">Evidence</a></nav>
+  <div id="net" class="wait" role="status"><i></i><span>Connecting</span></div>
+  <button id="theme" aria-label="Switch between light and dark"><svg width="21" height="21" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 2a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
+  <button class="main" id="new">Plan a corridor</button></div></div>
+
 <header id="top"><div class="wrap">
-  <div><span id="sim">Simulated maintenance, real timetable</span>
-    <h1>When can the line be closed for repair?</h1>
-    <p>Repairs need the track to themselves. Close it at the wrong time and trains wait. Book too little time and the week falls apart. Blockwise plans the closures for any main line in India and says how likely the plan is to hold.</p>
-    <div class="row" style="margin-top:22px;align-items:end"><label>Corridor <select id="cor" aria-label="Choose a corridor"></select></label><button class="go" id="open">Open its plan</button><button class="ghost" id="tour">Watch the 2-minute demo</button></div>
-    <p id="hint"></p></div>
-  <div><canvas id="map" role="img" aria-label="Map of the Indian rail network drawn from the timetable. Bright lines are corridors with ready plans."></canvas><div class="seg" id="view" role="group" aria-label="Map area" style="justify-content:center"><button data-v="0" aria-pressed="true">All India</button><button data-v="1" aria-pressed="false">Southern Railway</button></div></div>
+  <div><h1>When can the line be closed for repair?</h1>
+    <p class="lead">Close the track at the wrong hour and trains wait. Book too little time and the week falls apart. Blockwise finds the hours on main lines across India and says how likely the plan is to hold.</p>
+    <div id="ask"><label>Corridor <select id="cor" aria-label="Choose a corridor"></select></label><button class="main" id="open">Open its plan</button><button id="tour">Take the tour</button></div>
+    <dl id="hint"></dl>
+    <p id="simnote"><b>Simulated maintenance, real timetable.</b> Not connected to any railway.</p></div>
+  <div id="mapbox"><canvas id="map" role="img" aria-label="Map of the Indian rail network drawn from the timetable. Rose lines are corridors with ready plans; select one to open it."></canvas><canvas id="runs" aria-hidden="true"></canvas><div class="seg" id="view" role="group" aria-label="Map area"><button data-v="0" aria-pressed="true">All India</button><button data-v="1" aria-pressed="false">Southern Railway</button></div></div>
 </div></header>
 
-<style>
-#plan{padding:0}.band{background:var(--board);color:#111;padding:24px 0}.band h2{font-size:clamp(30px,4vw,44px)}
-@media(max-width:600px){#plan .figs{grid-template-columns:1fr 1fr;gap:12px 16px}#plan .fig b{font-size:32px}#plan .fig span{font-size:14px}}
-.band .seg button{background:transparent;border-color:#111;color:#111}.band .seg button[aria-pressed=true]{background:#111;color:var(--board)}
-.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:18px 26px;margin-top:20px}.fig b{display:block;font-size:42px}.fig span{font-size:15px;line-height:1.3;display:block}
-#chart{width:100%;min-width:920px;display:block}#chart text{font-family:Hind,sans-serif;fill:var(--ink)}
-#chart .t{fill:none;stroke:var(--ink);stroke-width:1;opacity:.55}#chart .t.PREMIUM,#chart .t.SUPERFAST{stroke-width:1.5;opacity:.85}
-#chart .t.FREIGHT{stroke-dasharray:4 3;opacity:.45}#chart .t.on{stroke:var(--red);stroke-width:2.5;opacity:1;stroke-dasharray:none}
-#chart .b{cursor:pointer}#chart .b:focus-visible{outline:none}#chart .b:focus-visible .edge,#chart .b.sel .edge{stroke:var(--ink);stroke-width:3}
-.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px}.key i{display:inline-block;width:16px;height:12px;margin-right:6px;vertical-align:-1px}
-#tip{position:fixed;z-index:9;pointer-events:none;background:var(--ink);color:var(--bg);padding:6px 10px;font-size:14px;border-radius:3px;max-width:280px;display:none}
-</style>
-<section id="plan"><div class="band"><div class="wrap">
-  <h2 id="title"></h2><p id="sub" style="margin-top:6px"></p>
-  <div class="row" style="margin-top:14px"><div class="seg" id="planners" role="group" aria-label="Way of planning"></div><span id="status"></span></div>
-  <div class="figs" id="figs" aria-live="polite"></div></div></div>
- <div class="wrap" style="padding-top:20px">
-  <div class="row" style="justify-content:space-between"><div class="seg" id="days" role="group" aria-label="Day"></div>
-    <div class="row"><div class="seg" id="lines" role="group" aria-label="Line"><button data-l="DN">Down line</button><button data-l="UP">Up line</button></div>
-    <label class="row" style="gap:8px"><input type="checkbox" id="bad" style="min-height:0;width:20px;height:20px"> Show a bad week</label></div></div>
-  <div class="scroll" style="margin:14px 0 8px"><svg id="chart" role="group" aria-label="Time-distance chart of trains and maintenance blocks"></svg></div>
-  <div class="key" id="key"></div></div></section>
+<section id="plan"><div class="wrap">
+  <div class="row" style="justify-content:space-between;align-items:end"><div><h2 id="title"></h2><p id="sub" class="soft" style="margin-top:8px"></p></div><div class="seg" id="planners" role="group" aria-label="Way of planning"></div></div>
+  <div id="figs" aria-live="polite"></div>
+  <div id="desk"><div id="board">
+    <div class="row" style="justify-content:space-between"><div class="seg" id="days" role="group" aria-label="Day"></div>
+      <div class="row"><div class="seg" id="lines" role="group" aria-label="Line"><button data-l="DN">Down line</button><button data-l="UP">Up line</button></div><label class="switch"><input type="checkbox" role="switch" id="bad"> Show a bad week</label></div></div>
+    <div class="scroll" style="margin-top:16px"><svg id="chart" role="group" aria-label="Time-distance chart of trains and maintenance blocks"></svg></div>
+    <div class="key" id="key"></div><p id="status" class="small soft" style="margin-top:10px"></p></div>
+   <aside id="side" aria-label="Details"><div id="sidein"><div class="seg" id="tabs" role="tablist"><button role="tab" data-tab="why" id="t_why" aria-controls="why">Reasons</button><button role="tab" data-tab="work" id="t_work" aria-controls="work">Job list</button><button role="tab" data-tab="fix" id="t_fix" aria-controls="fix">Breakdown</button></div>
+    <div class="pane" id="why" role="tabpanel" aria-labelledby="t_why"></div>
+    <div class="pane" id="work" role="tabpanel" aria-labelledby="t_work" hidden><input id="q" type="search" placeholder="Search job, type, crew" aria-label="Search jobs" style="width:100%"><div class="row" style="gap:8px;margin-top:8px;flex-wrap:nowrap"><select id="fd" aria-label="Department" style="flex:1"><option value="">All teams</option><option value="ENG">Track</option><option value="TRD">Overhead electric</option><option value="SNT">Signals</option></select><select id="fs" aria-label="Outcome" style="flex:1"><option value="">All outcomes</option><option value="in">Planned</option><option value="out">Postponed</option><option value="crit">Safety-critical</option></select></div><div id="jobs"></div></div>
+    <div class="pane" id="fix" role="tabpanel" aria-labelledby="t_fix" hidden><h3 style="font-size:24px">Something breaks down</h3><p class="soft" id="rmsg" style="margin:8px 0 18px" role="status"></p><form id="rf" class="form"></form><div id="rlist" style="margin-top:20px"></div></div></div></aside></div>
+</div></section>
 <div id="tip" role="status"></div>
 
-<style>
-.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:36px}@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
-#jobs{max-height:560px;overflow-y:auto;border-top:2px solid var(--ink)}#jobs button{display:grid;grid-template-columns:12px 84px 1fr auto;gap:10px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;align-items:center}
-#jobs button[aria-pressed=true]{background:var(--panel)}#jobs i{width:12px;height:22px}#why li{margin:0 0 9px}#why ul{padding:0;list-style:none;margin:14px 0}.src{font-size:13px;color:var(--soft);white-space:nowrap}
-.dec{background:var(--panel);padding:16px;margin-top:16px}
-</style>
-<section id="work"><div class="wrap two">
-  <div><h2>Work list</h2>
-    <div class="row" style="margin:12px 0"><input id="q" type="search" placeholder="Search job, type, crew" aria-label="Search jobs" style="flex:1 1 180px">
-      <select id="fd" aria-label="Department"><option value="">All departments</option><option value="ENG">Track</option><option value="TRD">Overhead electric</option><option value="SNT">Signals</option></select>
-      <select id="fs" aria-label="Outcome"><option value="">All outcomes</option><option value="in">Planned</option><option value="out">Postponed</option><option value="crit">Safety-critical</option></select></div>
-    <div id="jobs"></div></div>
-  <div id="why" aria-live="polite"></div></div></section>
+<section id="cmpsec"><div class="wrap"><h2>The same week, planned differently</h2><p class="soft" id="cmpnote" style="margin-top:12px"></p><div class="scroll" id="grid" style="margin-top:28px"></div></div></section>
 
-<style>
-.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:30px 40px;margin-top:20px}
-.bar{display:grid;grid-template-columns:150px 1fr 62px;gap:8px;align-items:center;font-size:14px;padding:3px 0;line-height:1.2}.bar div{height:16px;background:var(--rule);position:relative}
-.bar i{position:absolute;inset:0 auto 0 0;background:var(--soft);border-radius:0 3px 3px 0}.bar.on i{background:var(--ink)}.bar.on{font-weight:600}.bar b{font-weight:inherit;text-align:right;font-variant-numeric:tabular-nums}
-.bar u{position:absolute;height:2px;top:7px;background:var(--red)}.bar s{position:absolute;width:2px;top:-3px;bottom:-3px;background:var(--red)}
-</style>
-<section id="cmpsec"><div class="wrap"><h2>Four ways to plan the same week</h2><p class="soft" id="cmpnote" style="margin-top:8px"></p><div class="cmp" id="cmp"></div></div></section>
+<section id="sr"><div class="wrap"><h2>Does it agree with real controllers?</h2><p style="margin-top:14px" id="srnote"></p>
+<div class="hours" aria-hidden="true"><span></span><div><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div><span></span></div><div id="strips"></div><p class="small soft" style="margin-top:16px">Each strip is one day. Dark means many trains would wait if a block of this length started then. The red mark is the start Southern Railway really chose. The number is the share of start times that our delay model finds cheaper: 0 is the best hour of the day, 50 is chance.</p>
+<h3 style="margin-top:56px;font-size:26px">24 corridors with settings nobody tuned for them</h3><p class="soft" style="margin-top:8px" id="srsim"></p><div class="cmp" id="srcmp"></div></div></section>
 
-<section id="live"><div class="wrap two">
-  <div><h2>Plan any corridor</h2><p class="soft" id="wmsg" style="margin:10px 0 16px"></p><form id="wf" class="form"></form></div>
-  <div><h2>Something breaks down</h2><p class="soft" id="rmsg" style="margin:10px 0 16px"></p><form id="rf" class="form"></form><div id="rlist" style="margin-top:14px"></div></div></div></section>
-<style>.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px 20px}.form label{gap:4px;font-size:15px;display:flex;flex-direction:column}.form label:has(output){display:block}.form input,.form select{width:100%}.form button{align-self:end}.form input[type=range]{padding:0;min-height:30px;accent-color:var(--ink)}</style>
+<section id="proof"><div class="wrap"><h2>Does it work?</h2><div id="big"></div><p id="enote" class="soft" style="margin-top:28px"></p><div class="cmp" id="ecmp"></div>
+<h3 style="margin-top:56px;font-size:26px">Three questions, fixed before testing</h3><div class="scroll" id="ehyp" style="margin-top:14px"></div>
+<h3 style="margin-top:48px;font-size:26px">When the world changes</h3><p class="soft" style="margin:8px 0 10px">Share of weeks that fail when conditions differ from what the plan was calibrated for. The promise was at most 15%.</p><div class="scroll" id="eshift"></div></div></section>
 
-<style>.strip{display:grid;grid-template-columns:minmax(150px,230px) 1fr 74px;gap:10px;align-items:center;padding:5px 0;font-size:15px;line-height:1.25}.strip svg{width:100%;height:26px;display:block}.strip b{font-weight:500;text-align:right;font-variant-numeric:tabular-nums}
-@media(max-width:600px){.strip{grid-template-columns:1fr 60px}.strip svg{grid-column:1/-1;grid-row:2}}</style>
-<section id="sr"><div class="wrap"><h2>Southern Railway: does the planner agree with real blocks?</h2><p style="margin-top:8px" id="srnote"></p>
-<div style="margin-top:16px" id="strips"></div><p class="small soft" style="margin-top:8px">The strip is one day. Dark means many trains would wait if a block of this length started at that time. The red mark is the start Southern Railway really chose. The number is the share of start times that our delay model finds cheaper: 0 is the best hour of the day, 50 is chance.</p>
-<h3 style="margin-top:32px">24 corridors with settings nobody tuned for them</h3><p class="soft small" style="margin-top:4px" id="srsim"></p><div class="cmp" id="srcmp"></div></div></section>
+<footer><div class="wrap"><h2>What is real and what is not</h2><ul>
+<li><b>Real</b>Stations, train times (timetable copy of about 2016), and how late trains ran in each zone on each day of September 2024. Running days are real for the trains seen in that month and assumed for the rest.</li>
+<li><b>Simulated</b>Every job, asset, crew, machine, freight train and overrun. Railways do not publish these.</li>
+<li><b>Simplified</b>All corridors are treated as double line without diversions, and stations always have room for waiting trains.</li>
+<li><b>Not claimed</b>Results compare planning methods inside this simulation. They do not predict savings on a real railway, and nothing here can grant a real block.</li></ul></div></footer>
 
-<section id="proof"><div class="wrap"><h2>Does it work? 60 unseen weeks across India</h2><p id="enote" style="margin-top:8px"></p><div class="cmp" id="ecmp"></div>
-<h3 style="margin-top:34px">The three questions fixed before testing</h3><div class="scroll" id="ehyp"></div>
-<h3 style="margin-top:30px">When the world changes</h3><p class="soft small" style="margin:4px 0 6px">Share of weeks that fail when conditions differ from what the plan was calibrated for. The promise was at most 15%.</p><div class="scroll" id="eshift"></div></div></section>
+<dialog id="dlg" aria-labelledby="dh"><div><div class="row"><h2 id="dh" style="font-size:32px">Plan a corridor</h2><button class="x" id="dx">Close</button></div>
+  <p class="soft" id="wmsg" style="margin-top:12px" role="status"></p><div id="ideas" aria-label="Examples"></div><form id="wf" class="form"></form><div id="busy" hidden><i></i></div></div></dialog>
 
-<style>footer{margin-top:56px;background:var(--panel);padding:28px 0 60px}footer ul{padding-left:20px;margin:10px 0 0;max-width:90ch}</style>
-<footer><div class="wrap"><h3>What is real and what is not</h3><ul>
-<li>Real: stations, train times (timetable copy of about 2016), and how late trains ran in each zone on each day of September 2024. Running days are real for the trains seen in that month and assumed for the rest.</li>
-<li>Simulated: every job, asset, crew, machine, freight train and overrun. Railways do not publish these.</li>
-<li>All corridors are treated as double line without diversions, and stations always have room for waiting trains.</li>
-<li>Results compare planning methods inside this simulation. They do not predict savings on a real railway, and nothing here can grant a real block.</li></ul></div></footer>
-
-<style>
-#guide{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:20;width:min(680px,calc(100vw - 24px));background:#111;color:#fff;padding:18px 20px 16px;border-radius:6px;box-shadow:0 6px 30px #0008}
-#guide h3{font-size:26px}#guide p{margin-top:6px;font-size:17px}#guide button{background:transparent;color:#fff;border-color:#777}#guide .go{background:var(--board);color:#111;border-color:var(--board);font-weight:600}
-@media(min-width:900px){#guide{left:auto;right:20px;transform:none;width:440px}#guide.left{right:auto;left:20px}}
-@media(max-width:600px){#guide{padding:12px 14px;bottom:8px}#guide h3{font-size:21px}#guide p{font-size:15px;line-height:1.35}#guide .row{flex-wrap:nowrap;gap:8px}#guide button{padding:4px 10px;font-size:15px}#prog{margin:8px 0}}
-#prog{height:4px;background:#444;margin:14px 0 12px}#prog i{display:block;height:100%;background:var(--board);width:0}
-</style>
-<div id="guide" role="dialog" aria-label="Guided demo" hidden><h3 id="gt"></h3><p id="gp"></p><div id="prog"><i></i></div><div class="row"><button class="go" id="gn">Next</button><button id="gb">Back</button><button id="gs">Pause</button><button id="gx" style="margin-left:auto">Close</button></div></div>
+<div id="guide" role="dialog" aria-label="Guided tour" hidden><h3 id="gt"></h3><p id="gp"></p><div id="prog"><i></i></div><div class="row"><button class="go" id="gn">Next</button><button id="gb">Back</button><button id="gs">Pause</button><button id="gx" style="margin-left:auto">Close</button></div></div>
 
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
@@ -134,14 +159,23 @@ const nice=t=>t.replaceAll('_',' ').toLowerCase().replace('ohe','OHE'),P=()=>D.p
 
 /* map */
 let south=false;const inView=o=>(o.group==='southern')===south;
-function mapDraw(){const c=$('map');if(!I)return;const W=c.clientWidth,H=Math.min(W*1.12,620),r=devicePixelRatio||1;c.width=W*r;c.height=H*r;c.style.height=H+'px';const g=c.getContext('2d');g.scale(r,r);
- const [bx,by,bw,bh]=south?[74.2,7.8,6.6,7.1]:[68,7,29.5,30.5],k=Math.min(W/bw,H/bh),X=x=>(x-bx)*k*.93+(W-bw*k*.93)/2,Y=y=>H-(y-by)*k-6,shown=I.corridors.filter(inView);c.xy=[X,Y];
- for(const [a,b,x,y,n] of I.links){g.strokeStyle=`rgba(150,175,215,${Math.min(.75,.12+n/70)})`;g.lineWidth=Math.min(2.2,.4+n/30);g.beginPath();g.moveTo(X(a),Y(b));g.lineTo(X(x),Y(y));g.stroke()}
- const sel=$('cor').value;for(const o of shown){const on=o.id===sel||o.id===hover;g.strokeStyle=on?'#fff':'#ffd21f';g.lineWidth=on?7:4;g.lineCap=g.lineJoin='round';g.beginPath();o.path.forEach(([x,y],i)=>i?g.lineTo(X(x),Y(y)):g.moveTo(X(x),Y(y)));g.stroke()}
- if(south){g.font='500 13px Hind,sans-serif';g.fillStyle='#c9d3e6';for(const o of shown)for(const [i,q] of [[0,o.path[0]],[1,o.path.at(-1)]]){const n=o.name.split(' to ')[i].replace(/ (Jn|Central|Cntl)$/,'');if(!g.done?.has(n)){(g.done??=new Set).add(n);const w=g.measureText(n).width,px=X(q[0]),py=Y(q[1])+4,sides=[px+9,px-w-9].filter(v=>v>0&&v+w<W),v=sides.find(v=>!(g.boxes??=[]).some(b=>v<b[1]&&v+w>b[0]&&Math.abs(py-b[2])<14));if(v!==undefined){g.boxes.push([v,v+w,py]);g.fillText(n,v,py)}}}}
- const o=shown.find(o=>o.id===(hover||sel));if(o){const [x,y]=o.path[o.path.length>>1];g.font='600 16px Hind,sans-serif';const w=g.measureText(o.name).width,px=Math.min(W-w-22,Math.max(4,X(x)+12)),py=Math.max(26,Y(y)-14);g.fillStyle='#ffd21f';g.fillRect(px,py-19,w+16,26);g.fillStyle='#111';g.fillText(o.name,px+8,py)}}
+const probe=document.body.appendChild(Object.assign(document.createElement('i'),{hidden:true})),col=n=>{probe.style.color=`var(${n})`;return getComputedStyle(probe).color};
+let spots=[],tag=null;
+function mapDraw(){const c=$('map');if(!I)return;const W=c.clientWidth,H=Math.min(W*1.1,innerWidth>900?Math.max(540,innerHeight-90):620),r=devicePixelRatio||1;for(const x of [c,$('runs')]){x.width=W*r;x.height=H*r;x.style.height=H+'px'}const g=c.getContext('2d');g.scale(r,r);
+ const [bx,by,bw,bh]=south?[74.2,7.8,6.6,7.1]:[68,7,29.5,30.5],k=Math.min(W/bw,H/bh)*(south?.95:1.02),X=x=>(x-bx)*k+(W-bw*k)/2-(south?0:W*.02),Y=y=>H-(y-by)*k-4,shown=I.corridors.filter(inView),[ink,rose,brand,soft,on]=['--ink','--rose','--brand','--soft','--on'].map(col);c.xy=[X,Y];
+ g.strokeStyle=brand;for(const [a,b,x,y,n] of I.links){g.globalAlpha=Math.min(.6,.1+n/85);g.lineWidth=Math.min(2,.5+n/34);g.beginPath();g.moveTo(X(a),Y(b));g.lineTo(X(x),Y(y));g.stroke()}g.globalAlpha=1;
+ const sel=$('cor').value;for(const o of shown){const on=o.id===sel||o.id===hover;g.strokeStyle=on?ink:rose;g.lineWidth=on?7:3.5;g.lineCap=g.lineJoin='round';g.beginPath();o.path.forEach(([x,y],i)=>i?g.lineTo(X(x),Y(y)):g.moveTo(X(x),Y(y)));g.stroke()}
+ spots=shown.map((o,i)=>{const p=o.path.map(([x,y])=>[X(x),Y(y)]),l=[0];for(let i=1;i<p.length;i++)l.push(l[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));return{p,l,o:i*.37%1}});
+ if(south){g.font='500 14px "Anek Latin",sans-serif';g.fillStyle=soft;for(const o of shown)for(const [i,q] of [[0,o.path[0]],[1,o.path.at(-1)]]){const n=o.name.split(' to ')[i].replace(/ (Jn|Central|Cntl)$/,'');if(!g.done?.has(n)){(g.done??=new Set).add(n);const w=g.measureText(n).width,px=X(q[0]),py=Y(q[1])+4,sides=[px+9,px-w-9].filter(v=>v>0&&v+w<W),v=sides.find(v=>!(g.boxes??=[]).some(b=>v<b[1]&&v+w>b[0]&&Math.abs(py-b[2])<14));if(v!==undefined){g.boxes.push([v,v+w,py]);g.fillText(n,v,py)}}}}
+ const o=shown.find(o=>o.id===(hover||sel));if(o){const [x,y]=o.path[o.path.length>>1];g.font='600 16px "Anek Latin",sans-serif';const w=g.measureText(o.name).width,px=Math.min(W-w-26,Math.max(4,X(x)+14)),py=Math.max(30,Y(y)-16);tag=[px-5,py-27,px+w+27,py+15];g.fillStyle=ink;g.beginPath();g.roundRect(px,py-22,w+22,32,9);g.fill();g.fillStyle=col('--bg');g.fillText(o.name,px+11,py)}}
+/* small trains run on the ready corridors while the map is on screen */
+const calm=matchMedia('(prefers-reduced-motion:reduce)');let seen=true,lastRun=0;
+new IntersectionObserver(e=>seen=e.at(-1).isIntersecting).observe($('map'));
+function run(t){requestAnimationFrame(run);if(!seen||calm.matches||document.hidden||t-lastRun<33)return;lastRun=t;const c=$('runs'),g=c.getContext('2d'),r=devicePixelRatio||1;g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,c.width,c.height);run.a??=0;if(!(run.n=(run.n||0)+1)||run.n%60===1){run.f=col('--card');run.s=col('--ink')}
+ for(const {p,l,o} of spots){const L=l.at(-1),u=(t/9000+o)%2,d=L*(u<1?u:2-u);let i=1;while(i<l.length-1&&l[i]<d)i++;const f=(d-l[i-1])/(l[i]-l[i-1]||1),x=p[i-1][0]+f*(p[i][0]-p[i-1][0]),y=p[i-1][1]+f*(p[i][1]-p[i-1][1]);if(tag&&x>tag[0]&&x<tag[2]&&y>tag[1]&&y<tag[3])continue;g.beginPath();g.arc(x,y,3.2,0,7);g.fillStyle=run.f;g.fill();g.lineWidth=1.8;g.strokeStyle=run.s;g.stroke()}}
+requestAnimationFrame(run);
 function near(e){const c=$('map'),q=c.getBoundingClientRect(),x=e.clientX-q.left,y=e.clientY-q.top;let best=null,d=22;for(const o of I.corridors.filter(inView))for(const p of o.path){const k=Math.hypot(c.xy[0](p[0])-x,c.xy[1](p[1])-y);if(k<d){d=k;best=o.id}}return best}
-function hint(){const o=I?.corridors.find(o=>o.id===$('cor').value);if(!o)return;$('hint').textContent=`${o.zone} zone, ${fmt(o.km)} km. ${fmt(o.trains)} passenger trains a day each way, on average ${fmt(o.late)} minutes late in September 2024. In its quietest three hours, ${fmt(o.quiet3h,1)} pass.`}
+function hint(){const o=I?.corridors.find(o=>o.id===$('cor').value);if(!o)return;$('hint').innerHTML=[[fmt(o.km)+' km','of line in '+o.zone+' zone'],[fmt(o.trains),'passenger trains a day each way'],[fmt(o.late)+' min','average lateness, September 2024'],[fmt(o.quiet3h,1),'trains in its quietest three hours']].map(([a,b])=>`<div><dt>${esc(b)}</dt><dd>${esc(a)}</dd></div>`).join('')}
 
 /* plan */
 function planners(){$('planners').innerHTML=Object.keys(D.plans).map(k=>`<button data-p="${k}" aria-pressed="${k===cur}">${NAMES[k]||esc(k)}</button>`).join('')}
@@ -150,44 +184,45 @@ function figs(){const p=P(),k=p.kpi,n=p.blocks.reduce((a,b)=>a+b.jobs.length,0),
  const st={OPTIMAL:'Proven close to the best possible',FEASIBLE:'Valid plan; time ran out before proof',HEURISTIC:'Valid plan from a rule',NO_VALID_PLAN:'No valid plan: a safety-critical job misses its deadline'}[p.status];
  $('status').textContent=st+(p.violations.length?`. The checker found ${p.violations.length} rule violations.`:'. Independent checker: 0 rule violations.');
  $('figs').innerHTML=[[pct(p.survives),'of simulated weeks hold together: no block lost, no critical deadline missed'],[fmt(k.weighted_delay),'weighted train-delay minutes caused by the blocks'],[`${n} of ${D.jobs.length}`,`jobs placed in ${p.blocks.length} blocks`],
- [fmt(k.booked_hours),'hours of line closure booked'],[r?.predicted!=null?pct(r.predicted):'n/a','of weeks was the planner\'s own prediction'+(cur!=='robust'&&cur!=='whatif'?'':r?.certified?`. Its setting kept failures below ${pct(r.target)} on average in tests`:'. This case is outside the tests, so nothing is promised')]]
+ [fmt(k.booked_hours),'hours of line closure booked'],[r?.predicted!=null?pct(r.predicted):'n/a','of weeks was the planner\'s own prediction'+(cur!=='robust'&&cur!=='whatif'?'':r?.certified?`. In tests this setting kept failures below ${pct(r.target)} on average`:'. This case is outside the tests, so nothing is promised')]]
  .filter(([a])=>a!=='n/a')
  .map(([a,b])=>`<div class="fig"><b>${a}</b><span>${b}</span></div>`).join('')}
-function chart(){const svg=$('chart'),W=Math.max(920,svg.clientWidth),km=D.net.km,L=138,R=14,T=26,B=8,H=Math.max(520,Math.min(900,km.length*46)),end=km.at(-1);
+function chart(){const svg=$('chart'),W=Math.max(700,svg.clientWidth),km=D.net.km,L=126,R=10,T=26,B=8,H=Math.max(520,Math.min(900,km.length*46)),end=km.at(-1);
  const t0=day*1440,x=t=>L+(t-t0)/1440*(W-L-R),y=k=>T+k/end*(H-T-B),p=P(),n=km.length-1;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';
- let h=`<defs><pattern id="hat" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="var(--bg)" opacity=".55"/><path d="M0 0V6" stroke="var(--bg)" stroke-width="3"/></pattern><clipPath id="c"><rect x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}"/></clipPath></defs>`;
- for(let i=0;i<=24;i++){h+=`<path d="M${x(t0+i*60)} ${T}V${H-B}" stroke="var(${i%6?'--rule':'--line'})"/>`;if(i%2==0&&i<24)h+=`<text x="${x(t0+i*60)}" y="17" font-size="14" text-anchor="${i?'middle':'start'}">${String(i).padStart(2,'0')}:00</text>`}
- D.net.names.forEach((s,i)=>{const Y=y(km[i]),top=Math.min(H-20,Math.max(0,Y-9));h+=`<path d="M${L} ${Y}H${W-R}" stroke="var(--line)"/><rect x="0" y="${top}" width="${L-8}" height="18" fill="var(--board)"/><text x="6" y="${top+14}" font-size="13" font-weight="600" style="fill:#111">${esc(s.length>17?s.slice(0,16)+'…':s)}</text>`});
+ let h=`<defs><pattern id="hat" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="var(--card)" opacity=".5"/><path d="M0 0V6" stroke="var(--card)" stroke-width="3"/></pattern><clipPath id="c"><rect x="${L}" y="${T}" width="${W-L-R}" height="${H-T-B}"/></clipPath></defs>`;
+ for(let i=0;i<=24;i++){h+=`<path d="M${x(t0+i*60)} ${T}V${H-B}" stroke="var(${i%6?'--rule':'--line'})"/>`;if(i%2==0&&i<24)h+=`<text x="${x(t0+i*60)}" y="17" font-size="14" style="fill:var(--soft)" text-anchor="middle">${String(i).padStart(2,'0')}:00</text>`}
+ D.net.names.forEach((s,i)=>{const Y=y(km[i]),top=Math.min(H-20,Math.max(0,Y-9));h+=`<path d="M${L} ${Y}H${W-R}" stroke="var(--line)"/><text x="${L-10}" y="${top+14}" font-size="14.5" font-weight="500" text-anchor="end">${esc(s.length>17?s.slice(0,16)+'…':s)}</text>`});
  h+='<g clip-path="url(#c)">';tmap={};
  p.trains.forEach((t,i)=>{const [,,c,l,first,z]=t;if(l!==line||z.at(-1)<t0||z[0]>t0+1440)return;let d='';for(let k=0;k<z.length/2;k++){const s=first+k,a=l==='DN'?s:n-s,b=l==='DN'?s+1:n-s-1;d+=`${k?'L':'M'}${x(z[2*k]).toFixed(1)} ${y(km[a]).toFixed(1)}L${x(z[2*k+1]).toFixed(1)} ${y(km[b]).toFixed(1)}`}
   tmap[i]=t;h+=`<path class="t ${c}" data-t="${i}" d="${d}"/><path data-t="${i}" d="${d}" fill="none" stroke="transparent" stroke-width="9"/>`});
  for(const q of D.notices||[]){if(!q.days.includes(day))continue;const y0=y(km[q.sections[0]]),y1=y(km[q.sections.at(-1)+1]),x0=x(t0+q.t0),x1=x(t0+q.t0+q.length);h+=`<g class="real"><title>Real block by Southern Railway: ${esc(q.place)}, ${q.dates.length} day(s)</title><rect x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}" fill="var(--ink)" fill-opacity=".08" stroke="var(--ink)" stroke-width="2.5" stroke-dasharray="7 5"/></g>`}
  p.blocks.forEach(b=>{if(b.line!==line||b.end<t0||b.start>t0+1440)return;const y0=y(km[b.section])+1.5,y1=y(km[b.section+1])-1.5,x0=x(b.start),x1=x(b.end),ds=[...new Set(b.jobs.map(j=>J(j)?.dept))],hh=(y1-y0)/ds.length;
   h+=`<g class="b ${b.jobs.includes(job)?'sel':''}" data-b="${esc(b.id)}" tabindex="0" role="button" aria-label="Block ${esc(b.id)}, ${hm(b.start)} to ${hm(b.end)}, ${esc(b.jobs.join(', '))}">`;
-  ds.forEach((d,i)=>h+=`<rect x="${x0}" y="${y0+i*hh}" width="${x1-x0}" height="${hh}" fill="var(--${d})"/>`);
+  ds.forEach((d,i)=>h+=`<rect x="${x0}" y="${y0+i*hh}" width="${x1-x0}" height="${hh}" rx="3" fill="var(--${d})"/>`);
   if(b.cost?.p50&&b.start+b.cost.p50<b.end-2){const xp=x(b.start+b.cost.p50);h+=`<rect x="${xp}" y="${y0}" width="${x1-xp}" height="${y1-y0}" fill="url(#hat)"/>`}
   if($('bad').checked){const a=p.actual[b.id];if(a&&a[1]>b.end)h+=`<rect x="${x1}" y="${y0}" width="${x(a[1])-x1}" height="${y1-y0}" fill="var(--red)"/>`;if(p.cancelled.includes(b.id))h+=`<path d="M${x0} ${y0}L${x1} ${y1}M${x1} ${y0}L${x0} ${y1}" stroke="var(--red)" stroke-width="4"/>`}
-  h+=`<rect class="edge" x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}" fill="transparent" stroke="var(--bg)"/></g>`});
+  h+=`<rect class="edge" x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}" rx="3" fill="transparent" stroke="var(--card)"/></g>`});
  svg.innerHTML=h+'</g>';const sw=(c,t)=>`<span><i style="background:${c}"></i>${t}</span>`;
  $('key').innerHTML=Object.keys(DEP).map(d=>sw(`var(--${d})`,DEP[d]+' work')).join('')+sw('repeating-linear-gradient(45deg,var(--soft) 0 2px,transparent 2px 5px)','Buffer beyond the typical finish')+($('bad').checked?sw('var(--red)','Overrun, or crossed out if the block was lost'):'')+(D.notices?.some(q=>q.days.includes(day))?'<span><i style="border:2px dashed var(--ink)"></i>Real block announced by Southern Railway for this weekday</span>':'')+'<span>Solid lines are passenger trains, dashed lines are simulated freight.</span>'}
 function days(){$('days').innerHTML=DAYS.map((d,i)=>`<button data-d="${i}" aria-pressed="${i===day}">${d}</button>`).join('');for(const b of $('lines').children)b.setAttribute('aria-pressed',b.dataset.l===line)}
 function list(){const q=$('q').value.toLowerCase(),fd=$('fd').value,fs=$('fs').value;
  const rows=D.jobs.map(j=>({j,b:blockOf(j.id)})).filter(({j,b})=>(!fd||j.dept===fd)&&(!fs||(fs==='in'?b:fs==='out'?!b:j.critical))&&(!q||(j.id+nice(j.type)+j.crew+(j.machine||'')).toLowerCase().includes(q))).sort((a,b)=>(a.b?.start??1e6)-(b.b?.start??1e6));
  $('jobs').innerHTML=rows.map(({j,b})=>`<button data-j="${esc(j.id)}" aria-pressed="${j.id===job}"><i style="background:var(--${j.dept})"></i><b style="font-weight:600">${esc(j.id)}</b><span>${esc(nice(j.type))}${j.critical?' <b style="color:var(--red);font-weight:600">critical</b>':''}</span><span class="small">${b?hm(b.start):'Postponed'}</span></button>`).join('')||'<p style="padding:16px 0">No job matches. Clear the search or the filters.</p>'}
-function why(){const p=P(),j=J(job);if(!j){$('why').innerHTML='<h2>Pick a block</h2><p style="margin-top:12px">Select a block on the chart or a job in the list to see why it was planned there or postponed.</p>';return}
- const b=blockOf(job),e=p.explanations[job];let h=`<h2>${esc(job)}: ${esc(nice(j.type))}</h2><p class="soft" style="margin-top:6px">${esc(D.net.sections[j.section])}, ${j.line==='DN'?'Down':'Up'} line. Crew ${esc(j.crew)}${j.machine?', '+esc(j.machine):''}. Asked for ${j.duration} min.</p>`;
+function why(){const p=P(),j=J(job);if(!j){$('why').innerHTML='<h3>Pick a block</h3><p style="margin-top:12px">Select a block on the chart or a job in the list to see why it was planned there or postponed.</p>';return}
+ const b=blockOf(job),e=p.explanations[job];let h=`<h3>${esc(job)}: ${esc(nice(j.type))}</h3><p class="soft" style="margin-top:6px">${esc(D.net.sections[j.section])}, ${j.line==='DN'?'Down':'Up'} line. Crew ${esc(j.crew)}${j.machine?', '+esc(j.machine):''}. Asked for ${j.duration} min.</p>`;
  if(e){const url=Object.fromEntries(e.documents.map(d=>[d.id,d]));h+='<ul>'+e.text.split('\n').filter(Boolean).map(s=>{const m=s.match(/^(.*?)\s*\[([^\]]+)\]\.?$/);if(!m)return`<li>${esc(s)}</li>`;const d=url[m[2]];return`<li>${esc(m[1])} <span class="src">${d&&/^https:/.test(d.url)?`<a href="${esc(d.url)}">${esc(d.id)}, ${esc(d.clause)}</a>`:esc(m[2])}</span></li>`}).join('')+`</ul><p class="small soft">F numbers are facts from this plan. Rules are paraphrased; open the link for the original.</p>`}
  else h+='<p style="margin-top:12px">Reasons are saved for the Blockwise plan and the plan without buffer. Switch to one of them to read why.</p>';
- if(b){const d=decisions[cur+b.id];h+=`<div class="dec"><h3>Block ${esc(b.id)}</h3><p style="margin:6px 0 12px">${hm(b.start)} to ${hm(b.end)}, ${esc(b.jobs.join(', '))}${b.power_off?'. Power off':''}${b.disconnect?'. Signals disconnected':''}.</p>`+(d?`<p><b style="font-weight:600">${d.decision==='approve'?'Accepted':'Rejected'}</b> by ${esc(d.officer)}${d.note?': '+esc(d.note):''}. <span class="soft">Practice record only.</span></p><button data-undo="${esc(b.id)}" style="margin-top:10px">Change decision</button>`:
-  `<div class="row"><input id="off" placeholder="Officer name" aria-label="Officer name" autocomplete="off" style="flex:1 1 140px"><input id="note" placeholder="Reason (optional)" aria-label="Reason" style="flex:2 1 180px"></div><div class="row" style="margin-top:10px"><button data-dec="approve">Accept block</button><button data-dec="reject">Reject block</button><span id="dmsg" class="small"></span></div>`)+'</div>'}
- $('why').innerHTML=h}
+ let box='';if(b){const d=decisions[cur+b.id];box=`<div class="dec"><h4>Block ${esc(b.id)}</h4><p style="margin:6px 0 12px">${hm(b.start)} to ${hm(b.end)}, ${esc(b.jobs.join(', '))}${b.power_off?'. Power off':''}${b.disconnect?'. Signals disconnected':''}.</p>`+(d?`<p><b style="font-weight:600">${d.decision==='approve'?'Accepted':'Rejected'}</b> by ${esc(d.officer)}${d.note?': '+esc(d.note):''}. <span class="soft">Practice record only.</span></p><button data-undo="${esc(b.id)}" style="margin-top:10px">Change decision</button>`:
+  `<div class="row"><input id="off" placeholder="Officer name" aria-label="Officer name" autocomplete="off" style="flex:1 1 110px;width:0"><input id="note" placeholder="Reason (optional)" aria-label="Reason" style="flex:1 1 130px;width:0"></div><div class="row" style="margin-top:10px"><button class="main" data-dec="approve">Accept block</button><button data-dec="reject">Reject block</button><span id="dmsg" class="small"></span></div>`)+'</div>'}
+ const cutAt=h.indexOf('</p>')+4;$('why').innerHTML=h.slice(0,cutAt)+'<div style="height:16px"></div>'+box+h.slice(cutAt);$('why').scrollTop=0}
 async function decide(dec){const b=blockOf(job),officer=$('off').value.trim(),note=$('note').value.trim();if(officer.length<2){$('dmsg').textContent='Enter the officer name first.';$('off').focus();return}
  if(dec==='approve'&&(P().violations.length||P().status==='NO_VALID_PLAN')){$('dmsg').textContent='This plan is not valid, so its blocks cannot be accepted.';return}
  if(live&&!readonly&&P().plan_id){const r=await api('api/decision',{plan_id:P().plan_id,block_id:b.id,decision:dec,officer,note});if(r.error){$('dmsg').textContent=r.error;return}}
  decisions[cur+b.id]={decision:dec,officer,note};why()}
 function bars(el,items,on){el.innerHTML=items.map(([t,s,rows,f,mark])=>{const mx=Math.max(...rows.map(r=>r[2]+(r[3]||0)),mark||0,1e-9);return`<div><h3>${t}</h3><p class="small soft" style="margin:2px 0 8px">${s}</p>${rows.map(([k,name,v,c])=>`<div class="bar ${k===on?'on':''}"><span>${esc(name)}</span><div><i style="width:${100*Math.max(0,v)/mx}%"></i>${c?`<u style="left:${100*Math.max(0,v-c)/mx}%;width:${200*c/mx}%"></u>`:''}${mark?`<s style="left:${100*mark/mx}%"></s>`:''}</div><b>${f(v)}</b></div>`).join('')}</div>`}).join('')}
-function compare(){const ks=Object.keys(D.plans).filter(k=>k!=='repair'),r=f=>ks.map(k=>[k,NAMES[k]||k,f(D.plans[k])]);$('cmpnote').textContent=`One week is an example, not evidence. Survival uses ${P().duration_scenarios} simulated weeks, delay uses ${P().train_scenarios} full train simulations.`;
- bars($('cmp'),[['Weeks that hold','higher is better',r(p=>p.survives),v=>pct(v)],['Train delay','weighted minutes, lower is better',r(p=>p.kpi.weighted_delay),v=>fmt(v)],['Total cost','delay plus the price of jobs left out',r(p=>p.kpi.total_cost),v=>fmt(v)],['Booked closure','hours',r(p=>p.kpi.booked_hours),v=>fmt(v)],['Blocks that overrun','percent of blocks',r(p=>p.kpi.burst_blocks_pct),v=>fmt(v)+'%'],['Jobs left out','count',r(p=>Object.keys(p.unscheduled).length),v=>fmt(v)]],cur)}
+function compare(){const ks=Object.keys(D.plans).filter(k=>k!=='repair');$('cmpnote').textContent=`One week is an example, not evidence. Survival uses ${P().duration_scenarios} simulated weeks, delay uses ${P().train_scenarios} full train simulations.`;
+ const cols=[['Weeks that hold','higher is better',p=>p.survives,v=>pct(v)],['Train delay','weighted minutes',p=>p.kpi.weighted_delay,v=>fmt(v)],['Total cost','delay plus work left out',p=>p.kpi.total_cost,v=>fmt(v)],['Line closed','hours booked',p=>p.kpi.booked_hours,v=>fmt(v)],['Overruns','share of blocks',p=>p.kpi.burst_blocks_pct,v=>fmt(v)+'%'],['Left out','jobs',p=>Object.keys(p.unscheduled).length,v=>fmt(v)]].map(c=>[...c,Math.max(...ks.map(k=>c[2](D.plans[k])),1e-9)]);
+ $('grid').innerHTML=`<table><tr><th>Way of planning</th>${cols.map(c=>`<th>${c[0]}<br><span class="small">${c[1]}</span></th>`).join('')}</tr>${ks.map(k=>`<tr class="${k===cur?'on':''}"><td>${NAMES[k]||esc(k)}</td>${cols.map(c=>{const v=c[2](D.plans[k]);return`<td><span class="v">${c[3](v)}</span><div class="m"><i style="width:${100*Math.max(0,v)/c[4]}%"></i></div></td>`}).join('')}</tr>`).join('')}</table>`}
 
 /* evidence */
 function southern(){const N=E.southern_notices,S=E.southern_summary,T=E.southern_tests,Q=E.southern_notices_test,C=E.southern_curves;if(!N||!S||!T||!Q||!C){$('sr').hidden=true;return}
@@ -199,7 +234,7 @@ function southern(){const N=E.southern_notices,S=E.southern_summary,T=E.southern
  $('srsim').textContent=`Simulated maintenance, 72 weeks. Every setting was frozen from the national study. Blockwise promised at most 15% failed weeks; ${fmt(100*t.value,1)}% failed.`;
  bars($('srcmp'),[['Weeks that failed','the red mark is the promise of 15%',g('fail: base'),v=>pct(v,1),.15],['Total cost','weighted minutes a week, lower is better',g('total_cost'),v=>fmt(v)],['Booked closure','hours a week',g('booked_hours'),v=>fmt(v)]],'robust')}
 function proof(){const R=E.reliability,V=E.rivals;if(!R||!V){$('proof').hidden=true;return}const order=['greedy','padded','light','robust'];
- $('enote').textContent='Every method planned the same work on 41 corridors in 15 zones. Each rival uses the setting that made it cheapest on other corridors. Blockwise uses the setting that keeps failed weeks below 15%. Maintenance is simulated; timetable and lateness are real.';const all=f=>[...V.map(r=>[r.rival,M[r.rival],r['rival_'+f]]),['robust',M.robust,V[0]['robust_'+f]]];
+ const rq=E.reliability&&V.find(r=>r.rival==='padded');$('big').innerHTML=`<b>${pct(rq.robust_fail,1)}</b><p>of simulated weeks failed with Blockwise, over 60 weeks it had never seen. Optimised with padding, its closest rival on cost, failed in ${pct(rq.rival_fail,1)}.</p>`;$('enote').textContent='Every method planned the same work on 41 corridors in 15 zones. Each rival uses the setting that made it cheapest on other corridors. Blockwise uses the setting that keeps failed weeks below 15%. Maintenance is simulated; timetable and lateness are real.';const all=f=>[...V.map(r=>[r.rival,M[r.rival],r['rival_'+f]]),['robust',M.robust,V[0]['robust_'+f]]];
  const ru=['fixed P90','prediction at face value','one calibrated dial','adaptive calibrated'].map(n=>[n,n[0].toUpperCase()+n.slice(1),R.find(r=>r.method==='robust'&&r.rule===n)]).map(([k,n,r])=>[k==='one calibrated dial'?'robust':k,n,r.fail,r.fail_ci]);
  bars($('ecmp'),[['Total cost','weighted minutes a week, lower is better',all('cost'),v=>fmt(v)],['Weeks that failed','the red mark is the promise of 15%',all('fail'),v=>pct(v,1),.15],['How protection is chosen','failed weeks of the robust planner by selection rule',ru,v=>pct(v,1),.15]],'robust');
  $('ehyp').innerHTML=`<table><tr><th>Question</th><th class="n">Difference</th><th class="n">p, corrected</th><th>Answer</th></tr>${(E.hypotheses||[]).map(h=>`<tr><td>${{H1:'Is robust planning cheaper than padding?',H2:'Is it cheaper than tuned greedy?',H3:'Is adapting protection to each week cheaper than one setting for all?'}[h.id]}</td><td class="n">${h.percent>0?'+':''}${fmt(h.percent,1)}% ± ${fmt(h.percent_ci,1)}</td><td class="n">${h.p_holm<.001?'below 0.001':fmt(h.p_holm,3)}</td><td>${h.supported?'Yes':h.p_holm<.05?'No, it costs more':'Not shown'}</td></tr>`).join('')}</table>`;
@@ -215,42 +250,47 @@ async function connect(){waking=true;if(D)forms();if(await healthy('',60000)){li
  while(Date.now()<end){if(await healthy(b,90000)){base=b;live=true;setInterval(()=>{if(!document.hidden)healthy(b,90000)},600000);break}await new Promise(r=>setTimeout(r,5000))}
  waking=false;if(D)forms()}
 async function api(u,body){try{const r=await fetch(base+u,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});const j=await r.json();return r.ok?j:{error:typeof j.detail==='string'?j.detail:'The request was refused. Check the values.'}}catch(e){return{error:'The planner is not reachable. Start it with: blockwise serve'}}}
-function forms(){const dis=live?'':'disabled',f=(id,t,a,b,s,v)=>`<label>${t}: <output id="o_${id}">${v}</output><input type="range" id="${id}" min="${a}" max="${b}" step="${s}" value="${v}" ${dis}></label>`;
- $('wmsg').textContent=live?'Type two station codes on one route, such as HWH-BWN or MAS-AJJ, then solve. It can take a few minutes.':waking?'Waking the live planner. This can take about a minute. Everything else on this page already works.':'The live planner cannot be reached right now, so this page shows saved weeks. Reload to try again.';
- $('wf').innerHTML=`<label>Corridor<input id="w_cor" value="${esc(D.net.id)}" autocapitalize="characters" ${dis}></label><label>Simulated week number<input id="w_seed" type="number" min="0" max="100000" value="${D.seed}" ${dis}></label>`+f('w_target','Weeks allowed to fail, %',5,40,5,15)+f('w_delay','Weight of train delay',0,5,.25,1)+f('w_risk','Weight of postponed risk',0,5,.25,1)+`<button id="solve" class="dark" ${dis}>Solve</button>`;
- $('rmsg').textContent=live?'First solve a plan on the left, then break something.':waking?'Waiting for the live planner.':'Repairs need the live planner.';
- $('rf').innerHTML=`<label>Out of action<select id="r_res" ${dis}>${[...D.net.machines,...D.net.crews].map(c=>`<option>${esc(c)}</option>`).join('')}</select></label><label>From day<select id="r_day" ${dis}>${DAYS.map((d,i)=>`<option value="${i}" ${i===1?'selected':''}>${d}</option>`).join('')}</select></label><label>For how many hours<input id="r_h" type="number" min="1" max="96" value="36" ${dis}></label><button class="dark" id="rep" ${dis}>Repair the plan</button>`}
-async function solve(){const b=$('solve'),v=i=>+$(i).value;b.disabled=true;b.textContent='Solving';$('wmsg').textContent='Building the corridor and solving.';
- const r=await api('api/plan',{corridor:$('w_cor').value.trim().toUpperCase(),seed:v('w_seed'),target:v('w_target')/100,delay:v('w_delay'),risk:v('w_risk')});b.disabled=false;b.textContent='Solve';if(r.error){$('wmsg').textContent=r.error;return}
- const same=D.net.id===r.net.id&&D.seed===r.seed;if(!same)D={net:r.net,seed:r.seed,jobs:r.jobs,plans:{}};D.jobs=r.jobs;D.jobmap=Object.fromEntries(r.jobs.map(j=>[j.id,j]));D.plans.whatif=r;cur='whatif';job=null;for(const k in decisions)delete decisions[k];$('wmsg').textContent='Solved. The chart above shows this plan.';first();draw();forms();$('plan').scrollIntoView({behavior:'smooth'})}
-async function repair(){const p=D.plans.whatif;if(!p?.plan_id){$('rmsg').textContent='Solve a plan on the left first.';return}const b=$('rep');b.disabled=true;$('rmsg').textContent='Repairing.';const r=await api('api/replan',{plan_id:p.plan_id,plan:{corridor:D.net.id,seed:D.seed,unscheduled:p.unscheduled,blocks:p.blocks.map(({id,section,line,start,end,jobs,power_off,disconnect})=>({id,section,line,start,end,jobs,power_off,disconnect}))},resource:$('r_res').value,day:+$('r_day').value,hours:+$('r_h').value});b.disabled=false;if(r.error){$('rmsg').textContent=r.error;return}
- const d=r.diff;$('rmsg').textContent=`${r.event}. Kept ${d.kept} jobs in place, moved ${d.moved.length}, dropped ${d.dropped.length}.`+(d.moved.length+d.dropped.length?'':' No block needed it at that time.');D.plans.repair=r;const at=(p,j)=>blockOf(j,p);$('rlist').innerHTML=d.moved.length+d.dropped.length?`<table><tr><th>Job</th><th>Before</th><th>After</th></tr>${[...d.moved,...d.dropped].map(j=>`<tr><td>${esc(j)}</td><td>${hm(at(p,j).start)}</td><td>${at(r,j)?hm(at(r,j).start):'Dropped'}</td></tr>`).join('')}</table>`:'';cur='repair';job=d.moved[0]||null;if(!job)first();draw();if(d.moved[0])pick(job)}
+function forms(){const dis=live?'':'disabled',old=i=>$(i)?.value,f=(id,t,a,b,s,v)=>{v=old(id)??v;return`<label>${t}: <output id="o_${id}">${v}</output><input type="range" id="${id}" min="${a}" max="${b}" step="${s}" value="${v}" ${dis}></label>`};
+ $('net').className=live?'up':waking?'wait':'';$('net').lastChild.textContent=live?'Planner online':waking?'Waking the planner':'Saved weeks only';
+ $('wmsg').textContent=live?'Two station codes on one route are enough. Solving usually takes some seconds, long corridors up to a few minutes.':waking?'Waking the live planner. This can take about a minute. Everything else on the page already works.':'The live planner cannot be reached right now, so the page shows saved weeks. Reload to try again.';
+ $('ideas').innerHTML=[['GHY-NBQ','Guwahati to New Bongaigaon'],['HWH-BWN','Howrah to Barddhaman'],['MAS-AJJ','Chennai to Arakkonam']].map(([a,b])=>`<button data-idea="${a}" ${dis}>${b}</button>`).join('');
+ $('wf').innerHTML=`<label>Corridor<input id="w_cor" value="${esc(old('w_cor')||'GHY-NBQ')}" autocapitalize="characters" spellcheck="false" ${dis}></label><label>Simulated week number<input id="w_seed" type="number" min="0" max="100000" value="${esc(old('w_seed')||7)}" ${dis}></label>`+f('w_target','Weeks allowed to fail, %',5,40,5,15)+f('w_delay','Weight of train delay',0,5,.25,1)+f('w_risk','Weight of postponed risk',0,5,.25,1)+`<button id="solve" class="main" ${dis}>Solve</button>`;
+ $('rmsg').textContent=live?'Take a machine or a crew out of service. The plan is repaired while most jobs stay where they are.':waking?'Waiting for the live planner.':'Repairs need the live planner, which cannot be reached right now.';
+ $('rf').innerHTML=`<label style="grid-column:1/-1">Out of action<select id="r_res" ${dis}>${[...D.net.machines,...D.net.crews].map(c=>`<option value="${esc(c)}">${esc(c.replaceAll('_',' '))}</option>`).join('')}</select></label><label>From day<select id="r_day" ${dis}>${DAYS.map((d,i)=>`<option value="${i}" ${i===1?'selected':''}>${d}</option>`).join('')}</select></label><label>For how many hours<input id="r_h" type="number" min="1" max="96" value="36" ${dis}></label><button class="main" id="rep" style="grid-column:1/-1" ${dis}>Repair the plan</button>`}
+async function solve(){const b=$('solve'),v=i=>+$(i).value;b.disabled=true;b.textContent='Solving';$('busy').hidden=false;const s0=Date.now(),tick=()=>$('wmsg').textContent=`Building the corridor and solving. ${Math.round((Date.now()-s0)/1000)} s`,tk=setInterval(tick,1000);tick();
+ const r=await api('api/plan',{corridor:$('w_cor').value.trim().toUpperCase(),seed:v('w_seed'),target:v('w_target')/100,delay:v('w_delay'),risk:v('w_risk')});clearInterval(tk);$('busy').hidden=true;b.disabled=false;b.textContent='Solve';if(r.error){$('wmsg').textContent=r.error;return}
+ const same=D.net.id===r.net.id&&D.seed===r.seed;if(!same)D={net:r.net,seed:r.seed,jobs:r.jobs,plans:{}};D.jobs=r.jobs;D.jobmap=Object.fromEntries(r.jobs.map(j=>[j.id,j]));D.plans.whatif=r;cur='whatif';job=null;for(const k in decisions)delete decisions[k];$('rlist').innerHTML='';$('dlg').close();first();draw();fresh();forms();tab('why');$('plan').scrollIntoView({behavior:'smooth'})}
+async function repair(){const p=cur==='repair'?D.plans[D.from]||D.plans.whatif||D.plans.robust:P();D.from=cur==='repair'?D.from:cur;const b=$('rep');b.disabled=true;$('rmsg').textContent='Repairing.';const r=await api('api/replan',{plan_id:p.plan_id||'saved',plan:{corridor:D.net.id,seed:D.seed,unscheduled:p.unscheduled,blocks:p.blocks.map(({id,section,line,start,end,jobs,power_off,disconnect})=>({id,section,line,start,end,jobs,power_off,disconnect}))},resource:$('r_res').value,day:+$('r_day').value,hours:+$('r_h').value});b.disabled=false;if(r.error){$('rmsg').textContent=r.error;return}
+ const d=r.diff;$('rmsg').textContent=`${r.event}. Kept ${d.kept} jobs in place, moved ${d.moved.length}, dropped ${d.dropped.length}.`+(d.moved.length+d.dropped.length?'':' No block needed it at that time.');D.plans.repair=r;const at=(p,j)=>blockOf(j,p);$('rlist').innerHTML=d.moved.length+d.dropped.length?`<table><tr><th>Job</th><th>Before</th><th>After</th></tr>${[...d.moved,...d.dropped].map(j=>`<tr><td>${esc(j)}</td><td>${hm(at(p,j).start)}</td><td>${at(r,j)?hm(at(r,j).start):'Dropped'}</td></tr>`).join('')}</table>`:'';cur='repair';job=d.moved[0]||null;if(!job)first();draw();if(d.moved[0])pick(job,false);fresh()}
 
 /* guided demo */
 const STEPS=[
  {t:'The problem',p:()=>`This map is drawn from ${fmt(I.stations)} stations in the public timetable. Track, power and signal teams all need these lines closed for repair, and every closure makes trains wait.`,go:()=>$('top')},
  {t:'One corridor, one week',p:()=>`${D.net.name}. Stations run down, time runs across, each line is a train. Coloured boxes are closures. Where colours share a box, departments share one closure.`,go:()=>{cur='robust';draw();return $('plan')}},
- {t:'Today: book what was asked for',p:()=>`Departments ask for the time a job should take. In these simulations ${pct(D.plans.requested.survives)} of weeks hold. Red shows a bad week: work overruns, the crew is late, and the next block is lost.`,go:()=>{cur='requested';$('bad').checked=true;worst();draw();return $('planners')}},
- {t:'The prediction',p:()=>`Blockwise learns a range for each job, not one number. The hatched part is the buffer beyond a typical finish. It predicts that ${pct(D.plans.robust.solver.reliability.predicted)} of weeks will hold before anything is approved.`,go:()=>{cur='robust';$('bad').checked=false;pick(D.jobs.find(j=>j.critical&&blockOf(j.id,D.plans.robust))?.id||D.plans.robust.blocks[0].jobs[0]);draw();return $('planners')}},
- {t:'The decision',p:()=>`Every block has reasons: the risk of waiting, the likely duration, and why cheaper slots were not possible. Separate code checks 14 rules. A person accepts or rejects.`,go:()=>$('why')},
+ {t:'Today: book what was asked for',p:()=>`Departments ask for the time a job should take. In these simulations ${pct(D.plans.requested.survives)} of weeks hold. Red shows a bad week: work overruns, the crew is late, and the next block is lost.`,go:()=>{cur='requested';$('bad').checked=true;worst();draw();return $('plan')}},
+ {t:'The prediction',p:()=>`Blockwise learns a range for each job, not one number. The hatched part is the buffer beyond a typical finish. It predicts that ${pct(D.plans.robust.solver.reliability.predicted)} of weeks will hold before anything is approved.`,go:()=>{cur='robust';$('bad').checked=false;pick(D.jobs.find(j=>j.critical&&blockOf(j.id,D.plans.robust))?.id||D.plans.robust.blocks[0].jobs[0]);draw();return $('plan')}},
+ {t:'The decision',p:()=>`Every block has reasons: the risk of waiting, the likely duration, and why cheaper slots were not possible. Separate code checks 14 rules. A person accepts or rejects.`,go:()=>{tab('why');$('guide').classList.add('left');return $('plan')}},
+ {t:'When something breaks',p:()=>live?'Machines fail. Under Breakdown you can take one out of service, and the plan is repaired while most jobs stay where they are.':'Machines fail. With the live planner online, the Breakdown tab repairs the plan while most jobs stay where they are.',go:()=>{tab('fix');$('guide').classList.add('left');return $('plan')}},
  {t:'The result this week',p:()=>`Same work, same trains: ${pct(D.plans.requested.survives)} of weeks held before, ${pct(D.plans.robust.survives)} now. Train delay: ${fmt(D.plans.requested.kpi.weighted_delay)} minutes before, ${fmt(D.plans.robust.kpi.weighted_delay)} now. A carefully tuned simple rule holds ${pct(D.plans.greedy.survives)} with ${fmt(D.plans.greedy.kpi.weighted_delay)}.`,go:()=>$('cmpsec')},
  {t:'The proof',p:()=>{const V=E.rivals;if(!V)return'Results appear here after the experiments have run.';const r=m=>V.find(x=>x.rival===m),p=r('padded');return `One week proves nothing. Over 60 unseen simulated weeks in 15 zones, Blockwise cost ${fmt(-r('greedy').percent,0)}% less than the tuned simple rule. Against optimised padding the average saving, ${fmt(-p.percent,0)}%, is not certain, but only ${pct(p.robust_fail,1)} of weeks failed instead of ${pct(p.rival_fail,1)}.`},go:()=>$('proof')}];
 let gi=0,gtimer=null,gp=0,paused=false;const STEP=14000;
-function worst(){const p=P(),c=p.cancelled[0],b=c?p.blocks.find(b=>b.id===c):p.blocks.reduce((a,b)=>(p.actual[b.id]?.[1]-b.end||0)>(p.actual[a.id]?.[1]-a.end||0)?b:a);day=Math.min(6,Math.floor(b.start/1440));line=b.line;job=b.jobs[0];$('guide').classList.toggle('left',b.start%1440>660)}
+function worst(){const p=P(),c=p.cancelled[0],b=c?p.blocks.find(b=>b.id===c):p.blocks.reduce((a,b)=>(p.actual[b.id]?.[1]-b.end||0)>(p.actual[a.id]?.[1]-a.end||0)?b:a);day=Math.min(6,Math.floor(b.start/1440));line=b.line;job=b.jobs[0];tab('why')}
 function step(i){gi=Math.max(0,Math.min(STEPS.length-1,i));const s=STEPS[gi];gp=0;$('guide').classList.remove('left');$('prog').firstChild.style.width=100*(gi+1)/STEPS.length+'%';const el=s.go();$('gt').textContent=s.t;$('gp').textContent=s.p();$('gn').textContent=gi===STEPS.length-1?'Finish':'Next';$('gb').disabled=!gi;el?.scrollIntoView({behavior:'smooth',block:'start'})}
 function tick(){if(paused||$('guide').hidden)return;gp+=200;if(gp>=STEP){if(gi<STEPS.length-1)step(gi+1);else stop()}}
 async function tour(){look(false);if($('cor').value!=='SEGM-BPQ'&&I.corridors.find(o=>o.id===$('cor').value)?.group!=='southern'&&!I.corridors.some(o=>o.id===$('cor').value))$('cor').value='SEGM-BPQ';look(I.corridors.find(o=>o.id===$('cor').value)?.group==='southern');mapDraw();if(!D||D.net.id!==$('cor').value)await load($('cor').value,false);if(!D?.plans.robust)return;paused=false;$('gs').textContent='Pause';$('guide').hidden=false;clearInterval(gtimer);gtimer=setInterval(tick,200);step(0);$('gn').focus()}
-function stop(){$('guide').hidden=true;clearInterval(gtimer);$('bad').checked=false;chart()}
+function stop(){$('guide').hidden=true;clearInterval(gtimer);$('bad').checked=false;tab('why');chart()}
 
 /* start */
-function first(){const p=P(),c=D.jobs.find(j=>j.critical&&blockOf(j.id));const b=c?blockOf(c.id):p.blocks[0];if(!b)return;job=b.jobs[0];day=Math.min(6,Math.floor(b.start/1440));line=b.line}
+function first(){const p=P();if(!p.blocks.length)return;const n={},at=b=>Math.min(6,Math.floor(b.start/1440))+b.line;for(const b of p.blocks)n[at(b)]=(n[at(b)]||0)+1;const best=Object.keys(n).sort((a,b)=>n[b]-n[a])[0],here=p.blocks.filter(b=>at(b)===best),c=here.map(b=>b.jobs.find(j=>J(j)?.critical)).find(Boolean),b=c?blockOf(c):here[0];job=c||b.jobs[0];day=+best[0];line=b.line}
 function draw(){planners();figs();days();chart();list();why();compare()}
-function pick(j){job=j;const b=blockOf(j);if(b){day=Math.min(6,Math.floor(b.start/1440));line=b.line}days();chart();list();why()}
+function fresh(){const c=$('chart');c.classList.remove('fresh');void c.getBoundingClientRect();c.classList.add('fresh');clearTimeout(fresh.t);fresh.t=setTimeout(()=>c.classList.remove('fresh'),900)}
+function tab(n){for(const b of $('tabs').children){const on=b.dataset.tab===n;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;$(b.dataset.tab).hidden=!on}}
+function pick(j,show=true){job=j;if(show)tab('why');const b=blockOf(j);if(b){day=Math.min(6,Math.floor(b.start/1440));line=b.line}days();chart();list();why()}
 async function load(id,scroll=true){$('open').disabled=true;const r=cache[id]||await fetch(`corridors/${id}.json`).then(r=>r.ok?r.json():null).catch(()=>null);$('open').disabled=false;
- if(!r){$('hint').textContent='This saved week is missing. Run "blockwise demo" once, then reload.';return}
- cache[id]=r;D={...r,plans:{...r.plans}};D.jobmap=Object.fromEntries(D.jobs.map(j=>[j.id,j]));cur='robust';for(const k in decisions)delete decisions[k];$('rlist').innerHTML='';first();draw();forms();if(scroll)$('plan').scrollIntoView({behavior:'smooth'})}
+ if(!r){$('hint').innerHTML='<p>This saved week is missing. Run "blockwise demo" once, then reload.</p>';return}
+ cache[id]=r;D={...r,plans:{...r.plans}};D.jobmap=Object.fromEntries(D.jobs.map(j=>[j.id,j]));cur='robust';for(const k in decisions)delete decisions[k];$('rlist').innerHTML='';first();draw();fresh();tab('why');forms();if(scroll)$('plan').scrollIntoView({behavior:'smooth'})}
 document.addEventListener('click',e=>{const t=e.target.closest('button,[data-b]');if(!t)return;const d=t.dataset;
- if(d.p){cur=d.p;draw()}else if(d.d){day=+d.d;days();chart()}else if(d.l){line=d.l;days();chart()}else if(d.b)pick(P().blocks.find(b=>b.id===d.b).jobs[0]);else if(d.j)pick(d.j);else if(d.dec)decide(d.dec);else if(d.undo){delete decisions[cur+d.undo];why()}});
+ if(d.p){cur=d.p;draw();fresh()}else if(d.tab)tab(d.tab);else if(d.idea){$('w_cor').value=d.idea;$('solve').focus()}else if(d.d){day=+d.d;days();chart()}else if(d.l){line=d.l;days();chart()}else if(d.b)pick(P().blocks.find(b=>b.id===d.b).jobs[0]);else if(d.j)pick(d.j);else if(d.dec)decide(d.dec);else if(d.undo){delete decisions[cur+d.undo];why()}});
 document.addEventListener('keydown',e=>{const b=e.target.closest?.('[data-b]');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(P().blocks.find(x=>x.id===b.dataset.b).jobs[0])}if(e.key==='Escape'&&!$('guide').hidden)stop()});
 $('chart').addEventListener('pointermove',e=>{const t=e.target.closest('[data-t]'),b=e.target.closest('[data-b]'),tip=$('tip');$('chart').querySelectorAll('.on').forEach(n=>n.classList.remove('on'));let s='';
  if(b){const x=P().blocks.find(k=>k.id===b.dataset.b);s=`${x.id}: ${x.jobs.join(', ')}, ${hm(x.start)} to ${hm(x.end)}`}else if(t){const z=tmap[t.dataset.t];$('chart').querySelector(`.t[data-t="${t.dataset.t}"]`)?.classList.add('on');s=`${z[1]} (${z[0].split('/')[0]}), ${hm(z[5][0])} to ${hm(z[5].at(-1))}`}
@@ -258,6 +298,13 @@ $('chart').addEventListener('pointermove',e=>{const t=e.target.closest('[data-t]
 $('chart').addEventListener('pointerleave',()=>$('tip').style.display='none');
 $('map').addEventListener('pointermove',e=>{if(!I)return;const n=near(e);if(n!==hover){hover=n;mapDraw()}});$('map').addEventListener('pointerleave',()=>{hover=null;mapDraw()});
 $('map').addEventListener('click',e=>{const n=I&&near(e);if(n){$('cor').value=n;hint();mapDraw();load(n)}});
+$('new').addEventListener('click',()=>$('dlg').showModal());$('dx').addEventListener('click',()=>$('dlg').close());$('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
+$('tabs').addEventListener('keydown',e=>{if(!/^Arrow(Left|Right)$/.test(e.key))return;const b=[...$('tabs').children],i=b.findIndex(x=>x.ariaSelected==='true'),n=b[(i+(e.key==='ArrowRight'?1:2))%3];tab(n.dataset.tab);n.focus()});
+const root=document.documentElement;try{const t=localStorage.getItem('theme');if(t)root.dataset.theme=t}catch(e){}
+$('theme').addEventListener('click',()=>{const dark=root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;root.dataset.theme=dark?'light':'dark';try{localStorage.setItem('theme',root.dataset.theme)}catch(e){}});
+new MutationObserver(()=>mapDraw()).observe(root,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>mapDraw());document.fonts?.ready.then(()=>mapDraw());
+addEventListener('scroll',()=>$('nav').classList.toggle('on',scrollY>8),{passive:true});
+{const links=[...document.querySelectorAll('#nav nav a')],io=new IntersectionObserver(es=>{for(const e of es)links.find(a=>a.hash==='#'+e.target.id).classList.toggle('on',e.isIntersecting)},{rootMargin:'-45% 0px -54%'});links.forEach(a=>io.observe(document.querySelector(a.hash)))}
 const look=v=>{south=v;for(const b of $('view').children)b.setAttribute('aria-pressed',(b.dataset.v==='1')===v)};
 $('view').addEventListener('click',e=>{const v=e.target.dataset?.v;if(!v)return;look(v==='1');if(!I.corridors.filter(inView).some(o=>o.id===$('cor').value))$('cor').value=south?'MAS-GDR':'SEGM-BPQ';hint();mapDraw()});
 $('cor').addEventListener('change',()=>{const o=I.corridors.find(o=>o.id===$('cor').value);look(o.group==='southern');hint();mapDraw()});$('open').addEventListener('click',()=>load($('cor').value));$('tour').addEventListener('click',tour);
@@ -265,7 +312,7 @@ $('gn').addEventListener('click',()=>gi===STEPS.length-1?stop():step(gi+1));$('g
 for(const i of['q','fd','fs'])$(i).addEventListener('input',list);$('bad').addEventListener('change',chart);
 $('wf').addEventListener('submit',e=>{e.preventDefault();solve()});$('rf').addEventListener('submit',e=>{e.preventDefault();repair()});$('wf').addEventListener('input',e=>{const o=$('o_'+e.target.id);if(o)o.textContent=e.target.value});
 (async()=>{const get=u=>fetch(u).then(r=>r.ok?r.json():null).catch(()=>null);[I,E]=await Promise.all([get('india.json'),get('evidence.json')]);E=E||{};
- if(!I){$('hint').textContent='The saved data is missing. Run "blockwise demo" once, then reload.';return}
+ if(!I){$('hint').innerHTML='<p>The saved data is missing. Run "blockwise demo" once, then reload.';return}
  const zones=['southern',...[...new Set(I.corridors.map(o=>o.zone))].sort()],of=z=>I.corridors.filter(o=>z==='southern'?o.group===z:o.group!=='southern'&&o.zone===z);$('cor').innerHTML=zones.filter(z=>of(z).length).map(z=>`<optgroup label="${z==='southern'?'Southern Railway, all main double lines':esc(z)+' zone, national test'}">${of(z).map(o=>`<option value="${esc(o.id)}">${esc(o.name)}</option>`).join('')}</optgroup>`).join('');
  $('cor').value=I.corridors.some(o=>o.id==='SEGM-BPQ')?'SEGM-BPQ':I.corridors[0].id;hint();mapDraw();southern();proof();const ro=new ResizeObserver(()=>{mapDraw();if(D)chart()});ro.observe(document.body);await load($('cor').value,false);connect()})();
 }</script>

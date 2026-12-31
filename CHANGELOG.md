@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.2.0, 31 December 2026
+
+- New design: porcelain and peacock green, one typeface, light and dark, a top bar and a map with moving trains.
+- Reasons, job list and breakdown repair now sit beside the chart.
+- Repair works directly on every saved week (checked on all 65), without solving first.
+- Opens on the busiest day of the week.
+
 ## 2.1.1, 31 December 2026
 
 - The live planner now runs online, as a Python function on Vercel next to the page.
