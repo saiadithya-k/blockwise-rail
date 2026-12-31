@@ -2,6 +2,8 @@
 
 Keep the word "simulated". It protects you in interviews. Pick three points per application.
 
+Live: https://blockwise-rail.vercel.app | Code: https://github.com/saiadithya-k/blockwise-rail (recruiters can open it only once it is public)
+
 **Blockwise: reliable maintenance planning for Indian Railways corridors (simulated)** | Python, OR-Tools, scikit-learn, FastAPI, Docker, pytest
 
 ## Machine learning engineer
