@@ -6,6 +6,8 @@ Track must be closed to be repaired. If one closure overruns, the crew reaches t
 
 ![Dashboard](docs/img/dashboard.png)
 
+**Live dashboard:** https://blockwise-rail.vercel.app (saved weeks, no login)
+
 ## Result in 30 seconds
 
 60 unseen simulated weeks, 41 real corridors, 15 railway zones, the same work for every method:
