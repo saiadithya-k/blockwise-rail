@@ -33,6 +33,7 @@ WEB = Path(__file__).parent / "web"
 STATE = ROOT / "state"
 READ_ONLY = os.environ.get("BLOCKWISE_READ_ONLY") == "1"        # for public hosting: no decisions are stored
 MAX_SOLVE = float(os.environ.get("BLOCKWISE_MAX_SECONDS", "40"))
+MAX_JOBS = int(os.environ.get("BLOCKWISE_MAX_JOBS", "220"))      # a free host with 512 MB needs a lower limit
 LOCK = threading.Lock()                          # one solve at a time on a small machine
 PLANS: OrderedDict[str, tuple[Instance, Plan]] = OrderedDict()
 STATS: Counter = Counter()
@@ -175,8 +176,9 @@ def corridor(cid: str) -> dict:
 def make_plan(q: PlanRequest) -> dict:
     """Generate a simulated week on a corridor, plan it and check the plan."""
     inst = generate(q.seed, corridor=q.corridor.upper())
-    if len(inst.jobs) > 220:
-        raise HTTPException(422, f"{inst.corridor} needs {len(inst.jobs)} jobs a week. Pick a corridor below about 350 km here.")
+    if len(inst.jobs) > MAX_JOBS:
+        raise HTTPException(422, f"{inst.corridor} needs {len(inst.jobs)} jobs a week. "
+                                 f"Pick a corridor below about {round(MAX_JOBS / .62, -1):.0f} km here.")
     w = Weights(delay=q.delay, risk=q.risk, burst_min=q.burst_min)
     limit = min(q.time_limit, MAX_SOLVE)
     ctx = Context(unavailable={_known(inst.net, q.unavailable): [(0, 7 * DAY)]}) if q.unavailable else Context()

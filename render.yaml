@@ -1,0 +1,13 @@
+# The live planner on Render's free plan. Decisions are not stored, and long corridors are refused to stay within 512 MB.
+services:
+  - type: web
+    name: blockwise-planner
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /api/health
+    envVars:
+      - {key: BLOCKWISE_READ_ONLY, value: "1"}
+      - {key: BLOCKWISE_MAX_SECONDS, value: "20"}
+      - {key: BLOCKWISE_MAX_JOBS, value: "110"}
+      - {key: OMP_NUM_THREADS, value: "1"}

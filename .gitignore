@@ -8,3 +8,4 @@ state/
 models/models.joblib
 results/cache/
 models/*.pt
+public/

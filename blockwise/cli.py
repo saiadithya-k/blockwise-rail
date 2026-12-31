@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import runpy
 from concurrent.futures import ProcessPoolExecutor
 
@@ -64,7 +65,7 @@ def main() -> None:
     s.add_argument("out")
     s = sub.add_parser("serve", help="open the dashboard on http://localhost:8000")
     s.add_argument("--host", default="127.0.0.1")
-    s.add_argument("--port", type=int, default=8000)
+    s.add_argument("--port", type=int, default=int(os.environ.get("PORT", "8000")))
     a = ap.parse_args()
 
     if a.cmd in ("train", "reproduce"):
@@ -85,6 +86,9 @@ def main() -> None:
         runpy.run_path(str(ROOT / "scripts" / "make_report.py"), run_name="__main__")
     if a.cmd in ("demo", "reproduce"):
         demo(a.procs)
+    if a.cmd in ("report", "reproduce"):
+        from .service import evidence
+        (RESULTS / "evidence.json").write_text(json.dumps(evidence()), encoding="utf-8")
     if a.cmd == "site":
         site(a.out)
     if a.cmd == "serve":
