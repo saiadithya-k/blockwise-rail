@@ -119,3 +119,14 @@ def test_saved_study_is_whole_and_safe():
     a, b = S.summary(d)
     pd.testing.assert_frame_equal(b, pd.read_csv(RESULTS / "southern_tests.csv"), check_dtype=False)
     assert set(json.loads((RESULTS / "southern_curves.json").read_text())) == {str(i) for i in range(1, 19)}
+
+
+def test_public_check_refuses_oversized_plans():
+    from fastapi.testclient import TestClient
+
+    from blockwise.api import app
+    base = {"planner": "robust", "seed": 1, "status": "FEASIBLE", "unscheduled": {}, "corridor": "ERS-KTYM"}
+    client = TestClient(app)
+    assert client.post("/api/check", json={**base, "blocks": [{}] * 301}).status_code == 422
+    assert client.post("/api/check", json={**base, "blocks": [], "seed": 10**12}).status_code == 422
+    assert client.post("/api/check", json={**base, "blocks": []}).status_code == 200

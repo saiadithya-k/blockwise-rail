@@ -1,5 +1,10 @@
 # Changelog
 
+## Security check, 1 January 2027
+
+- Plan checks over the public API have a size limit.
+- The site cannot be shown inside another page, and scripts and data may only come from known addresses.
+
 ## 2.2.0, 31 December 2026
 
 - New design: porcelain and peacock green, one typeface, light and dark, a top bar and a map with moving trains.

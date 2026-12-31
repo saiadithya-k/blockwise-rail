@@ -302,8 +302,12 @@ def finished(q: Finished) -> dict:
 def check_plan(body: dict) -> dict:
     """Verify any plan against the simulated week it belongs to."""
     try:
+        if len(body["blocks"]) > 300 or len(body.get("unscheduled", {})) > 300 or not 0 <= int(body["seed"]) <= 10**6:
+            raise HTTPException(422, "This plan is larger than any real week.")
+        if any(not isinstance(b["jobs"], list) or len(b["jobs"]) > 10 for b in body["blocks"]):
+            raise HTTPException(422, "A block has too many jobs.")
         plan = Plan.from_dict({k: v for k, v in body.items() if k != "corridor"})
-        inst = generate(plan.seed, corridor=str(body.get("corridor", C.DEFAULT)))
-    except (KeyError, TypeError, AttributeError) as e:
+        inst = generate(plan.seed, corridor=str(body.get("corridor", C.DEFAULT))[:15])
+    except (KeyError, TypeError, AttributeError, ValueError) as e:
         raise HTTPException(422, f"Not a plan: {e}") from e
     return {"violations": [str(v) for v in check(inst, plan)]}
