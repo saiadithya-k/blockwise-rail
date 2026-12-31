@@ -18,7 +18,7 @@ from .config import RESULTS, PlannerConfig
 from .instance import Instance, generate
 from .optimise import optimise, robust
 from .replan import Disruption, apply_event, random_disruption, replan
-from .simulate import failure_rate, sample_ratios
+from .simulate import failure_rate, make_scenarios, sample_ratios, simulate, true_risk
 
 LIMIT = 60
 
@@ -85,16 +85,19 @@ def spoil(inst: Instance, share: float, how: str, seed: int = 0) -> Instance:
 def sensors() -> list[dict]:
     rows = []
     for how in ("missing", "wild", "stuck at zero"):
-        for share in (0.1, 0.3, 0.6, 1.0):
-            fails, left, bad, secs = [], 0, 0, 0.0
+        for share in (0.0, 0.1, 0.3, 0.6, 1.0):
+            fails, costs, left, bad, secs = [], [], 0, 0, 0.0
             for seed in (63, 64, 65):
                 inst = generate(seed, corridor="KIM-LKD")
                 seen = spoil(inst, share, how)
-                p, s = _timed(lambda i=seen: robust(i, .9, full_workload=True, time_limit=LIMIT))
+                p, took = _timed(lambda i=seen: robust(i, .9, time_limit=LIMIT))         # free to postpone
+                risk = true_risk(inst)
+                costs += [simulate(p, inst, s, True, risk).metrics["total_cost"] for s in make_scenarios(inst, 20)]
                 fails.append(failure_rate(p, inst, sample_ratios(inst, 200)).mean())     # judged on the true world
-                left, bad, secs = left + len(p.unscheduled), bad + len(check(inst, p)), secs + s
+                left, bad, secs = left + len(p.unscheduled), bad + len(check(inst, p)), secs + took
             r = {"test": f"sensors {how}", "level": f"{100 * share:.0f} % of values", "sections": inst.net.n, "status": p.status,
-                 "left_out": left, "seconds": round(secs / 3, 1), "fail": round(float(np.mean(fails)), 3), "violations": bad}
+                 "left_out": left, "seconds": round(secs / 3, 1), 
+                 "total_cost": round(float(np.mean(costs))), "fail": round(float(np.mean(fails)), 3), "violations": bad}
             print(r, flush=True)
             rows.append(r)
     return rows

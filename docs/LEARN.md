@@ -66,14 +66,17 @@ Same model, different prices: each column is priced over 40 imagined weeks (70 %
 
 ## 12. The main contribution (new): `reliability.py`
 
-A P90 buffer per job says nothing about the whole week, because dozens of blocks push each other. The planner now gets a target: "at most 15 % of weeks may fail".
+A P90 buffer per job says nothing about the whole week, because dozens of blocks push each other. So the planner gets a target for the week: "at most 15 % of weeks may fail".
 
-1. Make plans at four dial positions.
-2. Predict each plan's chance to hold by replaying it with the learned durations.
-3. Take the first plan whose prediction reaches a threshold *tau*.
-4. Predictions can be wrong, so *tau* is not simply 85 %. Look at past weeks: which *tau* would have kept failures at or below 15 %? This is **conformal risk control**. With *n* past weeks the rule is `(n * average failure + 1) / (n + 1) <= target`. The "+1" pays for the one week we have not seen.
+1. Take past weeks. For each one, note whether the plan failed at each dial position.
+2. Choose the lowest dial with `(n * average failure + 1) / (n + 1) <= target`, where *n* is the number of past weeks. The "+1" pays for the one week we have not seen. This is **conformal risk control**.
+3. Plan the new week with that dial.
 
-**What it promises:** on average over weeks like the past ones, at most 15 % fail, even if the duration model is biased. **What it does not promise:** anything about one special week, or about a changed world. `tests/test_reliability.py` shows both the promise and how trusting an optimistic model breaks it.
+**What it promises:** on average over weeks like the past ones, at most 15 % fail, even if the duration model is biased. In the test 8.2 % failed. **What it does not promise:** anything about one special week, a changed world, or corridors longer than those tested. The program then says "no promise" by itself.
+
+**The idea that failed.** My first version predicted how safe each plan is and bought less protection in easy weeks. It kept the promise but saved nothing measurable (1.2 ± 1.8 %). I had written that question down before the test, so I had to accept the answer and removed it. Reason: with the crew guard on, extra protection is almost free, so there is nothing to save.
+
+**What worked best was simpler.** Guarding crews, machines and track until the late finish cut failed weeks from 28 % to 10 % without measurable cost. The cause of a failed week is mostly the *next* block, not the late one.
 
 ## 13. The checker: `checker.py`
 
@@ -85,7 +88,7 @@ All plans meet the *same* random weeks (**common random numbers**), which remove
 
 ## 15. Repair and four-week plan: `replan.py`, `horizon.py`
 
-After a breakdown, blocks that start within two hours are frozen. Moving a published job has a price, so the solver changes only what is worth changing. The four-week plan first gives each job a week and then plans each week.
+After a breakdown, blocks that start within two hours are frozen. The quick greedy repair runs first (0.02 s). The optimiser is used only if that plan is not valid, because on 42 simulated events it was not measurably better. The four-week plan first gives each job a week and then plans each week.
 
 ## 16. Scientific proof (new): `experiments.py`, `docs/EXPERIMENT_PROTOCOL.md`
 
@@ -108,6 +111,7 @@ Solver facts get numbers (F1, F2). **Retrieval** (TF-IDF) finds matching clauses
 
 ## Ideas that were tested and removed
 
+- **Protection that adapts to each week**: kept its promise, saved nothing measurable, needed up to four solves.
 - **A buffer chosen per block**: no measurable benefit over one level on six development weeks, and about five times slower.
 - **A neural duration model** trained on a million simulated rows: 1.4 % better than a small model trained on 12,000. Not worth it.
 

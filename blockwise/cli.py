@@ -100,7 +100,10 @@ def _plan(a) -> None:
     bad, r = check(inst, plan), plan.solver["reliability"]
     print(f"SIMULATED week {a.seed} on {inst.net.name} ({inst.net.zone}): {plan.status}, {len(plan.blocks)} blocks, "
           f"{len(plan.starts())}/{len(inst.jobs)} jobs, checker: {len(bad)} violations")
-    met = f"target of at most {100 * r['target']:.0f} % failures met" if r["certified"] else "the target could NOT be certified"
+    met = "no promise can be given for this target"
+    if r["certified"]:
+        met = (f"this setting keeps failures at or below {100 * r['target']:.0f} % on average "
+               f"(calibrated on {r['calibration_weeks']} simulated weeks)")
     print(f"Predicted to survive {100 * r['predicted']:.0f} % of weeks; {met}.")
     for v in bad:
         print(" ", v)

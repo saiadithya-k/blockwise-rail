@@ -56,7 +56,7 @@ class Outage(BaseModel):
     resource: str = Field(max_length=20)
     day: float = Field(ge=0, le=6.5)
     hours: float = Field(gt=0, le=96)
-    method: Literal["minimal", "full", "greedy", "none"] = "minimal"
+    method: Literal["minimal", "full", "greedy", "none", "auto"] = "auto"   # auto: quick repair, then optimiser if needed
 
 
 class Decision(BaseModel):
@@ -209,7 +209,9 @@ def make_repair(q: Outage) -> dict:
         if q.method in ("none", "greedy"):
             new = {"none": keep_going, "greedy": repair_greedy}[q.method](inst, plan, d)
         else:
-            new = replan(inst, plan, d, q.method == "minimal", PlannerConfig(time_limit=min(20, MAX_SOLVE), crew_guard=.9))
+            new = repair_greedy(inst, plan, d)
+            if q.method != "auto" or new.status == "NO_VALID_PLAN":
+                new = replan(inst, plan, d, q.method != "full", PlannerConfig(time_limit=min(20, MAX_SOLVE), crew_guard=.9))
         ni = apply_event(inst, plan, d)[0]
         out = service.view(ni, new, make_scenarios(ni, 10), sample_ratios(ni, 200), plan, d.detail)
     return {"plan_id": _keep(ni, new), "event": d.detail, "now": now, "diff": diff(plan, new), "jobs": service.job_rows(ni), **out}

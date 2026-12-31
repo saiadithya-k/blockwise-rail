@@ -1,133 +1,96 @@
-# Blockwise: planning railway maintenance blocks that survive a bad week
+# Blockwise: planning railway repairs so the week does not fall apart
 
-Railway lines must be closed for repairs. Close them badly and trains wait; postpone the work and something breaks; book too little time and
-the whole week's plan falls over. Blockwise plans maintenance blocks and trains together for one Indian Railways corridor, and measures how
-much more reliable a plan becomes when it takes uncertainty into account.
+Track must be closed to be repaired. If one closure overruns, the crew reaches the next one late, and the weekly plan collapses. Blockwise plans these closures ("blocks") around the trains on **any main line in India** and tells you how likely the plan is to hold.
 
-> **Simulated decision support.** Passenger times, station order and main distances are real. Every job, defect, crew, machine, freight train
-> and overrun is simulated. The program is not connected to any railway system and cannot approve a real block.
+> **Simulated decision support.** Train times and train lateness are real. Every repair job, crew, machine, freight train and overrun is simulated. The program is not connected to any railway and cannot approve a real block.
 
 ![Dashboard](docs/img/dashboard.png)
 
-## The answer
+## Result in 30 seconds
 
-*How much more reliable is a plan that accounts for uncertainty, and what does it cost?*
+60 unseen simulated weeks, 41 real corridors, 15 railway zones, the same work for every method:
 
-On 20 unseen simulated weeks with 100 random disruptions each, doing **the same amount of work**:
-
-| | Normal optimised plan | Robust plan, crews guarded | Difference (95 % CI) |
+| Way of planning | Weeks that fail | Cost per week* | Line closure booked |
 |---|---:|---:|---:|
-| Disrupted weeks survived | 77.0 % | **89.0 %** | +11.9 ± 6.7 points |
-| Blocks that overrun | 46.3 % | **20.3 %** | -26.0 ± 0.9 points |
-| Train delay per week | 18,067 min | **15,908 min** | -2,159 ± 1,230 min |
-| Booked block hours per week | **116.9 h** | 139.0 h | +22.1 ± 1.5 h |
+| Book what departments ask for | 69.5 % | 45,572 | 89 h |
+| Optimised, no buffer | 42.1 % | 38,200 | 105 h |
+| Best tuned simple rule | 29.8 % | 43,260 | 131 h |
+| Optimised with padding | 17.9 % | 28,147 | 152 h |
+| **Blockwise** | **8.5 %** | **27,052** | **121 h** |
 
-So reliability costs about **19 % more booked line closure**. A week "survives" when no block is lost to a late crew, machine or line and every
-critical job finishes on time.
+<sub>*Weighted train-delay minutes plus the price of work left out. A week fails if a block is lost or a safety-critical job misses its deadline. Each rival uses the setting that made it cheapest on other corridors.</sub>
 
-If the planner may also postpone low-value work, delay halves (9,008 min) and 93.7 % of weeks survive, but only 83 % of jobs get done instead of 98 %.
+- **0 rule violations** in 960 test plans and 300 random plans, tested by a separate checker.
+- **What makes the difference:** keeping crews, machines and track free until the *late* finish of each job. That alone cut failed weeks from 28 % to 10 % with no measurable extra cost.
 
-![Comparison](docs/img/followup.png)
+![Results](docs/img/main.png)
 
-### What did not work, or worked less than hoped
+### What did not work
 
-- **Simple padding is a strong rival.** The normal planner with every duration padded to P80 survives 91.1 % of weeks. Statistically that equals the
-  robust plans. The robust plan wins on total cost (-1,604 ± 731 against padding), not on survival.
-- **The first robust version had a blind spot.** At equal workload it was not clearly more reliable than the normal plan (+5.1 ± 6.2 points). It
-  protected trains but not crews. The crew guard was added afterwards and tested on *new* weeks, with the hypotheses written down first.
-- **The risk model did not lower total cost clearly** (-342 ± 1,085 against giving every job the average risk).
-- **Block sharing** saves about 20 h of closure a week but does not change total cost clearly.
-- **For repairs after a breakdown, a simple greedy rule is as good as CP-SAT** in cost and speed. Minimal-change CP-SAT needs a third of the changes of
-  a free re-solve (1.3 against 4.1 jobs) at the same cost.
-- **A neural network trained on one million records** improved duration forecasts by 1.4 % over a small boosted model trained on 12,000.
+- **My main research idea.** Buying less protection in easy weeks kept its promise but saved nothing measurable (1.2 ± 1.8 %, p = 0.46). It was removed.
+- **The lead over padding is not certain on average**: 3.9 ± 4.1 %. It is clear on a typical corridor (7.5 ± 3.5 %) and in failed weeks (8.5 % against 17.9 %).
+- **The promise breaks when the world changes.** Planned for at most 15 % failed weeks, 26 % fail if every job takes 20 % longer, and 50 % with three times more breakdowns.
+- **Long lines are not solved.** Above about 200 km, 24-44 % of test weeks failed. The program then refuses to promise anything.
+- **An optimiser for repairs after a breakdown** was not measurably better than a simple rule, so the simple rule runs first.
+- **Forecasting real lateness** beats simple history on later days (P90 loss 9 % lower) but loses to it in two of three unseen zones.
 
-All tables: [results/RESULTS.md](results/RESULTS.md). Rules fixed before testing: [docs/EXPERIMENT_PROTOCOL.md](docs/EXPERIMENT_PROTOCOL.md).
+Everything: [results](results/RESULTS.md), [technical report](docs/REPORT.md), [rules fixed before testing](docs/EXPERIMENT_PROTOCOL.md), [audit with scores](docs/AUDIT.md).
 
 ## Run it
 
-Needs Python 3.10 or newer. In PowerShell, inside this folder:
+Python 3.10 or newer. In PowerShell, inside this folder:
 
 ```powershell
 python -m venv .venv
 .venv\Scripts\activate
 pip install -e ".[dev]"
 blockwise train        # about 10 seconds
-blockwise serve        # then open http://localhost:8000
+blockwise serve        # open http://localhost:8000 and press "Watch the 2-minute demo"
 ```
 
 On Linux or macOS use `source .venv/bin/activate`. With Docker: `docker build -t blockwise .` then `docker run -p 8000:8000 blockwise`.
 
 | Command | What it does |
 |---|---|
-| `blockwise plan --seed 7` | plans one simulated week and runs the checker |
-| `blockwise demo` | rebuilds the sample week on the dashboard (about 5 minutes) |
-| `blockwise experiments` | repeats every experiment (about 2 hours on 2 cores) |
-| `python scripts/make_report.py` | rebuilds all tables and charts from the result files |
-| `python scripts/train_gpu.py` | optional neural duration model on an NVIDIA GPU |
+| `blockwise plan --corridor GHY-NBQ` | plans one simulated week on any corridor and checks it |
+| `blockwise reproduce` | recreates every model, experiment, table and chart (two to three hours on 2 cores) |
+| `blockwise experiments`, `stress`, `report`, `demo` | the single steps of `reproduce` |
+| `blockwise site public` | writes a static dashboard that any free host can serve |
 | `pytest` | runs the tests |
-
-**Optional language model.** Explanations work without one. To let a local model reword them, start Ollama and set
-`$env:BLOCKWISE_LLM="ollama:llama3.1"` before `blockwise serve`. Text that fails the fact check is replaced by the template. This path was tested
-with fake models only, not with a live one.
-
-**GPU.** Install PyTorch from [pytorch.org](https://pytorch.org/get-started/locally/), choosing a CUDA version that supports your card. The script was
-tested on CPU; it switches to CUDA by itself.
 
 ## How it works
 
 ```mermaid
 flowchart LR
-  T[Public timetable<br/>109 real trains] --> G[Instance generator<br/>+ validation]
-  H[Simulated history] --> R[Risk model<br/>chance of failure]
-  H --> D[Duration model<br/>calibrated P10-P98]
-  G --> P[Column pricing<br/>delay, buffer, risk]
-  R --> P
-  D --> P
-  P --> S[CP-SAT<br/>normal / robust]
-  G --> B[Baselines<br/>FCFS, greedy]
-  S --> K{Independent checker<br/>14 rules}
-  B --> K
-  K --> M[Simulator<br/>100 disruptions]
-  K --> U[Dashboard<br/>officer accepts or rejects]
-  U -->|breakdown| RP[Re-planner]
-  RP --> K
-  K --> E[Explanations<br/>solver facts + official rules]
-  E --> U
+  T[Real timetable and lateness<br/>all India] --> C[Any corridor<br/>FROM-TO]
+  C --> I[Week of jobs<br/>simulated]
+  H[Simulated history] --> M[Risk model<br/>duration ranges]
+  I --> P[Price every slot<br/>delay, overrun, risk]
+  M --> P
+  P --> S[Optimiser CP-SAT<br/>guards crews and machines]
+  W[60 past weeks] --> D[Calibrated setting<br/>at most 15 % fail]
+  D --> S
+  S --> K{Separate checker<br/>14 rules}
+  K --> U[Dashboard<br/>a person accepts or rejects]
+  U -->|breakdown| R[Repair] --> K
+  K --> X[Simulator<br/>measures the result]
 ```
 
-1. **Bundles.** Up to three compatible jobs at one place form a possible block.
-2. **Columns.** Each bundle gets start times and booked lengths, priced in advance with prefix sums over real train paths.
-3. **CP-SAT** picks the best set. Track, crew, machine and travel conflicts are written as "at most one" cliques, with travel rules added only when needed.
-   All plans in the headline experiment were solved to within 0.25 % of the best possible for the generated options, in 8-33 seconds on average.
-4. **Robust pricing** averages 40 imagined weeks and adds weight to the worst tenth. The solver chooses each block's buffer from calibrated ranges.
-5. **The checker** shares no logic with the planners. Tests inject one fault per rule and require the right alarm. It found 0 violations in every plan
-   of the experiments.
+1. **Any corridor.** Two station codes are enough. The route, the trains and their usual lateness come from public data.
+2. **Price first, choose later.** Every possible block is priced with prefix sums over the train paths. The optimiser then picks the best set, so it sees a clean yes/no problem. Median solving time was 2.3 seconds.
+3. **Ranges, not single numbers.** A calibrated model gives each job a duration range. "P90" covers 89.7 % of held-out simulated jobs.
+4. **A promise for the week.** Conformal risk control picks the protection level from past weeks.
+5. **Nothing is trusted.** A checker with its own code tests 14 rules. Tests break plans on purpose and demand the right alarm.
+6. **Reasons.** Every planned or postponed job has reasons with numbered facts and links to official rules. An optional language model may only reword them.
 
-## Hard rules
+## Limits
 
-No train in a blocked section. No crew or machine in two places, including travel time. OHE work only under a power block, which stops electric trains in the
-whole feeding zone. Sharing only for jobs marked compatible. Critical deadlines met, or the plan is reported as invalid. Rules confirmed from official
-documents and all assumptions are listed in [docs/ASSUMPTIONS.md](docs/ASSUMPTIONS.md).
+- Costs, weights, crew numbers and the list of jobs that may share a block are assumptions, all listed in [ASSUMPTIONS.md](docs/ASSUMPTIONS.md). A railway engineer would have to set them.
+- The timetable is a copy from about 2016. All lines are treated as double track without diversions, and stations always have waiting room.
+- The models learn from data that I simulated. Their scores show the method works, not that it would work on real records.
+- No railway expert has reviewed the project yet. [Questions for one are ready](docs/EXPERT_REVIEW.md).
+- The Docker image and the GitHub Actions workflows are written but were not run during development. The optional language model was tested with stand-ins only.
 
-## Limitations
+## Data and licences
 
-- Results show how the methods compare **inside this simulation**. They are not forecasts for the real corridor.
-- The timetable is a copy from about 2016 without running days. The third line now being built is ignored.
-- Trains never use the other line, and stations always have room for waiting trains. Real delays would differ in both directions.
-- Weights, failure costs and the compatibility list are assumptions. A railway engineer would have to set them.
-- "Optimal" means optimal among the generated start times. Doubling them changed the objective by less than 0.1 %.
-- The planner knows the true statistics of lateness and freight. In the stress test, with all jobs 20 % longer than expected, survival drops for every plan.
-- The Docker image and GitHub Actions workflow are written but were not run during development.
-
-## Project layout
-
-```
-blockwise/   planner, models, simulator, checker, API and web page
-data/        real timetable extract, notes on official documents
-docs/        assumptions, related work, protocol, learning guide, interview pack
-results/     every result file, tables and the sample week
-scripts/     data extraction, reports, GPU training
-tests/       unit, brute-force, fault-injection and API tests
-```
-
-Timetable data: [datameet/railways](https://github.com/datameet/railways), CC0. Code: MIT.
+Timetable: [datameet/railways](https://github.com/datameet/railways), CC0. Lateness: statistics computed from the public data of the RSTGCN paper ([arXiv 2510.01262](https://arxiv.org/abs/2510.01262)); its records are not included because they carry no licence. Code: MIT.

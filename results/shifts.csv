@@ -1,0 +1,97 @@
+method,rule,condition,fail
+greedy,fixed P90,base,0.22695121951219507
+greedy,fixed P90,jobs 20% longer,0.4763414634146341
+greedy,fixed P90,crews have bad weeks,0.30286585365853663
+greedy,fixed P90,three times more breakdowns,0.6806707317073171
+greedy,fixed P90,control waits 15 min,0.29487804878048784
+greedy,fixed P90,control waits 60 min,0.14146341463414633
+greedy,prediction at face value,base,0.1701219512195122
+greedy,prediction at face value,jobs 20% longer,0.39670731707317075
+greedy,prediction at face value,crews have bad weeks,0.24615853658536585
+greedy,prediction at face value,three times more breakdowns,0.6097560975609756
+greedy,prediction at face value,control waits 15 min,0.23810975609756097
+greedy,prediction at face value,control waits 60 min,0.09597560975609756
+greedy,one calibrated dial,base,0.1923155487804878
+greedy,one calibrated dial,jobs 20% longer,0.3935716463414634
+greedy,one calibrated dial,crews have bad weeks,0.249952743902439
+greedy,one calibrated dial,three times more breakdowns,0.6092926829268294
+greedy,one calibrated dial,control waits 15 min,0.23945579268292683
+greedy,one calibrated dial,control waits 60 min,0.12108689024390244
+greedy,adaptive calibrated,base,0.16558079268292683
+greedy,adaptive calibrated,jobs 20% longer,0.3744390243902439
+greedy,adaptive calibrated,crews have bad weeks,0.23412499999999997
+greedy,adaptive calibrated,three times more breakdowns,0.5840746951219512
+greedy,adaptive calibrated,control waits 15 min,0.22553048780487805
+greedy,adaptive calibrated,control waits 60 min,0.095375
+padded,fixed P90,base,0.17865853658536585
+padded,fixed P90,jobs 20% longer,0.3735975609756097
+padded,fixed P90,crews have bad weeks,0.2370121951219512
+padded,fixed P90,three times more breakdowns,0.5848780487804879
+padded,fixed P90,control waits 15 min,0.22591463414634147
+padded,fixed P90,control waits 60 min,0.11609756097560976
+padded,prediction at face value,base,0.15121951219512195
+padded,prediction at face value,jobs 20% longer,0.3545731707317073
+padded,prediction at face value,crews have bad weeks,0.215609756097561
+padded,prediction at face value,three times more breakdowns,0.5784146341463414
+padded,prediction at face value,control waits 15 min,0.2079878048780488
+padded,prediction at face value,control waits 60 min,0.08859756097560977
+padded,one calibrated dial,base,0.17852439024390243
+padded,one calibrated dial,jobs 20% longer,0.37347865853658535
+padded,one calibrated dial,crews have bad weeks,0.23693292682926828
+padded,one calibrated dial,three times more breakdowns,0.5848384146341463
+padded,one calibrated dial,control waits 15 min,0.22584146341463415
+padded,one calibrated dial,control waits 60 min,0.11597256097560975
+padded,adaptive calibrated,base,0.15353353658536584
+padded,adaptive calibrated,jobs 20% longer,0.3555320121951219
+padded,adaptive calibrated,crews have bad weeks,0.21663567073170734
+padded,adaptive calibrated,three times more breakdowns,0.574827743902439
+padded,adaptive calibrated,control waits 15 min,0.2095106707317073
+padded,adaptive calibrated,control waits 60 min,0.09015243902439025
+light,fixed P90,base,0.05475609756097561
+light,fixed P90,jobs 20% longer,0.18091463414634146
+light,fixed P90,crews have bad weeks,0.10579268292682927
+light,fixed P90,three times more breakdowns,0.4350609756097561
+light,fixed P90,control waits 15 min,0.08048780487804878
+light,fixed P90,control waits 60 min,0.028231707317073175
+light,prediction at face value,base,0.05725609756097561
+light,prediction at face value,jobs 20% longer,0.18371951219512195
+light,prediction at face value,crews have bad weeks,0.10920731707317075
+light,prediction at face value,three times more breakdowns,0.4332926829268292
+light,prediction at face value,control waits 15 min,0.08414634146341464
+light,prediction at face value,control waits 60 min,0.028109756097560976
+light,one calibrated dial,base,0.09685823170731708
+light,one calibrated dial,jobs 20% longer,0.25401676829268294
+light,one calibrated dial,crews have bad weeks,0.14834756097560978
+light,one calibrated dial,three times more breakdowns,0.4957667682926829
+light,one calibrated dial,control waits 15 min,0.13592378048780487
+light,one calibrated dial,control waits 60 min,0.05049085365853659
+light,adaptive calibrated,base,0.1029298780487805
+light,adaptive calibrated,jobs 20% longer,0.2642240853658537
+light,adaptive calibrated,crews have bad weeks,0.15444207317073172
+light,adaptive calibrated,three times more breakdowns,0.5040060975609756
+light,adaptive calibrated,control waits 15 min,0.1438704268292683
+light,adaptive calibrated,control waits 60 min,0.05366006097560976
+robust,fixed P90,base,0.08932926829268292
+robust,fixed P90,jobs 20% longer,0.26378048780487806
+robust,fixed P90,crews have bad weeks,0.14743902439024392
+robust,fixed P90,three times more breakdowns,0.5078048780487805
+robust,fixed P90,control waits 15 min,0.1298780487804878
+robust,fixed P90,control waits 60 min,0.045609756097560974
+robust,prediction at face value,base,0.08707317073170733
+robust,prediction at face value,jobs 20% longer,0.25914634146341464
+robust,prediction at face value,crews have bad weeks,0.14859756097560975
+robust,prediction at face value,three times more breakdowns,0.48573170731707316
+robust,prediction at face value,control waits 15 min,0.12939024390243903
+robust,prediction at face value,control waits 60 min,0.04158536585365854
+robust,one calibrated dial,base,0.09208536585365852
+robust,one calibrated dial,jobs 20% longer,0.2617088414634146
+robust,one calibrated dial,crews have bad weeks,0.14871646341463415
+robust,one calibrated dial,three times more breakdowns,0.5001692073170732
+robust,one calibrated dial,control waits 15 min,0.13197560975609757
+robust,one calibrated dial,control waits 60 min,0.04763109756097562
+robust,adaptive calibrated,base,0.12228353658536587
+robust,adaptive calibrated,jobs 20% longer,0.32113871951219514
+robust,adaptive calibrated,crews have bad weeks,0.1873765243902439
+robust,adaptive calibrated,three times more breakdowns,0.5379451219512196
+robust,adaptive calibrated,control waits 15 min,0.1749573170731707
+robust,adaptive calibrated,control waits 60 min,0.06124542682926829

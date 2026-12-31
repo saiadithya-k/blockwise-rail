@@ -1,8 +1,10 @@
-# Audit of version 1
+# Audit: version 1, version 2 and what remains
+
+## Part 1: version 1
 
 Reviewed as a senior ML engineer, a railway operations expert and a strict interviewer, after running all code and reading every module.
 
-## Scores
+### Scores
 
 | Area | Score | Main reason |
 |---|---:|---|
@@ -15,7 +17,7 @@ Reviewed as a senior ML engineer, a railway operations expert and a strict inter
 | Dashboard | 7 | Clear chart; one corridor only, no guided story |
 | Documentation | 7 | Honest and complete; no technical report |
 
-## Weaknesses, ranked by how much fixing them improves the project
+### Weaknesses, ranked by how much fixing them improves the project
 
 | # | Weakness | Evidence | Fix |
 |---|---|---|---|
@@ -33,3 +35,62 @@ Reviewed as a senior ML engineer, a railway operations expert and a strict inter
 | 12 | Operations: no logs, metrics, model version or typed interfaces | Code reading | Add them |
 
 Placeholder features found: none that pretend to work. The language-model path was never run against a live model, and Docker and CI were never executed.
+
+## Part 2: version 2
+
+### Before and after each upgrade
+
+| Upgrade | Before | After | Kept? |
+|---|---|---|---|
+| Real lateness | Assumed, 14 min on average | Observed daily zone statistics; 82 min at the same five stations | Yes. All version 1 results withdrawn |
+| All India | 1 corridor | Any timetabled route; 41 corridors in 15 zones tested | Yes |
+| Trains that join and leave | Only trains running the full corridor | All trains on any part | Yes |
+| Tuned baselines, equal work | Weak greedy rule, unequal work | Same forecasts and prices, five settings, same jobs | Yes. It makes winning harder |
+| Published baseline | None | Light robustness (2009) | Yes |
+| Crew guard | 28 % of weeks fail without it | 10 % with it, no measurable cost change | Yes |
+| Buffer chosen per block | In the solver | No measurable benefit on development weeks, solver about 5 times slower | **Removed** |
+| Promise for the week, one calibrated setting | No promise | 8.2 ± 1.4 % fail, promised at most 15 % | Yes |
+| Promise adapted to each week | - | Cost -1.2 ± 1.8 % against one setting | **Removed** |
+| Optimiser for every repair | Always used | Not measurably better than the greedy repair | **Now only a fallback** |
+| Risk model | Unclear benefit | About 9 % lower cost when work may be postponed; none otherwise | Yes, with that limit stated |
+| 24-hour crew rule | Calendar day, could be cheated over midnight | Any 24 hours, tested | Yes |
+| Bad inputs | Crash or silent nonsense | Impossible values replaced, logged and shown | Yes |
+| Type checking | None | 31 modules clean; it caught a crash in the calibration export before release | Yes |
+| Tests | 117 | 148 | Yes |
+
+### Scores
+
+These are my own scores, not an outside review.
+
+| Area | v1 | v2 | Evidence | Why not higher |
+|---|---:|---:|---|---|
+| Problem | 8 | 8 | Official need, clear question | No user has confirmed it |
+| Data | 3 | **6** | National real timetable and lateness | Every repair job and duration is still simulated; timetable of about 2016 |
+| Models | 4 | **7** | Calibrated ranges with a measured effect; a real-data model with its failures shown | The planning models learn data I made |
+| Experiments | 5 | 9 | Fixed hypotheses, unseen corridors, Holm, ablation, a rejected idea reported | One author wrote simulator and planner |
+| Safety | 7 | 8 | 0 violations in 960 test and 300 random plans; fault tests; refuses promises outside the tested range | No railway engineer has checked the rules |
+| Code | 6 | 8 | Typed, logged, versioned, monitored, one command | Docker and CI never executed here |
+| Dashboard | 7 | 8 | India map, guided demo, evidence, phone layout | Not tested with users |
+| Documentation | 7 | 8 | Report, learning guide, 50 questions, limits | No outside reader yet |
+
+### Why the work stops here
+
+Six areas reach 8. Data and Models do not, and more programming cannot fix that: both need real block records or a railway partner. Further tuning inside my own simulator would only improve results in a world I invented.
+
+### Remaining weaknesses, ranked
+
+1. No real maintenance records.
+2. No expert has checked the rules, weights and compatibility list.
+3. The promise is an average and breaks when durations shift (26 % of weeks fail with 20 % longer jobs).
+4. Corridors above about 200 km: many failed weeks and no proof of optimality.
+5. No single-line working, diversions or station limits, so delays are too high.
+6. Lateness forecasts fail in some unseen zones.
+7. Docker, CI and the live language model have not been run.
+
+### What real use would need
+
+1. An agreement with a railway division and access to block, asset and crew records.
+2. Rules, weights and compatible jobs set and signed by railway engineers.
+3. New training and calibration on those records, then a silent trial of several months beside human planners.
+4. Single-line working and station capacity in the train model.
+5. Security, access control, integration, and a formal safety case approved by the railway. Until then no output may be used for a real block.

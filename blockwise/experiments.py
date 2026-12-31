@@ -18,7 +18,7 @@ from .checker import check
 from .config import RESULTS, SETUP, PlannerConfig, Weights
 from .instance import generate
 from .optimise import Beliefs, light_robust, normal, optimise, padded, robust
-from .reliability import calibrate, pick, predict_survival, save_calibration
+from .reliability import calibrate, calibrate_dial, pick, predict_survival, save_calibration
 from .replan import apply_event, diff, keep_going, random_disruption, repair_greedy, replan
 from .simulate import SHIFTS, failure_rate, make_scenarios, sample_ratios, simulate, true_risk
 
@@ -113,6 +113,21 @@ def run_ablation(week) -> pd.DataFrame:
     return _cached(f"ablation_{cid}_{seed}", work)
 
 
+def run_risk(week) -> pd.DataFrame:
+    """Risk forecasts can only matter when the planner may postpone work, so that is where they are tested."""
+    cid, seed = week
+
+    def work():
+        inst = generate(seed, corridor=cid)
+        risk, scs = true_risk(inst), make_scenarios(inst, 40)
+        rows = []
+        for name, use in (("risk model", True), ("average risk for all", False)):
+            p = optimise(inst, PlannerConfig(crew_guard=.9, time_limit=LIMIT, use_risk_model=use), name=name)
+            rows.append({"corridor": cid, "seed": seed, "method": name, **measure(inst, p, scs, risk)})
+        return rows
+    return _cached(f"risk_{cid}_{seed}", work)
+
+
 SWEEP: dict[str, dict[str, float]] = {"base": {}, "delay x0.5": {"delay": .5}, "delay x2": {"delay": 2.0},
          "risk x0.5": {"risk": .5},
          "risk x2": {"risk": 2.0}, "overrun price x0": {"burst_min": 0.0}, "overrun price x3": {"burst_min": 9.0}}
@@ -196,16 +211,13 @@ RULES = ("fixed P90", "prediction at face value", "one calibrated dial", "adapti
 
 def choose(rule, pred, fail, target, dials, test_pred, method):
     """Returns the chosen dial index for every test week. fail: one 0/1 outcome per history week and dial."""
-    n, k = pred.shape
     if rule == "fixed P90":
         want = {"light": 4.0}.get(method, .9)
         return np.full(len(test_pred), int(np.argmin(np.abs(dials - want))))
     if rule == "prediction at face value":
         return np.array([pick(p, 1 - target) for p in test_pred])
     if rule == "one calibrated dial":
-        loss = np.maximum.accumulate(fail[:, ::-1], axis=1)[:, ::-1]
-        ok = np.flatnonzero((n * loss.mean(axis=0) + 1) / (n + 1) <= target)
-        return np.full(len(test_pred), int(ok[0]) if len(ok) else k - 1)
+        return np.full(len(test_pred), list(dials).index(calibrate_dial(fail, dials, target).dial))
     c = calibrate(pred, fail, target)
     return np.array([pick(p, c.tau) for p in test_pred])
 
@@ -263,6 +275,41 @@ def hypotheses(rel) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def rival_check(df, splits: int = 300, seed: int = 5) -> pd.DataFrame:
+    """Exploratory, added after the main result: give every rival its own cheapest dial, chosen on other corridors by cost
+    alone. The robust planner keeps one calibrated dial. If it still wins, the choice of rule did not decide the result."""
+    rng, rows = np.random.default_rng(seed), []
+    keep: dict[str, dict[str, list]] = {}
+    data = {m: cube(df, m) for m in FAMILIES}
+    where = data["robust"][3]
+    ids = np.unique(where)
+    for m in FAMILIES:
+        keep[m] = {c: [] for c in ids}
+    for _ in range(splits):
+        hist = np.isin(where, rng.permutation(ids)[:len(ids) // 2 + 1])
+        for m, (pred, out, cols, _, dials) in data.items():
+            if m == "robust":
+                d = rng.integers(out.shape[2], size=hist.sum())
+                hf = np.take_along_axis(out[hist], d[:, None, None], axis=2)[:, :, 0].astype(float)
+                k = choose("one calibrated dial", pred[hist], hf, TARGET, dials, pred[~hist], m)
+            else:
+                k = np.full((~hist).sum(), int(cols["total_cost"][hist].mean(axis=0).argmin()))
+            for i, t in zip(k, np.flatnonzero(~hist)):
+                keep[m][where[t]].append((cols["total_cost"][t, i], cols["fail: base"][t, i], cols["booked_hours"][t, i]))
+    mean = {m: np.array([np.mean(keep[m][c], axis=0) for c in ids]) for m in FAMILIES}
+    for m in ("greedy", "padded", "light"):
+        d = mean["robust"][:, 0] - mean[m][:, 0]
+        a, h = ci(d)
+        ratio, rh = ci(100 * d / mean[m][:, 0])
+        rows.append({"rival": m, "rival_cost": mean[m][:, 0].mean(), "robust_cost": mean["robust"][:, 0].mean(),
+                     "rival_fail": mean[m][:, 1].mean(), "robust_fail": mean["robust"][:, 1].mean(),
+                     "rival_hours": mean[m][:, 2].mean(), "robust_hours": mean["robust"][:, 2].mean(),
+                     "percent": 100 * a / mean[m][:, 0].mean(), "percent_ci": 100 * h / mean[m][:, 0].mean(),
+                     "typical_percent": ratio, "typical_ci": rh, "robust_better": float((d < 0).mean()),
+                     "p": float(stats.wilcoxon(d).pvalue)})
+    return pd.DataFrame(rows)
+
+
 def analyse() -> None:
     """All tables from the raw files. Fast; run it after any change to the analysis."""
     df = pd.read_csv(RESULTS / "national.csv.gz", dtype={"outcomes": str})
@@ -278,10 +325,11 @@ def analyse() -> None:
                          "total_cost": g.total_cost.mean()})
     pd.DataFrame(rows).to_csv(RESULTS / "targets.csv", index=False)
     shift_table(df).to_csv(RESULTS / "shifts.csv", index=False)
-    pred, out, *_ = cube(df, "robust")      # what the live planner uses: all test weeks, one observed outcome each
+    rival_check(df).to_csv(RESULTS / "rivals.csv", index=False)
+    _, out, _, _, dials = cube(df, "robust")      # what the live planner uses: all test weeks, one observed outcome each
     draw = np.random.default_rng(11).integers(out.shape[2], size=len(out))
     seen = np.take_along_axis(out, draw[:, None, None], axis=2)[:, :, 0].astype(float)
-    save_calibration([calibrate(pred, seen, t) for t in TARGETS])
+    save_calibration([calibrate_dial(seen, dials, t) for t in TARGETS])
 
 
 TARGETS = (.05, .1, .15, .2, .3)
@@ -324,6 +372,7 @@ def summaries() -> None:
     common = ["total_cost", "weighted_delay", "booked_hours", "jobs_done_pct", "critical_done_pct", "violations", "seconds"]
     summarise("ablation", ["fail", *common])
     summarise("sweep", ["fail", "scheduled", *common])
+    summarise("risk", ["scheduled", "risk_left", *common])
     summarise("replan", ["changed_jobs", "valid_pct", *common])
 
 
@@ -338,6 +387,7 @@ def run_all(procs: int = 2) -> None:
     pool(run_ablation, some, procs).to_csv(RESULTS / "ablation.csv", index=False)
     pool(run_replan, some, procs).to_csv(RESULTS / "replan.csv", index=False)
     pool(run_sweep, weeks[1:41:4], procs).to_csv(RESULTS / "sweep.csv", index=False)
+    pool(run_risk, weeks[:41], procs).to_csv(RESULTS / "risk.csv", index=False)
     summaries()
     (RESULTS / "meta.json").write_text(json.dumps({"protocol": 2, "simulated": True, "weeks": len(weeks), "target": TARGET,
                                                    "hours": round((time.time() - t0) / 3600, 2)}))

@@ -84,7 +84,8 @@ def bundle(cid: str, seed: int = 42, target: float = .15, limit: float = 40) -> 
 def evidence() -> dict:
     """Result tables for the dashboard. Missing files are skipped, so a partial run still shows something."""
     out = {}
-    for name in ("hypotheses", "targets", "shifts", "ablation_summary", "replan_summary", "lateness_model", "stress"):
+    for name in ("hypotheses", "rivals", "targets", "shifts", "ablation_summary", "replan_summary",
+                 "risk_summary", "lateness_model", "stress"):
         f = RESULTS / f"{name}.csv"
         if f.exists():
             df = pd.read_csv(f)

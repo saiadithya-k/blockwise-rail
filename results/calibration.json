@@ -1,0 +1,37 @@
+[
+ {
+  "target": 0.05,
+  "dial": 0.97,
+  "bound": 0.08196721311475409,
+  "weeks": 60,
+  "certified": false
+ },
+ {
+  "target": 0.1,
+  "dial": 0.97,
+  "bound": 0.08196721311475409,
+  "weeks": 60,
+  "certified": true
+ },
+ {
+  "target": 0.15,
+  "dial": 0.97,
+  "bound": 0.08196721311475409,
+  "weeks": 60,
+  "certified": true
+ },
+ {
+  "target": 0.2,
+  "dial": 0.9,
+  "bound": 0.18032786885245902,
+  "weeks": 60,
+  "certified": true
+ },
+ {
+  "target": 0.3,
+  "dial": 0.6,
+  "bound": 0.29508196721311475,
+  "weeks": 60,
+  "certified": true
+ }
+]

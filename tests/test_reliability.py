@@ -6,7 +6,7 @@ from blockwise.experiments import holm
 from blockwise.inputs import clean
 from blockwise.instance import generate
 from blockwise.monitor import coverage, record
-from blockwise.reliability import calibrate, pick
+from blockwise.reliability import calibrate, calibrate_dial, pick, plan_for_target, saved_calibration
 
 
 def fake_weeks(rng, n, optimism=0.0, dials=4):
@@ -34,6 +34,30 @@ def test_guarantee_holds_even_with_biased_predictions(optimism, target):
         if not c.certified:
             got[-1] = min(got[-1], target)           # the method says openly that it cannot promise anything here
     assert np.mean(got) <= target + .01
+
+
+@pytest.mark.parametrize("target", [.1, .2])
+def test_one_dial_keeps_its_promise(target):
+    rng, got = np.random.default_rng(3), []
+    dials = (1, 2, 3, 4)
+    for _ in range(400):
+        _, fail = fake_weeks(rng, 60)
+        c = calibrate_dial((rng.random(fail.shape) < fail).astype(float), dials, target)
+        _, tf = fake_weeks(rng, 50)
+        f = tf[:, dials.index(c.dial)].mean()
+        got.append(f if c.certified else min(f, target))
+    assert np.mean(got) <= target + .01
+
+
+def test_saved_calibration_never_promises_more_than_was_tested():
+    assert saved_calibration(.17).target == .15 and saved_calibration(.15).certified
+    assert not saved_calibration(.03).certified
+
+
+def test_promise_is_dropped_when_the_settings_were_not_tested():
+    inst = generate(1, n_jobs=8)
+    assert plan_for_target(inst, .15, full_workload=True, time_limit=5)[0].solver["reliability"]["certified"]
+    assert not plan_for_target(inst, .15, full_workload=False, time_limit=5)[0].solver["reliability"]["certified"]
 
 
 def test_trusting_an_optimistic_model_breaks_the_target():

@@ -47,3 +47,11 @@ Holm correction over H1-H3, with paired 95 % t-intervals.
 - **H4** (validity, not a significance test) Average failure of the adaptive rule on unseen corridors is at most 15 %.
 
 Secondary: booked hours, survival under changed conditions, ablations, re-planning, weight sweep. These are exploratory and labelled so.
+
+## What happened (added after the run)
+
+- **Machine.** The run was started on a cloud machine that other work was slowing down. It was stopped after 17 weeks and all 60 weeks were run again on one laptop (Core i7-14700HX, 4 processes). This was decided before any result was read.
+- **H1 supported, H2 supported, H3 not supported, H4 met.** Numbers: `results/RESULTS.md`.
+- **Analysis changes made before results were read.** The table of changed conditions first calibrated on the same weeks it judged. It now calibrates on other corridors only.
+- **Added after results were read, so exploratory.** (1) The test of rivals at their own cheapest setting, because the calibrated rule had given padding a setting that made it dearer. (2) The test of the risk forecast when work may be postponed.
+- **Consequence.** The adaptive rule was removed from the program. The live setting is calibrated on all 60 weeks, so it has no independent test of its own; its evidence is the half-and-half test above.

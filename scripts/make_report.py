@@ -15,7 +15,7 @@ NAMES = {"requested": "As requested", "greedy": "Tuned greedy", "normal": "Optim
          "light": "Light robustness", "robust": "Blockwise robust"}
 ORDER = ["greedy", "padded", "light", "robust"]
 RULES = ["fixed P90", "prediction at face value", "one calibrated dial", "adaptive calibrated"]
-AD = "adaptive calibrated"
+AD, ONE = "adaptive calibrated", "one calibrated dial"
 INK, GREY, RED = "#111111", "#a9a8a3", "#c8171e"
 
 
@@ -52,7 +52,7 @@ def hbar(ax, names, mean, ci, strong, mark=None, fmt="{:,.0f}"):
     ax.set_yticks(y, names)
     top = max(m + c for m, c in zip(mean, ci))
     for yy, m, c in zip(y, mean, ci):
-        ax.text(m + c + top * .02, yy, fmt.format(m), va="center", fontsize=9)
+        ax.text(m + c + top * .02, yy, fmt.format(m), va="center", fontsize=9, zorder=5, bbox={"fc": "white", "ec": "none", "pad": 1})
     ax.set_xlim(0, top * 1.16)
     if mark:
         ax.axvline(mark, color=RED, lw=1.2, ls="--")
@@ -61,7 +61,7 @@ def hbar(ax, names, mean, ci, strong, mark=None, fmt="{:,.0f}"):
 
 def md(df):
     cols = list(df.columns)
-    lines = ["| " + " | ".join(cols) + " |", "|" + "|".join("---" if df[c].dtype == object and i == 0 else "---:"
+    lines = ["| " + " | ".join(cols) + " |", "|" + "|".join("---" if i == 0 else "---:"
                                                            for i, c in enumerate(cols)) + "|"]
     return "\n".join(lines + ["| " + " | ".join(str(v) for v in r) + " |" for r in df.itertuples(index=False)]) + "\n"
 
@@ -92,19 +92,31 @@ def main_result(out):
     ok = rel[(rel.method == "robust") & (rel.rule == AD)].fail.mean()
     out.append(f"\nH4, validity: robust plans of the adaptive rule failed in {100 * ok:.1f} % of weeks, target at most 15 %: "
                f"{'met' if ok <= .15 else 'NOT met'}.\n")
+    v = load("rivals")
+    out += ["\n### Hardest test: every rival at its own cheapest setting\n", "Exploratory, added after the main result. A rival may use the setting that was cheapest on other corridors, whatever its reliability. "
+            "Blockwise keeps one calibrated setting. `Typical` is the mean of the savings per corridor, so big corridors do not dominate.\n\n",
+            md(pd.DataFrame([{"Rival": NAMES[r.rival], "Rival cost": f"{r.rival_cost:,.0f}", "Blockwise cost": f"{r.robust_cost:,.0f}",
+                              "Difference %": f"{r.percent:+.1f} ± {r.percent_ci:.1f}", "Typical %": f"{r.typical_percent:+.1f} ± {r.typical_ci:.1f}",
+                              "Better on corridors %": f"{100 * r.robust_better:.0f}", "p": "<0.001" if r.p < .001 else f"{r.p:.3f}",
+                              "Rival weeks failed %": f"{100 * r.rival_fail:.1f}", "Blockwise weeks failed %": f"{100 * r.robust_fail:.1f}",
+                              "Rival hours": f"{r.rival_hours:.0f}", "Blockwise hours": f"{r.robust_hours:.0f}"} for r in v.itertuples()]))]
     out += ["\n### How protection is chosen (share of failed weeks, %)\n", md(pd.DataFrame([{
         "Rule": r, **{NAMES[m]: pm(*(lambda g: (g.mean(), half(g)))(rel[(rel.method == m) & (rel.rule == r)].fail), 1, 100)
                       for m in ORDER}} for r in RULES])), "\n![main](../docs/img/main.png)\n"]
     fig, axs = plt.subplots(1, 3, figsize=(15, 3), layout="constrained")
-    g = [rel[(rel.method == m) & (rel.rule == AD)] for m in ORDER]
-    nm = [NAMES[m] for m in ORDER]
-    hbar(axs[0], nm, [x.total_cost.mean() for x in g], [half(x.total_cost) for x in g], [m == "robust" for m in ORDER])
-    title(axs[0], "Total cost per week at the same promise (simulated)")
-    hbar(axs[1], nm, [100 * x.fail.mean() for x in g], [100 * half(x.fail) for x in g], [m == "robust" for m in ORDER], 15, "{:.1f}")
+    nm = [NAMES[r] for r in v.rival] + ["Blockwise robust"]
+    own = [False] * len(v) + [True]
+    hbar(axs[0], nm, [*v.rival_cost, v.robust_cost[0]], [0] * 4, own)
+    title(axs[0], "Total cost per week, each at its best setting (simulated)")
+    hbar(axs[1], nm, [*(100 * v.rival_fail), 100 * v.robust_fail[0]], [0] * 4, own, 15, "{:.1f}")
     title(axs[1], "Weeks that failed, % (dashed: promise)")
-    g = [rel[(rel.method == "robust") & (rel.rule == r)] for r in RULES]
-    hbar(axs[2], RULES, [100 * x.fail.mean() for x in g], [100 * half(x.fail) for x in g], [r == AD for r in RULES], 15, "{:.1f}")
-    title(axs[2], "Robust planner: failed weeks by selection rule, %")
+    y = np.arange(len(v))[::-1]
+    axs[2].errorbar(v.typical_percent, y, xerr=v.typical_ci, fmt="o", color=INK, ecolor=RED, lw=2, ms=7)
+    axs[2].axvline(0, color=GREY, lw=1)
+    axs[2].set_yticks(y, [f"against {NAMES[r].lower()}" for r in v.rival])
+    axs[2].set_ylim(-.6, len(v) - .4)
+    title(axs[2], "Cost difference on a typical corridor, %")
+    style(axs[2])
     save(fig, "main")
 
     fixed = raw[raw.method.isin(["requested", "normal"])]
@@ -113,11 +125,11 @@ def main_result(out):
         "Method": NAMES[m], "Weeks failed %": pm(g["fail: base"].mean(), half(g["fail: base"]), 1, 100),
         "Total cost": pm(g.total_cost.mean(), half(g.total_cost)), "Train delay (weighted min)": pm(g.weighted_delay.mean(), half(g.weighted_delay)),
         "Booked hours": pm(g.booked_hours.mean(), half(g.booked_hours), 1)} for m in ("requested", "normal") for g in [base.loc[m]]]))]
-    rob = rel[(rel.method == "robust") & (rel.rule == AD)].set_index("corridor")
+    rob = rel[(rel.method == "robust") & (rel.rule == ONE)].set_index("corridor")
     zone = raw.drop_duplicates("corridor").set_index("corridor").zone
-    pad = rel[(rel.method == "greedy") & (rel.rule == AD)].set_index("corridor")
+    pad = rel[(rel.method == "greedy") & (rel.rule == ONE)].set_index("corridor")
     t = pd.DataFrame({"zone": zone, "fail": rob.fail, "gain": 100 * (pad.total_cost - rob.total_cost) / pad.total_cost}).sort_values("fail")
-    out += ["\n### Where it is weakest\n", "Corridors with the highest failure rate of the calibrated robust plan. The promise is an average, so single corridors may exceed it.\n\n",
+    out += ["\n### Where it is weakest\n", "Corridors with the highest failure rate at one calibrated setting. The promise is an average, so single corridors may exceed it.\n\n",
             md(pd.DataFrame([{"Corridor": i, "Zone": r.zone, "Weeks failed %": f"{100 * r.fail:.0f}", "Cost saved against tuned greedy %": f"{r.gain:.0f}"}
                              for i, r in t.tail(6).iloc[::-1].iterrows()]))]
     s = raw[raw.method != "requested"]
@@ -131,13 +143,13 @@ def targets(out):
     r = t[t.method == "robust"]
     out += ["\n## Does the promise hold at other targets?\n", md(pd.DataFrame([{"Allowed failures %": f"{100 * a:.0f}", **{
         k: pm(*r[(r.target == a) & (r.rule == k)][["fail", "fail_ci"]].iloc[0], 1, 100) for k in RULES}} for a in sorted(r.target.unique())])),
-        "\nThe plan-level guarantee needs enough history: with about 30 past weeks a 5 % promise is close to the smallest that can be certified at all.\n",
+        "\nThe promise needs enough history: even without a single failure, n past weeks cannot support a target below 1 / (n + 1), and the live planner (60 weeks) declines to promise 5 %.\n",
         "\n![targets](../docs/img/targets.png)\n",
-        "\n## When the world changes after calibration (failed weeks %, calibrated rule)\n",
-        md(pd.DataFrame([{"Condition": c, **{NAMES[m]: f"{100 * s[(s.method == m) & (s.condition == c) & (s.rule == AD)].fail.iloc[0]:.1f}"
+        "\n## When the world changes after calibration (failed weeks %, one calibrated setting)\n",
+        md(pd.DataFrame([{"Condition": c, **{NAMES[m]: f"{100 * s[(s.method == m) & (s.condition == c) & (s.rule == ONE)].fail.iloc[0]:.1f}"
                                               for m in ORDER}} for c in s.condition.unique()]))]
     fig, (a, b) = plt.subplots(1, 2, figsize=(13, 4.2), layout="constrained")
-    for k, c, st in ((AD, INK, "-"), ("prediction at face value", RED, "-"), ("fixed P90", GREY, "--")):
+    for k, c, st in ((ONE, INK, "-"), (AD, "#2a6fdb", "-"), ("fixed P90", GREY, "--")):
         g = r[r.rule == k].sort_values("target")
         a.errorbar(100 * g.target, 100 * g.fail, 100 * g.fail_ci, color=c, ls=st, marker="o", lw=2, label=k, capsize=3)
     a.plot([0, 32], [0, 32], color=GREY, lw=1)
@@ -147,7 +159,7 @@ def targets(out):
     a.legend(frameon=False)
     style(a, "y")
     cs = list(s.condition.unique())
-    v = [100 * s[(s.method == "robust") & (s.condition == c) & (s.rule == AD)].fail.iloc[0] for c in cs]
+    v = [100 * s[(s.method == "robust") & (s.condition == c) & (s.rule == ONE)].fail.iloc[0] for c in cs]
     hbar(b, cs, v, [0] * len(v), [c == "base" for c in cs], 15, "{:.1f}")
     title(b, "Failed weeks when conditions change, % (dashed: promise)")
     save(fig, "targets")
@@ -158,6 +170,8 @@ def summaries(out):
             ("ablation", "Removing one part at a time", [("fail", "Weeks failed %", 1, 100), ("total_cost", "Total cost", 0, 1), ("weighted_delay", "Train delay", 0, 1),
              ("booked_hours", "Booked hours", 1, 1), ("critical_done_pct", "Critical jobs on time %", 1, 1)],
              "Change against the full planner, paired by corridor. If the interval contains zero, the part has no measured effect on that outcome. Exploratory."),
+            ("risk", "What the risk forecast is worth", [("total_cost", "Total cost", 0, 1), ("risk_left", "Risk left", 0, 1), ("scheduled", "Jobs planned", 1, 1),
+             ("weighted_delay", "Train delay", 0, 1)], "The planner may postpone work here, because only then can a risk forecast matter. Exploratory."),
             ("sweep", "Changing the weights", [("fail", "Weeks failed %", 1, 100), ("scheduled", "Jobs planned", 1, 1), ("weighted_delay", "Train delay", 0, 1),
              ("jobs_done_pct", "Jobs done %", 1, 1)], "The planner may postpone work here. Change against the base weights. Exploratory."),
             ("replan", "Repairing the plan after a mid-week event", [("changed_jobs", "Jobs changed", 1, 1), ("valid_pct", "Valid plans %", 0, 1), ("total_cost", "Total cost", 0, 1),
@@ -167,7 +181,7 @@ def summaries(out):
             continue
         rows = []
         for m in dict.fromkeys(d.method):
-            row = {"Variant": {"keep_going": "Carry on without re-planning", "repair_greedy": "Greedy repair", "replan_minimal": "Optimiser, few changes",
+            row = {"Variant": {"no_replan": "Carry on without re-planning", "repair_greedy": "Greedy repair", "replan_minimal": "Optimiser, few changes",
                                "replan_full": "Optimiser, free re-solve"}.get(m, m)}
             for c, t, dec, k in cols:
                 x = d[(d.method == m) & (d.metric == c)].iloc[0]
@@ -183,12 +197,12 @@ def stress(out):
         return
     out += ["\n## Stress tests\n", f"Rule violations over all stress tests: **{int(s.violations.sum())}**.\n"]
     show = {"level": "Level", "sections": "Sections", "jobs": "Jobs", "status": "Status", "left_out": "Jobs left out", "critical_left_out": "Critical left out",
-            "gap_pct": "Gap %", "seconds": "Seconds", "fail": "Weeks failed %", "python_mb": "Python memory (MB)", "violations": "Violations"}
+            "gap_pct": "Gap %", "seconds": "Seconds", "fail": "Weeks failed %", "total_cost": "Total cost", "python_mb": "Python memory (MB)", "violations": "Violations"}
     for t, g in s.groupby("test", sort=False):
         g = g[[c for c in show if c in g and g[c].notna().any()]].copy()
         if "fail" in g:
             g["fail"] = [f"{100 * v:.0f}" for v in g.fail]
-        for c in ("sections", "jobs", "left_out", "critical_left_out", "python_mb"):
+        for c in ("sections", "jobs", "left_out", "critical_left_out", "python_mb", "total_cost"):
             if c in g:
                 g[c] = ["n/a" if pd.isna(v) else int(v) for v in g[c]]
         out += [f"\n**{t[0].upper() + t[1:]}**\n\n", md(g.fillna("n/a").rename(columns=show))]
@@ -240,14 +254,17 @@ def models(out):
         style(ax, "y")
     save(fig, "models")
     out += ["\n## Risk and duration models (simulated data)\n", f"Chosen risk model: {r['chosen'].replace('_', ' ')}.\n",
-            "\n```json\n" + json.dumps({k: v for k, v in r.items() if k in ("test", "chosen")}, indent=1)[:1500] + "\n```\n", "\n![models](../docs/img/models.png)\n"]
+            "\n", md(pd.DataFrame([{"Risk model": k.replace("_", " "), "ROC AUC": f"{v['roc_auc']:.3f}", "PR AUC": f"{v['pr_auc']:.3f}",
+                                  "Brier": f"{v['brier']:.4f}", "Calibration error": f"{v['ece']:.4f}"} for k, v in r["test"].items()])),
+            "\n", md(pd.DataFrame([{"Duration model": k.replace("_", " "), "Pinball loss": f"{v['pinball']:.4f}", "P80 coverage %": f"{100 * v['coverage']['P80']:.1f}",
+                                  "P90 coverage %": f"{100 * v['coverage']['P90']:.1f}"} for k, v in d["test"].items()])), "\n![models](../docs/img/models.png)\n"]
 
 
 def india(out):
     j = json.loads((RES / "india.json").read_text())
     s = load("india_sections")
     fig, ax = plt.subplots(figsize=(7.4, 7.6), layout="constrained")
-    for a, b, x, y, n in j["links"]:
+    for a, b, x, y, n, _ in j["links"]:
         ax.plot([a, x], [b, y], color="#7c93b8", lw=.3 + min(1.8, n / 35), alpha=min(1, .25 + n / 60))
     for c in j["corridors"]:
         p = np.array(c["path"])
