@@ -96,14 +96,14 @@ def save_calibration(rows: list[Dial]) -> None:
 
 def plan_for_target(inst, target: float = .15, **kw):
     """Robust plan at the calibrated guard level. The promise was tested for full workload, standard weights
-    and corridors up to the longest catalogue corridor. Outside that range the plan is made, but nothing is promised."""
+    and corridors up to the longest one in the tests. Outside that range the plan is made, but nothing is promised."""
     from .config import PlannerConfig, Weights
     from .instance import JOBS_PER_KM
     from .optimise import Beliefs, robust
     cal = saved_calibration(target)
     plan = robust(inst, cal.dial, **kw)
-    from .corridor import catalogue
-    known = inst.net.km[-1] <= catalogue().km.max() and len(inst.jobs) <= 2.5 * JOBS_PER_KM * inst.net.km[-1]
+    from .corridor import LONGEST_TESTED
+    known = inst.net.km[-1] <= LONGEST_TESTED and len(inst.jobs) <= 2.5 * JOBS_PER_KM * inst.net.km[-1]
     standard = known and kw.get("full_workload", False) and kw.get("weights", Weights()) == Weights() and kw.get("sharing", True)
     plan.solver["reliability"] = {
         "dial": cal.dial, "target": cal.target, "calibration_weeks": cal.weeks, "certified": bool(cal.certified and standard),

@@ -67,6 +67,56 @@ Corridors with the highest failure rate at one calibrated setting. The promise i
 | Light robustness | 120 | 6.8 | 49 | 0.12 | 2.1 |
 | Blockwise robust | 240 | 2.3 | 47 | 0.34 | 19.6 |
 
+## Southern Railway
+Rules fixed before the run: `docs/SOUTHERN_PROTOCOL.md`.
+
+### Real check: does the delay model agree with blocks that Southern Railway announced?
+**Real notices, not simulated.** Rank = share of start times on that day that the model finds cheaper. 0 is the best hour, 50 is chance.
+
+| Measure | Values | Mean rank | p |
+|---|---:|---:|---:|
+| All 24 hours (primary) | 15 | 30 ± 17 | 0.061 |
+| Starts 06:00-18:00 | 13 | 22 ± 13 | 0.002 |
+| All 24 hours, one value per block section (added later, strictest) | 11 | 27 ± 22 | 0.079 |
+
+| Place | Real block | Days | Kind | Rank |
+|---|---:|---:|---:|---:|
+| Tindivanam to Mailam | 12:15-16:15 | 3 | maintenance | 1 |
+| Kavaraippettai to Gummidipundi yard | 11:15-15:15 | 2 | maintenance | 2 |
+| Chengalpattu yard | 11:40-15:40 | 4 | maintenance | 3 |
+| Tada to Sullurupeta | 09:10-15:10 | 1 | maintenance | 4 |
+| Gudiyattam to Valathoor | 12:50-15:50 | 1 | maintenance | 4 |
+| Perani yard | 13:00-15:00 | 2 | maintenance | 6 |
+| Kattangulattur yard | 11:30-15:00 | 1 | maintenance | 9 |
+| Attippattu to Minjur | 10:00-12:30 | 1 | maintenance | 28 |
+| Katpadi yard | 21:00-00:30 | 2 | maintenance | 28 |
+| Kavaraippettai to Gummidipundi | 13:15-17:15 | 6 | maintenance | 34 |
+| Ponneri to Kavaraippettai | 13:20-17:20 | 4 | maintenance | 36 |
+| Ponneri to Gummidipundi | 09:15-15:15 | 2 | maintenance | 53 |
+| Chennai Beach to Tambaram | 10:30-15:30 | 2 | maintenance | 70 |
+| Ponneri to Gummidipundi | 09:15-13:15 | 2 | maintenance | 74 |
+| Sullurupeta yard | 22:00-01:30 | 1 | maintenance | 99 |
+| Tambaram yard | 07:00-16:00 | 1 | construction | 76 |
+| Tiruninravur yard | 05:40-15:05 | 1 | construction | 82 |
+| Chennai Beach to Kodambakam | 05:10-16:10 | 1 | construction | 95 |
+
+### Simulated weeks with frozen national settings
+
+72 weeks on 24 corridors, 432 plans, 0 rule violations.
+
+| Method | Weeks failed % | Total cost | Booked hours |
+|---|---:|---:|---:|
+| As requested | 46.8 ± 9.6 | 17,962 ± 7,640 | 72 ± 9 |
+| Optimised, no buffer | 18.6 ± 4.6 | 13,768 ± 6,506 | 78 ± 10 |
+| Tuned greedy | 12.9 ± 3.6 | 16,431 ± 8,731 | 103 ± 13 |
+| Optimised, padded | 10.8 ± 3.7 | 11,894 ± 3,969 | 117 ± 15 |
+| Light robustness | 3.4 ± 1.3 | 13,498 ± 6,406 | 79 ± 10 |
+| Blockwise robust | 1.3 ± 0.4 | 10,355 ± 4,086 | 94 ± 12 |
+
+- S1, promise of at most 15 %: 1.3 ± 0.4 % failed (corridors on track not used for calibration: 1.3 ± 0.5 %). Met.
+- S2, cost against padding: -12.9 ± 3.7 % of the mean, -18.5 ± 4.7 % on a typical corridor, better on 92 % of corridors, p < 0.001. Supported.
+- S3, cost against tuned greedy: -37.0 ± 29.7 % of the mean, -32.9 ± 4.8 % on a typical corridor, better on 100 % of corridors, p < 0.001. Supported.
+
 ## Does the promise hold at other targets?
 | Allowed failures % | fixed P90 | prediction at face value | one calibrated dial | adaptive calibrated |
 |---|---:|---:|---:|---:|

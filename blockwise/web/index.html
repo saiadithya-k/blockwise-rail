@@ -31,6 +31,7 @@ th{font-weight:500;color:var(--soft)}td.n,th.n{text-align:right;font-variant-num
 #top h1{font-size:clamp(36px,4.6vw,58px)}#top p{font-size:18px;margin-top:16px}#map{width:100%;display:block;cursor:pointer;touch-action:pan-y}
 #top select,#top input{background:#22304a;border-color:#4a5b7a;color:#fff;color-scheme:dark}#top .go{background:var(--board);border-color:var(--board);color:#111;font-weight:600}
 #top .ghost{background:transparent;border-color:#fff;color:#fff}#sim{display:inline-block;border:2px solid var(--board);color:var(--board);padding:2px 10px;font-weight:600;margin-bottom:18px}
+#view button{background:transparent;border-color:#4a5b7a;color:#fff}#view button[aria-pressed=true]{background:#fff;color:#141d2b}
 #hint{min-height:48px;font-size:15px!important;color:#c9d3e6}#top label{display:grid;gap:4px;font-size:15px}
 @media(max-width:860px){#top .wrap{grid-template-columns:minmax(0,1fr);min-height:0}}
 </style>
@@ -40,7 +41,7 @@ th{font-weight:500;color:var(--soft)}td.n,th.n{text-align:right;font-variant-num
     <p>Repairs need the track to themselves. Close it at the wrong time and trains wait. Book too little time and the week falls apart. Blockwise plans the closures for any main line in India and says how likely the plan is to hold.</p>
     <div class="row" style="margin-top:22px;align-items:end"><label>Corridor <select id="cor" aria-label="Choose a corridor"></select></label><button class="go" id="open">Open its plan</button><button class="ghost" id="tour">Watch the 2-minute demo</button></div>
     <p id="hint"></p></div>
-  <div><canvas id="map" role="img" aria-label="Map of the Indian rail network drawn from the timetable. Bright lines are corridors with ready plans."></canvas></div>
+  <div><canvas id="map" role="img" aria-label="Map of the Indian rail network drawn from the timetable. Bright lines are corridors with ready plans."></canvas><div class="seg" id="view" role="group" aria-label="Map area" style="justify-content:center"><button data-v="0" aria-pressed="true">All India</button><button data-v="1" aria-pressed="false">Southern Railway</button></div></div>
 </div></header>
 
 <style>
@@ -94,6 +95,12 @@ th{font-weight:500;color:var(--soft)}td.n,th.n{text-align:right;font-variant-num
   <div><h2>Something breaks down</h2><p class="soft" id="rmsg" style="margin:10px 0 16px"></p><form id="rf" class="form"></form><div id="rlist" style="margin-top:14px"></div></div></div></section>
 <style>.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px 20px}.form label{gap:4px;font-size:15px;display:flex;flex-direction:column}.form label:has(output){display:block}.form input,.form select{width:100%}.form button{align-self:end}.form input[type=range]{padding:0;min-height:30px;accent-color:var(--ink)}</style>
 
+<style>.strip{display:grid;grid-template-columns:minmax(150px,230px) 1fr 74px;gap:10px;align-items:center;padding:5px 0;font-size:15px;line-height:1.25}.strip svg{width:100%;height:26px;display:block}.strip b{font-weight:500;text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:600px){.strip{grid-template-columns:1fr 60px}.strip svg{grid-column:1/-1;grid-row:2}}</style>
+<section id="sr"><div class="wrap"><h2>Southern Railway: does the planner agree with real blocks?</h2><p style="margin-top:8px" id="srnote"></p>
+<div style="margin-top:16px" id="strips"></div><p class="small soft" style="margin-top:8px">The strip is one day. Dark means many trains would wait if a block of this length started at that time. The red mark is the start Southern Railway really chose. The number is the share of start times that our delay model finds cheaper: 0 is the best hour of the day, 50 is chance.</p>
+<h3 style="margin-top:32px">24 corridors with settings nobody tuned for them</h3><p class="soft small" style="margin-top:4px" id="srsim"></p><div class="cmp" id="srcmp"></div></div></section>
+
 <section id="proof"><div class="wrap"><h2>Does it work? 60 unseen weeks across India</h2><p id="enote" style="margin-top:8px"></p><div class="cmp" id="ecmp"></div>
 <h3 style="margin-top:34px">The three questions fixed before testing</h3><div class="scroll" id="ehyp"></div>
 <h3 style="margin-top:30px">When the world changes</h3><p class="soft small" style="margin:4px 0 6px">Share of weeks that fail when conditions differ from what the plan was calibrated for. The promise was at most 15%.</p><div class="scroll" id="eshift"></div></div></section>
@@ -125,12 +132,14 @@ const fmt=(v,d=0)=>v==null?'n/a':Number(v).toLocaleString('en-IN',{maximumFracti
 const nice=t=>t.replaceAll('_',' ').toLowerCase().replace('ohe','OHE'),P=()=>D.plans[cur],J=id=>D.jobmap[id],blockOf=(id,p=P())=>p.blocks.find(b=>b.jobs.includes(id));
 
 /* map */
+let south=false;const inView=o=>(o.group==='southern')===south;
 function mapDraw(){const c=$('map');if(!I)return;const W=c.clientWidth,H=Math.min(W*1.12,620),r=devicePixelRatio||1;c.width=W*r;c.height=H*r;c.style.height=H+'px';const g=c.getContext('2d');g.scale(r,r);
- const k=Math.min(W/29.5,H/30.5),X=x=>(x-68)*k*.93+(W-29.5*k*.93)/2,Y=y=>H-(y-7)*k-6;c.xy=[X,Y];
+ const [bx,by,bw,bh]=south?[74.2,7.8,6.6,7.1]:[68,7,29.5,30.5],k=Math.min(W/bw,H/bh),X=x=>(x-bx)*k*.93+(W-bw*k*.93)/2,Y=y=>H-(y-by)*k-6,shown=I.corridors.filter(inView);c.xy=[X,Y];
  for(const [a,b,x,y,n] of I.links){g.strokeStyle=`rgba(150,175,215,${Math.min(.75,.12+n/70)})`;g.lineWidth=Math.min(2.2,.4+n/30);g.beginPath();g.moveTo(X(a),Y(b));g.lineTo(X(x),Y(y));g.stroke()}
- const sel=$('cor').value;for(const o of I.corridors){const on=o.id===sel||o.id===hover;g.strokeStyle=on?'#fff':'#ffd21f';g.lineWidth=on?7:4;g.lineCap=g.lineJoin='round';g.beginPath();o.path.forEach(([x,y],i)=>i?g.lineTo(X(x),Y(y)):g.moveTo(X(x),Y(y)));g.stroke()}
- const o=I.corridors.find(o=>o.id===(hover||sel));if(o){const [x,y]=o.path[o.path.length>>1];g.font='600 16px Hind,sans-serif';const w=g.measureText(o.name).width,px=Math.min(W-w-22,Math.max(4,X(x)+12)),py=Math.max(26,Y(y)-14);g.fillStyle='#ffd21f';g.fillRect(px,py-19,w+16,26);g.fillStyle='#111';g.fillText(o.name,px+8,py)}}
-function near(e){const c=$('map'),q=c.getBoundingClientRect(),x=e.clientX-q.left,y=e.clientY-q.top;let best=null,d=22;for(const o of I.corridors)for(const p of o.path){const k=Math.hypot(c.xy[0](p[0])-x,c.xy[1](p[1])-y);if(k<d){d=k;best=o.id}}return best}
+ const sel=$('cor').value;for(const o of shown){const on=o.id===sel||o.id===hover;g.strokeStyle=on?'#fff':'#ffd21f';g.lineWidth=on?7:4;g.lineCap=g.lineJoin='round';g.beginPath();o.path.forEach(([x,y],i)=>i?g.lineTo(X(x),Y(y)):g.moveTo(X(x),Y(y)));g.stroke()}
+ if(south){g.font='500 13px Hind,sans-serif';g.fillStyle='#c9d3e6';for(const o of shown)for(const [i,q] of [[0,o.path[0]],[1,o.path.at(-1)]]){const n=o.name.split(' to ')[i].replace(/ (Jn|Central|Cntl)$/,'');if(!g.done?.has(n)){(g.done??=new Set).add(n);const w=g.measureText(n).width,px=X(q[0]),py=Y(q[1])+4,sides=[px+9,px-w-9].filter(v=>v>0&&v+w<W),v=sides.find(v=>!(g.boxes??=[]).some(b=>v<b[1]&&v+w>b[0]&&Math.abs(py-b[2])<14));if(v!==undefined){g.boxes.push([v,v+w,py]);g.fillText(n,v,py)}}}}
+ const o=shown.find(o=>o.id===(hover||sel));if(o){const [x,y]=o.path[o.path.length>>1];g.font='600 16px Hind,sans-serif';const w=g.measureText(o.name).width,px=Math.min(W-w-22,Math.max(4,X(x)+12)),py=Math.max(26,Y(y)-14);g.fillStyle='#ffd21f';g.fillRect(px,py-19,w+16,26);g.fillStyle='#111';g.fillText(o.name,px+8,py)}}
+function near(e){const c=$('map'),q=c.getBoundingClientRect(),x=e.clientX-q.left,y=e.clientY-q.top;let best=null,d=22;for(const o of I.corridors.filter(inView))for(const p of o.path){const k=Math.hypot(c.xy[0](p[0])-x,c.xy[1](p[1])-y);if(k<d){d=k;best=o.id}}return best}
 function hint(){const o=I?.corridors.find(o=>o.id===$('cor').value);if(!o)return;$('hint').textContent=`${o.zone} zone, ${fmt(o.km)} km. ${fmt(o.trains)} passenger trains a day each way, on average ${fmt(o.late)} minutes late in September 2024. In its quietest three hours, ${fmt(o.quiet3h,1)} pass.`}
 
 /* plan */
@@ -151,6 +160,7 @@ function chart(){const svg=$('chart'),W=Math.max(920,svg.clientWidth),km=D.net.k
  h+='<g clip-path="url(#c)">';tmap={};
  p.trains.forEach((t,i)=>{const [,,c,l,first,z]=t;if(l!==line||z.at(-1)<t0||z[0]>t0+1440)return;let d='';for(let k=0;k<z.length/2;k++){const s=first+k,a=l==='DN'?s:n-s,b=l==='DN'?s+1:n-s-1;d+=`${k?'L':'M'}${x(z[2*k]).toFixed(1)} ${y(km[a]).toFixed(1)}L${x(z[2*k+1]).toFixed(1)} ${y(km[b]).toFixed(1)}`}
   tmap[i]=t;h+=`<path class="t ${c}" data-t="${i}" d="${d}"/><path data-t="${i}" d="${d}" fill="none" stroke="transparent" stroke-width="9"/>`});
+ for(const q of D.notices||[]){if(!q.days.includes(day))continue;const y0=y(km[q.sections[0]]),y1=y(km[q.sections.at(-1)+1]),x0=x(t0+q.t0),x1=x(t0+q.t0+q.length);h+=`<g class="real"><title>Real block by Southern Railway: ${esc(q.place)}, ${q.dates.length} day(s)</title><rect x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}" fill="var(--ink)" fill-opacity=".08" stroke="var(--ink)" stroke-width="2.5" stroke-dasharray="7 5"/></g>`}
  p.blocks.forEach(b=>{if(b.line!==line||b.end<t0||b.start>t0+1440)return;const y0=y(km[b.section])+1.5,y1=y(km[b.section+1])-1.5,x0=x(b.start),x1=x(b.end),ds=[...new Set(b.jobs.map(j=>J(j)?.dept))],hh=(y1-y0)/ds.length;
   h+=`<g class="b ${b.jobs.includes(job)?'sel':''}" data-b="${esc(b.id)}" tabindex="0" role="button" aria-label="Block ${esc(b.id)}, ${hm(b.start)} to ${hm(b.end)}, ${esc(b.jobs.join(', '))}">`;
   ds.forEach((d,i)=>h+=`<rect x="${x0}" y="${y0+i*hh}" width="${x1-x0}" height="${hh}" fill="var(--${d})"/>`);
@@ -158,7 +168,7 @@ function chart(){const svg=$('chart'),W=Math.max(920,svg.clientWidth),km=D.net.k
   if($('bad').checked){const a=p.actual[b.id];if(a&&a[1]>b.end)h+=`<rect x="${x1}" y="${y0}" width="${x(a[1])-x1}" height="${y1-y0}" fill="var(--red)"/>`;if(p.cancelled.includes(b.id))h+=`<path d="M${x0} ${y0}L${x1} ${y1}M${x1} ${y0}L${x0} ${y1}" stroke="var(--red)" stroke-width="4"/>`}
   h+=`<rect class="edge" x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}" fill="transparent" stroke="var(--bg)"/></g>`});
  svg.innerHTML=h+'</g>';const sw=(c,t)=>`<span><i style="background:${c}"></i>${t}</span>`;
- $('key').innerHTML=Object.keys(DEP).map(d=>sw(`var(--${d})`,DEP[d]+' work')).join('')+sw('repeating-linear-gradient(45deg,var(--soft) 0 2px,transparent 2px 5px)','Buffer beyond the typical finish')+($('bad').checked?sw('var(--red)','Overrun, or crossed out if the block was lost'):'')+'<span>Solid lines are passenger trains, dashed lines are simulated freight.</span>'}
+ $('key').innerHTML=Object.keys(DEP).map(d=>sw(`var(--${d})`,DEP[d]+' work')).join('')+sw('repeating-linear-gradient(45deg,var(--soft) 0 2px,transparent 2px 5px)','Buffer beyond the typical finish')+($('bad').checked?sw('var(--red)','Overrun, or crossed out if the block was lost'):'')+(D.notices?.some(q=>q.days.includes(day))?'<span><i style="border:2px dashed var(--ink)"></i>Real block announced by Southern Railway for this weekday</span>':'')+'<span>Solid lines are passenger trains, dashed lines are simulated freight.</span>'}
 function days(){$('days').innerHTML=DAYS.map((d,i)=>`<button data-d="${i}" aria-pressed="${i===day}">${d}</button>`).join('');for(const b of $('lines').children)b.setAttribute('aria-pressed',b.dataset.l===line)}
 function list(){const q=$('q').value.toLowerCase(),fd=$('fd').value,fs=$('fs').value;
  const rows=D.jobs.map(j=>({j,b:blockOf(j.id)})).filter(({j,b})=>(!fd||j.dept===fd)&&(!fs||(fs==='in'?b:fs==='out'?!b:j.critical))&&(!q||(j.id+nice(j.type)+j.crew+(j.machine||'')).toLowerCase().includes(q))).sort((a,b)=>(a.b?.start??1e6)-(b.b?.start??1e6));
@@ -179,6 +189,14 @@ function compare(){const ks=Object.keys(D.plans).filter(k=>k!=='repair'),r=f=>ks
  bars($('cmp'),[['Weeks that hold','higher is better',r(p=>p.survives),v=>pct(v)],['Train delay','weighted minutes, lower is better',r(p=>p.kpi.weighted_delay),v=>fmt(v)],['Total cost','delay plus the price of jobs left out',r(p=>p.kpi.total_cost),v=>fmt(v)],['Booked closure','hours',r(p=>p.kpi.booked_hours),v=>fmt(v)],['Blocks that overrun','percent of blocks',r(p=>p.kpi.burst_blocks_pct),v=>fmt(v)+'%'],['Jobs left out','count',r(p=>Object.keys(p.unscheduled).length),v=>fmt(v)]],cur)}
 
 /* evidence */
+function southern(){const N=E.southern_notices,S=E.southern_summary,T=E.southern_tests,Q=E.southern_notices_test,C=E.southern_curves;if(!N||!S||!T||!Q||!C){$('sr').hidden=true;return}
+ const a=Q.find(q=>q.measure==='rank'),d=Q.find(q=>q.measure==='rank_daylight'),p=v=>v<.001?'below 0.001':fmt(v,3);
+ $('srnote').textContent=`Real data, not simulated: ${a.notices} maintenance blocks that Southern Railway announced in 2025 and 2026. On average ${fmt(a.mean_rank)}% of all start times would have been cheaper in our model (chance is 50%, p = ${p(a.p)}). Among daytime starts it is ${fmt(d.mean_rank)}% (p = ${p(d.p)}). All notices are from the Chennai division, so this is a first check, not proof.`;
+ const src=Object.fromEntries((E.southern_sources||[]).map(s=>[s.id,s.source]));
+ $('strips').innerHTML=N.filter(n=>n.kind==='maintenance').sort((x,y)=>x.rank-y.rank).map(n=>{const c=C[n.id],mx=Math.max(...c),m=t=>+t.split(':')[0]*60+ +t.split(':')[1],s=m(n.start)/15;return`<div class="strip"><span>${src[n.id]?`<a href="${esc(src[n.id])}">${esc(n.place)}</a>`:esc(n.place)}<br><span class="soft small">${esc(n.start)} to ${esc(n.end)}</span></span><svg viewBox="0 0 96 10" preserveAspectRatio="none" role="img" aria-label="Delay price of each start time over 24 hours, real start ${esc(n.start)}">${c.map((v,i)=>`<rect x="${i}" y="1" width="1.05" height="8" fill="var(--TRD)" opacity="${(.06+.94*v/mx).toFixed(2)}"/>`).join('')}<rect x="${s-.4}" y="0" width="1.1" height="10" fill="var(--red)"/></svg><b>${fmt(n.rank)}</b></div>`}).join('');
+ const g=(k,f=1)=>['requested','normal','greedy','light','padded','robust'].map(m=>{const r=S.find(r=>r.method===m&&r.metric===k);return[m,M[m],r.mean*f,r.ci95*f]}),t=T[0];
+ $('srsim').textContent=`Simulated maintenance, 72 weeks. Every setting was frozen from the national study. Blockwise promised at most 15% failed weeks; ${fmt(100*t.value,1)}% failed.`;
+ bars($('srcmp'),[['Weeks that failed','the red mark is the promise of 15%',g('fail: base'),v=>pct(v,1),.15],['Total cost','weighted minutes a week, lower is better',g('total_cost'),v=>fmt(v)],['Booked closure','hours a week',g('booked_hours'),v=>fmt(v)]],'robust')}
 function proof(){const R=E.reliability,V=E.rivals;if(!R||!V){$('proof').hidden=true;return}const order=['greedy','padded','light','robust'];
  $('enote').textContent='Every method planned the same work on 41 corridors in 15 zones. Each rival uses the setting that made it cheapest on other corridors. Blockwise uses the setting that keeps failed weeks below 15%. Maintenance is simulated; timetable and lateness are real.';const all=f=>[...V.map(r=>[r.rival,M[r.rival],r['rival_'+f]]),['robust',M.robust,V[0]['robust_'+f]]];
  const ru=['fixed P90','prediction at face value','one calibrated dial','adaptive calibrated'].map(n=>[n,n[0].toUpperCase()+n.slice(1),R.find(r=>r.method==='robust'&&r.rule===n)]).map(([k,n,r])=>[k==='one calibrated dial'?'robust':k,n,r.fail,r.fail_ci]);
@@ -212,7 +230,7 @@ let gi=0,gtimer=null,gp=0,paused=false;const STEP=14000;
 function worst(){const p=P(),c=p.cancelled[0],b=c?p.blocks.find(b=>b.id===c):p.blocks.reduce((a,b)=>(p.actual[b.id]?.[1]-b.end||0)>(p.actual[a.id]?.[1]-a.end||0)?b:a);day=Math.min(6,Math.floor(b.start/1440));line=b.line;job=b.jobs[0];$('guide').classList.toggle('left',b.start%1440>660)}
 function step(i){gi=Math.max(0,Math.min(STEPS.length-1,i));const s=STEPS[gi];gp=0;$('guide').classList.remove('left');$('prog').firstChild.style.width=100*(gi+1)/STEPS.length+'%';const el=s.go();$('gt').textContent=s.t;$('gp').textContent=s.p();$('gn').textContent=gi===STEPS.length-1?'Finish':'Next';$('gb').disabled=!gi;el?.scrollIntoView({behavior:'smooth',block:'start'})}
 function tick(){if(paused||$('guide').hidden)return;gp+=200;if(gp>=STEP){if(gi<STEPS.length-1)step(gi+1);else stop()}}
-async function tour(){if(!D||D.net.id!==$('cor').value)await load($('cor').value,false);if(!D?.plans.robust)return;paused=false;$('gs').textContent='Pause';$('guide').hidden=false;clearInterval(gtimer);gtimer=setInterval(tick,200);step(0);$('gn').focus()}
+async function tour(){look(false);if($('cor').value!=='SEGM-BPQ'&&I.corridors.find(o=>o.id===$('cor').value)?.group!=='southern'&&!I.corridors.some(o=>o.id===$('cor').value))$('cor').value='SEGM-BPQ';look(I.corridors.find(o=>o.id===$('cor').value)?.group==='southern');mapDraw();if(!D||D.net.id!==$('cor').value)await load($('cor').value,false);if(!D?.plans.robust)return;paused=false;$('gs').textContent='Pause';$('guide').hidden=false;clearInterval(gtimer);gtimer=setInterval(tick,200);step(0);$('gn').focus()}
 function stop(){$('guide').hidden=true;clearInterval(gtimer);$('bad').checked=false;chart()}
 
 /* start */
@@ -231,15 +249,17 @@ $('chart').addEventListener('pointermove',e=>{const t=e.target.closest('[data-t]
 $('chart').addEventListener('pointerleave',()=>$('tip').style.display='none');
 $('map').addEventListener('pointermove',e=>{if(!I)return;const n=near(e);if(n!==hover){hover=n;mapDraw()}});$('map').addEventListener('pointerleave',()=>{hover=null;mapDraw()});
 $('map').addEventListener('click',e=>{const n=I&&near(e);if(n){$('cor').value=n;hint();mapDraw();load(n)}});
-$('cor').addEventListener('change',()=>{hint();mapDraw()});$('open').addEventListener('click',()=>load($('cor').value));$('tour').addEventListener('click',tour);
+const look=v=>{south=v;for(const b of $('view').children)b.setAttribute('aria-pressed',(b.dataset.v==='1')===v)};
+$('view').addEventListener('click',e=>{const v=e.target.dataset?.v;if(!v)return;look(v==='1');if(!I.corridors.filter(inView).some(o=>o.id===$('cor').value))$('cor').value=south?'MAS-GDR':'SEGM-BPQ';hint();mapDraw()});
+$('cor').addEventListener('change',()=>{const o=I.corridors.find(o=>o.id===$('cor').value);look(o.group==='southern');hint();mapDraw()});$('open').addEventListener('click',()=>load($('cor').value));$('tour').addEventListener('click',tour);
 $('gn').addEventListener('click',()=>gi===STEPS.length-1?stop():step(gi+1));$('gb').addEventListener('click',()=>step(gi-1));$('gx').addEventListener('click',stop);$('gs').addEventListener('click',()=>{paused=!paused;$('gs').textContent=paused?'Resume':'Pause'});
 for(const i of['q','fd','fs'])$(i).addEventListener('input',list);$('bad').addEventListener('change',chart);
 $('wf').addEventListener('submit',e=>{e.preventDefault();solve()});$('rf').addEventListener('submit',e=>{e.preventDefault();repair()});$('wf').addEventListener('input',e=>{const o=$('o_'+e.target.id);if(o)o.textContent=e.target.value});
 (async()=>{const get=u=>fetch(u).then(r=>r.ok?r.json():null).catch(()=>null);[I,E]=await Promise.all([get('india.json'),get('evidence.json')]);E=E||{};
  live=!!(await fetch('api/health').then(r=>r.ok&&r.headers.get('content-type')?.includes('json')).catch(()=>false));
  if(!I){$('hint').textContent='The saved data is missing. Run "blockwise demo" once, then reload.';return}
- const zones=[...new Set(I.corridors.map(o=>o.zone))].sort();$('cor').innerHTML=zones.map(z=>`<optgroup label="${esc(z)} zone">${I.corridors.filter(o=>o.zone===z).map(o=>`<option value="${esc(o.id)}">${esc(o.name)}</option>`).join('')}</optgroup>`).join('');
- $('cor').value=I.corridors.some(o=>o.id==='SEGM-BPQ')?'SEGM-BPQ':I.corridors[0].id;hint();mapDraw();proof();const ro=new ResizeObserver(()=>{mapDraw();if(D)chart()});ro.observe(document.body);await load($('cor').value,false)})();
+ const zones=['southern',...[...new Set(I.corridors.map(o=>o.zone))].sort()],of=z=>I.corridors.filter(o=>z==='southern'?o.group===z:o.group!=='southern'&&o.zone===z);$('cor').innerHTML=zones.filter(z=>of(z).length).map(z=>`<optgroup label="${z==='southern'?'Southern Railway, all main double lines':esc(z)+' zone, national test'}">${of(z).map(o=>`<option value="${esc(o.id)}">${esc(o.name)}</option>`).join('')}</optgroup>`).join('');
+ $('cor').value=I.corridors.some(o=>o.id==='SEGM-BPQ')?'SEGM-BPQ':I.corridors[0].id;hint();mapDraw();southern();proof();const ro=new ResizeObserver(()=>{mapDraw();if(D)chart()});ro.observe(document.body);await load($('cor').value,false)})();
 }</script>
 </body>
 </html>

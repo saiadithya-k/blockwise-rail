@@ -23,3 +23,13 @@ Single-line routes are left out because the planner cannot represent them: Rames
 - For each maintenance notice, the closure of the same length is priced at all 96 quarter-hours of the same weekday, with real passenger trains only and both lines closed. The rank of the real start is its share of cheaper alternatives (0 = cheapest hour of the day, 50 = no better than chance).
 - Primary: mean rank over all 24 hours, one value per notice, Wilcoxon test against 50. Secondary: the same among starts from 06:00 to 18:00, because Southern Railway may prefer daylight for other reasons.
 - Known weaknesses, stated in advance: few notices; all from the Chennai division; a notice is published only when passenger trains are changed, so easy blocks are missing; the timetable is from about 2016 and lacks part of the suburban trains.
+
+## What happened (added after the run)
+
+- **S1 met, S2 and S3 supported.** Numbers: `results/RESULTS.md`, section Southern Railway.
+- 1.3 % failed weeks against a promise of 15 % means the frozen setting is **more careful than needed** here. The setting was not changed afterwards.
+- **Real blocks, primary measure: not significant** (mean rank 30 ± 17, p = 0.061). Daytime starts: 22 ± 13, p = 0.002.
+- **Added later:** one value per block section, because five notices lie around Gummidipundi. It gives 27 ± 22, p = 0.079. This is the strictest version.
+- **Clear misses** are informative: Sullurupeta yard (22:00-01:30, rank 99) and Chennai Beach-Tambaram (10:30-15:30, rank 70). There the railway cancelled suburban trains, or worked at night when express trains pass. The model holds trains and never cancels them, and its timetable lacks part of the suburban service.
+- Construction works rank 76-95. They need 9 to 11 hours and cannot follow quiet hours. This was not a planned comparison.
+- Three of the 15 maintenance blocks last five or six hours, longer than the four-hour limit of the planner.

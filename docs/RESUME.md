@@ -8,13 +8,16 @@ Keep the word "simulated". It protects you in interviews. Pick three points per 
 
 - Built an end-to-end planner that turns two station codes into a checked weekly maintenance plan for any Indian main line, from 382,549 public timetable stops; median solve 2.3 s.
 - Cut simulated failed weeks from 42 % (standard optimiser) to 8.5 % on 60 unseen weeks across 41 corridors, with 0 rule violations in 960 plans.
-- Shipped it like a product: typed Python, 148 tests, FastAPI with health and metrics, model versions, forecast monitoring that raises an alarm, one command that recreates every result.
+- Shipped it like a product: typed Python, 155 tests, FastAPI with health and metrics, model versions, forecast monitoring that raises an alarm, one command that recreates every result.
 
 ## Data scientist
 
 - Designed a pre-registered experiment (60 corridor-weeks, paired tests, Holm correction, corridors split for calibration) and reported a rejected main hypothesis instead of hiding it.
 - Found that real trains ran about six times later than my first assumption, using 1.28 million public observations, and withdrew all earlier results.
 - Trained quantile models with conformal calibration (P90 covers 89.7 % of held-out simulated jobs); removing them raised failed weeks by 34 points.
+
+- Ran an independent test with frozen settings on 72 new simulated weeks across 24 Southern Railway corridors: 1.3 % failed weeks against a promise of at most 15 %.
+- Collected 15 real maintenance-block notices and tested the delay model on them; reported honestly that the 24-hour result is not significant (p = 0.06) while the daytime result is (p = 0.002).
 
 ## Research / optimisation
 

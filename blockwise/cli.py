@@ -22,7 +22,8 @@ def demo(procs: int) -> None:
     from . import corridor, india
     india.build()
     (RESULTS / "corridors").mkdir(parents=True, exist_ok=True)
-    ids = list(corridor.catalogue().id)
+    from .southern import IDS
+    ids = [*corridor.catalogue().id, *IDS]
     with ProcessPoolExecutor(procs) as ex:
         list(ex.map(_bundle, ids))
 
@@ -54,6 +55,7 @@ def main() -> None:
     p.add_argument("--out", help="write the plan as JSON")
     for name, text in (("demo", "build the India map and saved weeks for the dashboard (about 25 minutes)"),
                        ("experiments", "run the national experiments (about 3 hours, resumes where it stopped)"),
+                       ("southern", "run the Southern Railway study (about 25 minutes)"),
                        ("reproduce", "models, experiments, stress tests, tables and charts: everything")):
         sub.add_parser(name, help=text).add_argument("--procs", type=int, default=2)
     sub.add_parser("stress", help="push the system until it breaks")
@@ -73,6 +75,9 @@ def main() -> None:
     if a.cmd in ("experiments", "reproduce"):
         from .experiments import run_all
         run_all(a.procs)
+    if a.cmd in ("southern", "reproduce"):
+        from .southern import run as southern
+        southern(a.procs)
     if a.cmd in ("stress", "reproduce"):
         from .stress import run
         run()

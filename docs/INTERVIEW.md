@@ -173,3 +173,20 @@ Real job and duration records, rules and compatibility set by railway engineers,
 - Add a rule to `checker.py` and a test that breaks it.
 
 Then ask for the mock interview.
+
+## Extra: five questions about Southern Railway
+
+**S1. Why did you do a second study there?**
+My final setting had been calibrated on all national weeks, so it had no independent test. I froze every setting, wrote the rules down, and planned 72 new weeks on 24 corridors. 1.3 % failed; the promise was at most 15 %.
+
+**S2. Is 1.3 % not suspiciously good?**
+It shows the setting is more careful than this zone needs. The corridors are shorter and trains are less late than in many zones. It still cost less than padding, so the extra care was cheap. All of it is simulated.
+
+**S3. Do you have any real maintenance data?**
+A little. 15 maintenance blocks that Southern Railway announced, with place and time. I checked whether my delay model finds those hours cheap. In daytime yes: 22 % of alternatives are cheaper, chance is 50 %. Over 24 hours the result is not significant, p = 0.06.
+
+**S4. Where did the model disagree with the railway?**
+At Chennai Beach-Tambaram and Sullurupeta yard. The railway cancels suburban trains during blocks; my model only holds them. That is the first thing I would add next.
+
+**S5. Which lines are missing?**
+Single lines, such as Rameswaram, Karur and the Alappuzha coast, together more than half of the zone's route length. Trains in both directions share one track there, which my train model cannot represent.

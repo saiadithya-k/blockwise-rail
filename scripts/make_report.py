@@ -191,6 +191,36 @@ def summaries(out):
         out += [f"\n## {head}\n", note + "\n\n", md(pd.DataFrame(rows))]
 
 
+def southern(out):
+    s, t, n, q = (load(f"southern{x}") for x in ("_summary", "_tests", "_notices", "_notices_test"))
+    raw, t = load("southern"), t.set_index("id")
+    label = {"rank": "All 24 hours (primary)", "rank_daylight": "Starts 06:00-18:00",
+             "rank_by_section": "All 24 hours, one value per block section (added later, strictest)"}
+    out += ["\n## Southern Railway\n", "Rules fixed before the run: `docs/SOUTHERN_PROTOCOL.md`.\n",
+            "\n### Real check: does the delay model agree with blocks that Southern Railway announced?\n",
+            "**Real notices, not simulated.** Rank = share of start times on that day that the model finds cheaper. "
+            "0 is the best hour, 50 is chance.\n\n",
+            md(pd.DataFrame([{"Measure": label[r.measure], "Values": r.notices, "Mean rank": f"{r.mean_rank:.0f} ± {r.ci95:.0f}",
+                              "p": f"{r.p:.3f}"} for r in q.itertuples()])), "\n",
+            md(pd.DataFrame([{"Place": r["place"], "Real block": f"{r['start']}-{r['end']}", "Days": r["days"], "Kind": r["kind"],
+                              "Rank": f"{r['rank']:.0f}"} for _, r in n.sort_values(["kind", "rank"], ascending=[False, True]).iterrows()])),
+            f"\n### Simulated weeks with frozen national settings\n\n{len(raw) // 6} weeks on {raw.corridor.nunique()} corridors, "
+            f"{len(raw)} plans, {int(raw.violations.sum())} rule violations.\n\n"]
+    p = s.pivot(index="method", columns="metric", values=["mean", "ci95"])
+    out.append(md(pd.DataFrame([{"Method": NAMES[m], "Weeks failed %": pm(p["mean", "fail: base"][m], p["ci95", "fail: base"][m], 1, 100),
+                                 "Total cost": pm(p["mean", "total_cost"][m], p["ci95", "total_cost"][m]),
+                                 "Booked hours": pm(p["mean", "booked_hours"][m], p["ci95", "booked_hours"][m])}
+                                for m in ("requested", "normal", *ORDER)])))
+    a = t.loc["S1"]
+    out.append(f"\n- S1, promise of at most 15 %: {pm(a['value'], a.ci95, 1, 100)} % failed (corridors on track not used for calibration: "
+               f"{pm(a.new_track, a.new_ci95, 1, 100)} %). {'Met' if a.supported else 'NOT met'}.\n")
+    for i, m in (("S2", "padding"), ("S3", "tuned greedy")):
+        r = t.loc[i]
+        out.append(f"- {i}, cost against {m}: {r['value']:+.1f} ± {r.ci95:.1f} % of the mean, {r.typical:+.1f} ± {r.typical_ci95:.1f} % on a "
+                   f"typical corridor, better on {100 * r.better:.0f} % of corridors, "
+                   f"p {'< 0.001' if r.p_holm < .001 else f'= {r.p_holm:.3f}'}. {'Supported' if r.supported else 'Not supported'}.\n")
+
+
 def stress(out):
     s = load("stress")
     if s is None:
@@ -281,7 +311,7 @@ def main():
     IMG.mkdir(parents=True, exist_ok=True)
     out = ["# Results\n", "Built by `scripts/make_report.py` from the CSV files in this folder. **Maintenance jobs, overruns, crews and freight are simulated.** "
            "Timetable and lateness statistics are real. Costs are weighted train-delay minutes.\n\n"]
-    for f in (main_result, targets, summaries, stress, lateness, models, india):
+    for f in (main_result, southern, targets, summaries, stress, lateness, models, india):
         f(out)
     (RES / "RESULTS.md").write_text("".join(x if x.startswith("\n") or not i else x for i, x in enumerate(out)), encoding="utf-8")
     print("wrote results/RESULTS.md and docs/img")

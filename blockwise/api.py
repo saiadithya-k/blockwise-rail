@@ -26,6 +26,7 @@ from .plan import Plan
 from .reliability import plan_for_target
 from .replan import Disruption, apply_event, diff, keep_going, repair_greedy, replan
 from .simulate import make_scenarios, sample_ratios
+from .southern import IDS
 
 app = FastAPI(title="Blockwise", version=__version__, description=service.NOTICE)
 WEB = Path(__file__).parent / "web"
@@ -152,7 +153,7 @@ def evidence():
 
 @app.get("/corridors/{cid}.json", include_in_schema=False)
 def ready(cid: str):
-    if cid not in set(C.catalogue().id):
+    if cid not in {*C.catalogue().id, *IDS}:
         raise HTTPException(404, "No saved week for this corridor.")
     return _file(f"corridors/{cid}.json")
 

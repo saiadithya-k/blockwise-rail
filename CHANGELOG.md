@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.0, 31 December 2026
+
+- Southern Railway: 24 double-line corridors, independent test with frozen settings, 18 real block notices with sources.
+- First comparison of the delay model with real decisions. Encouraging in daytime, not significant over 24 hours.
+- Dashboard: Southern Railway map, real blocks on the train graph, evidence section.
+
 ## 2.0.0, 31 December 2026
 
 - Any corridor in India instead of one; 41 tested.

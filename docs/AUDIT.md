@@ -65,7 +65,7 @@ These are my own scores, not an outside review.
 | Area | v1 | v2 | Evidence | Why not higher |
 |---|---:|---:|---|---|
 | Problem | 8 | 8 | Official need, clear question | No user has confirmed it |
-| Data | 3 | **6** | National real timetable and lateness | Every repair job and duration is still simulated; timetable of about 2016 |
+| Data | 3 | **6** | National real timetable and lateness; since 2.1 also 15 real maintenance-block notices | Every repair job and duration is still simulated; the real notices are too few to calibrate anything; timetable of about 2016 |
 | Models | 4 | **7** | Calibrated ranges with a measured effect; a real-data model with its failures shown | The planning models learn data I made |
 | Experiments | 5 | 9 | Fixed hypotheses, unseen corridors, Holm, ablation, a rejected idea reported | One author wrote simulator and planner |
 | Safety | 7 | 8 | 0 violations in 960 test and 300 random plans; fault tests; refuses promises outside the tested range | No railway engineer has checked the rules |
@@ -94,3 +94,14 @@ Six areas reach 8. Data and Models do not, and more programming cannot fix that:
 3. New training and calibration on those records, then a silent trial of several months beside human planners.
 4. Single-line working and station capacity in the train model.
 5. Security, access control, integration, and a formal safety case approved by the railway. Until then no output may be used for a real block.
+
+## Part 3: version 2.1, Southern Railway
+
+| Upgrade | Before | After | Kept? |
+|---|---|---|---|
+| Coverage of the zone | 3 corridors, chosen by a train-count guess | 24 corridors on all main double lines, by published track lists | Yes |
+| Independent test of the live setting | None | 1.3 ± 0.4 % failed weeks, promise 15 % | Yes |
+| Real maintenance decisions | None | 15 notices; daytime rank 22 % (p = 0.002), 24-hour rank 30 % (p = 0.06) | Yes, as a first check |
+
+The scores do not change. The Data score stays at 6: a handful of notices is a check, not a data set.
+**Most useful next step:** let the planner cancel or shorten suburban trains, and add single-line working.

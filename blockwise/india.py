@@ -12,7 +12,7 @@ import numpy as np
 import pandas as pd
 
 from . import corridor as C
-from .config import RESULTS
+from .config import DATA, RESULTS
 
 STEPS, WINDOW = 96, 12      # 15-minute steps per day; 3 hours
 
@@ -56,10 +56,12 @@ def build() -> dict:
     links = [[round(lon[r.a], 2), round(lat[r.a], 2), round(lon[r.b], 2), round(lat[r.b], 2), r.trains, r.quiet3h]
              for r in near.itertuples()]
     cor = []
-    for r in C.catalogue().itertuples():
-        net = C.get(r.id)
+    south = pd.read_csv(DATA / "southern" / "corridors.csv")
+    for cid, group in [*((c, "national") for c in C.catalogue().id), *((c, "southern") for c in south.id)]:
+        net = C.get(cid)
         q: list = [x.quiet3h for x in df.itertuples() if x.a in set(net.codes) and x.b in set(net.codes)] or [0]
-        cor.append({"id": net.id, "name": net.name, "zone": net.zone, "km": round(float(net.km[-1]), 1), "sections": net.n,
+        cor.append({"id": net.id, "group": group, "name": net.name, "zone": net.zone,
+                    "km": round(float(net.km[-1]), 1), "sections": net.n,
                     "trains": round(float(np.mean(list(net.trains_per_day.values()))), 1), "quiet3h": round(float(np.mean(q)), 2),
                     "late": round(net.late_scale * float(C.zone_lateness(net.zone)["mean"].mean()), 1),
                     "path": [[round(x, 3), round(y, 3)] for x, y in net.lonlat]})

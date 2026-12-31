@@ -4,6 +4,7 @@ The rules were fixed before the run: docs/SOUTHERN_PROTOCOL.md.
 """
 from __future__ import annotations
 
+import json
 from dataclasses import replace
 from typing import Any
 
@@ -66,7 +67,7 @@ def summary(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     new = rob[~rob.index.isin(SEEN)]["fail: base"]
     a, h = ci(rob["fail: base"])
     b, bh = ci(new)
-    tests = [{"id": "S1", "value": a, "ci95": h, "new_track": b, "new_ci95": bh, "supported": bool(a <= .15)}]
+    tests: list[dict] = [{"id": "S1", "value": a, "ci95": h, "new_track": b, "new_ci95": bh, "supported": bool(a <= .15)}]
     ps = []
     for i, m in (("S2", "padded"), ("S3", "greedy")):
         d = rob.total_cost - g.loc[m].total_cost
@@ -75,8 +76,8 @@ def summary(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
         ps.append(float(stats.wilcoxon(d).pvalue))
         tests.append({"id": i, "value": 100 * d.mean() / base, "ci95": 100 * ci(d)[1] / base, "typical": t, "typical_ci95": th,
                       "better": float((d < 0).mean())})
-    for t, p in zip(tests[1:], holm(ps)):
-        t["p_holm"], t["supported"] = p, bool(p < .05 and t["value"] < 0)
+    for row, p in zip(tests[1:], holm(ps)):
+        row["p_holm"], row["supported"] = p, bool(p < .05 and row["value"] < 0)
     return pd.DataFrame(rows), pd.DataFrame(tests)
 
 
@@ -110,7 +111,7 @@ def _nearest(st, route, pos, c) -> float:
     return float(pos[min(range(len(route)), key=lambda i: C.straight_km(st, route[i], c))])
 
 
-def rank_notices() -> pd.DataFrame:
+def rank_notices(curves: dict | None = None) -> pd.DataFrame:
     """Where does the real start stand among all starts of that day, by our price of train delay?"""
     rows: list[dict] = []
     starts = np.arange(0, DAY, STEP)
@@ -118,26 +119,33 @@ def rank_notices() -> pd.DataFrame:
     for r in notices().itertuples():
         inst = replace(generate(1, n_jobs=3, days=8, corridor=r.corridor), freight=[])
         table = DelayTable(inst.net, nominal_trains(inst), inst.horizon)
-        ranks, light, best = [], [], []
+        ranks, light, best, shape = [], [], [], []
         for date in r.dates:
             day = pd.Timestamp(date).weekday()
             t = day * DAY + starts
-            cost = sum(np.asarray(table.cost(ln, s, t, t + r.length, True, False), float) for ln in C.LINES for s in r.sections)
+            cost = np.sum([np.asarray(table.cost(ln, s, t, t + r.length, True, False), float)
+                           for ln in C.LINES for s in r.sections], axis=0)
             k = r.t0 // STEP
+            shape.append(cost / max(1e-9, float(np.median(cost))))
             own = float(np.interp(r.t0, starts, cost))
             ranks.append(100 * ((cost < own - 1e-9).mean() + .5 * (np.abs(cost - own) <= 1e-9).mean()))
             sun = (starts >= 360) & (starts <= 1080)
             light.append(100 * (cost[sun] < own - 1e-9).mean() if sun[k] else np.nan)
             best.append(own / max(1e-9, float(np.median(cost))))
+        if curves is not None:
+            curves[int(r.id)] = [round(float(v), 2) for v in np.mean(shape, axis=0)]
         rows.append({"id": r.id, "corridor": r.corridor, "place": r.place, "kind": r.kind, "start": r.start, "end": r.end,
-                     "hours": r.length / 60, "days": len(r.dates), "sections": len(r.sections), "rank": np.mean(ranks),
+                     "hours": r.length / 60, "days": len(r.dates), "sections": len(r.sections), "first_section": r.sections[0],
+                     "rank": np.mean(ranks),
                      "rank_daylight": np.mean(light), "cost_vs_median": np.mean(best)})
     return pd.DataFrame(rows)
 
 
 def test_notices(df: pd.DataFrame) -> pd.DataFrame:
     d, rows = df[df.kind == "maintenance"], []
-    for name in ("rank", "rank_daylight"):
+    spot = d.corridor + d.first_section.astype(str)        # notices on the same block section are not independent
+    d = d.assign(rank_by_section=d.groupby(spot)["rank"].transform("mean").where(~spot.duplicated()))
+    for name in ("rank", "rank_daylight", "rank_by_section"):
         x = d[name].dropna()
         a, h = ci(x)
         rows.append({"measure": name, "notices": len(x), "mean_rank": a, "ci95": h, "p": float(stats.wilcoxon(x - 50).pvalue)})
@@ -158,7 +166,9 @@ def build_catalogue() -> pd.DataFrame:
 
 def run(procs: int = 2) -> None:
     build_catalogue()
-    r = rank_notices()
+    curves: dict = {}
+    r = rank_notices(curves)
+    (RESULTS / "southern_curves.json").write_text(json.dumps(curves), encoding="utf-8")
     r.round(3).to_csv(RESULTS / "southern_notices.csv", index=False)
     test_notices(r).to_csv(RESULTS / "southern_notices_test.csv", index=False)
     df = pool(run_week, [(c, s) for s in SEEDS for c in IDS], procs)

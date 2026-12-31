@@ -19,6 +19,7 @@ INDIA = DATA / "india"
 DEFAULT = "SEGM-BPQ"
 DETOUR = 1.055             # rail km per straight-line km, median of 7,678 station pairs (scripts/build_india.py)
 MIN_SECTION, MAX_SECTIONS = 7.0, 60
+LONGEST_TESTED = 143.2     # km, MAS-GDR in the Southern Railway study; no promise is given beyond it
 LINES = ("DN", "UP")
 TYPE_CLASS = {"Raj": "PREMIUM", "Drnt": "PREMIUM", "Shtb": "PREMIUM", "SKr": "SUPERFAST", "SF": "SUPERFAST",
               "GR": "SUPERFAST", "JShtb": "SUPERFAST", "Exp": "EXPRESS", "Mail": "EXPRESS"}

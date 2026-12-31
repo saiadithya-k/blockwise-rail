@@ -1,0 +1,25 @@
+id,name,zone,km,sections,min_trains,max_trains,late_scale,shares_calibration_track
+MAS-GDR,Chennai Central to Gudur Jn,SR,143.2,13,15.6,31.4,1.37,False
+MAS-AJJ,Chennai Central to Arakkonam,SR,71.9,8,23.1,42.9,0.79,False
+AJJ-KPD,Arakkonam to Katpadi Jn,SR,63.8,5,33.6,35.9,1.41,False
+KPD-JTJ,Katpadi Jn to Jolarpettai,SR,87.3,9,40.7,43.3,1.63,False
+JTJ-SA,Jolarpettai to Salem Jn,SR,123.7,12,27.3,37.4,1.42,False
+SA-ED,Salem Jn to Erode Jn,SR,61.7,5,37.1,42.0,1.34,False
+ED-CBE,Erode Jn to Coimbatore Jn,SR,103.2,9,29.4,40.4,1.14,False
+CBE-SRR,Coimbatore Jn to Shoranur Jn,SR,97.5,9,21.7,37.0,1.09,False
+SRR-ERS,Shoranur Jn to Ernakulam Jn,SR,104.1,9,29.0,48.9,1.18,False
+ERS-KTYM,Ernakulam Jn to Kottayam,SR,57.0,6,21.7,28.1,1.16,False
+KTYM-QLN,Kottayam to Kollam Jn,SR,93.5,9,25.1,39.9,1.39,True
+QLN-TVC,Kollam Jn to Trivandrum Central,SR,64.3,7,29.3,33.9,0.93,False
+SRR-CLT,Shoranur Jn to Kozhikode,SR,88.3,8,25.1,26.7,1.17,True
+CLT-CAN,Kozhikode to Kannur,SR,90.9,9,26.0,26.7,1.28,True
+CAN-MAQ,Kannur to Mangalore Cntl,SR,134.0,13,13.7,22.7,1.02,True
+MS-CGL,Chennai Egmore to Chengalpattu,SR,57.9,7,29.0,71.6,0.77,False
+CGL-VM,Chengalpattu to Villupuram Jn,SR,106.4,10,22.7,24.9,0.76,False
+VM-ALU,Villupuram Jn to Ariyalur,SR,110.4,10,14.4,16.4,0.99,False
+ALU-TPJ,Ariyalur to Tiruchirappalli,SR,70.9,8,11.0,17.4,0.78,False
+TPJ-DG,Tiruchirappalli to Dindigul Jn,SR,96.5,11,3.0,15.9,0.61,False
+DG-VPT,Dindigul Jn to Virudunagar Jn,SR,109.6,10,12.7,21.7,0.55,False
+VPT-TEN,Virudunagar Jn to Tirunelveli,SR,113.5,8,11.6,14.9,0.49,False
+TEN-NCJ,Tirunelveli to Nagercoil Jn,SR,75.1,6,10.6,10.7,0.44,False
+TPJ-TJ,Tiruchirappalli to Thanjavur,SR,52.3,5,15.4,16.1,0.61,False

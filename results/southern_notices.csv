@@ -1,0 +1,19 @@
+id,corridor,place,kind,start,end,hours,days,sections,first_section,rank,rank_daylight,cost_vs_median
+1,MAS-GDR,Kavaraippettai to Gummidipundi yard,maintenance,11:15,15:15,4.0,2,1,4,1.562,2.041,0.308
+2,MAS-GDR,Kavaraippettai to Gummidipundi,maintenance,13:15,17:15,4.0,6,1,4,34.375,27.891,0.889
+3,MAS-GDR,Ponneri to Kavaraippettai,maintenance,13:20,17:20,4.0,4,1,4,35.938,32.653,0.921
+4,MAS-GDR,Ponneri to Gummidipundi,maintenance,09:15,15:15,6.0,2,1,4,52.604,47.959,1.017
+5,MAS-GDR,Ponneri to Gummidipundi,maintenance,09:15,13:15,4.0,2,1,4,74.479,59.184,1.255
+6,MAS-GDR,Tada to Sullurupeta,maintenance,09:10,15:10,6.0,1,2,7,4.167,8.163,0.637
+7,MAS-GDR,Sullurupeta yard,maintenance,22:00,01:30,3.5,1,1,8,99.479,,1.543
+8,MAS-GDR,Attippattu to Minjur,maintenance,10:00,12:30,2.5,1,2,2,27.604,26.531,0.603
+9,CGL-VM,Tindivanam to Mailam,maintenance,12:15,16:15,4.0,3,1,6,0.521,0.0,0.205
+10,CGL-VM,Perani yard,maintenance,13:00,15:00,2.0,2,1,8,5.729,10.204,0.153
+11,CGL-VM,Chengalpattu yard,maintenance,11:40,15:40,4.0,4,1,0,3.125,6.122,0.248
+12,MS-CGL,Kattangulattur yard,maintenance,11:30,15:00,3.5,1,1,5,8.854,2.041,0.233
+13,MS-CGL,Chennai Beach to Tambaram,maintenance,10:30,15:30,5.0,2,4,0,70.312,61.224,1.652
+14,KPD-JTJ,Katpadi yard,maintenance,21:00,00:30,3.5,2,1,0,28.125,,0.769
+15,KPD-JTJ,Gudiyattam to Valathoor,maintenance,12:50,15:50,3.0,1,2,2,4.167,8.163,0.226
+16,MS-CGL,Tambaram yard,construction,07:00,16:00,9.0,1,1,3,75.521,89.796,1.391
+17,MS-CGL,Chennai Beach to Kodambakam,construction,05:10,16:10,11.0,1,1,0,94.792,,2.028
+18,MAS-AJJ,Tiruninravur yard,construction,05:40,15:05,9.417,1,1,3,82.292,,1.295

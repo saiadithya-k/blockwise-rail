@@ -25,6 +25,11 @@ Track must be closed to be repaired. If one closure overruns, the crew reaches t
 
 ![Results](docs/img/main.png)
 
+### Southern Railway in depth
+
+- **Independent test.** 72 simulated weeks on all 24 main double-line corridors of the zone, with every setting frozen from the national study: 1.3 % of weeks failed (promise: at most 15 %), at 12.9 ± 3.7 % lower cost than padding.
+- **First check against real blocks.** Southern Railway announced 15 maintenance blocks with place and time in 2025-26. Among daytime starts, my delay model finds only 22 % of the alternatives cheaper than the hour really chosen (chance: 50 %, p = 0.002). Over all 24 hours it is 30 % and not significant (p = 0.06). Encouraging, not proof: few notices, all from the Chennai division.
+
 ### What did not work
 
 - **My main research idea.** Buying less protection in easy weeks kept its promise but saved nothing measurable (1.2 ± 1.8 %, p = 0.46). It was removed.
@@ -53,6 +58,7 @@ On Linux or macOS use `source .venv/bin/activate`. With Docker: `docker build -t
 | Command | What it does |
 |---|---|
 | `blockwise plan --corridor GHY-NBQ` | plans one simulated week on any corridor and checks it |
+| `blockwise southern` | runs the Southern Railway study (about 30 minutes) |
 | `blockwise reproduce` | recreates every model, experiment, table and chart (two to three hours on 2 cores) |
 | `blockwise experiments`, `stress`, `report`, `demo` | the single steps of `reproduce` |
 | `blockwise site public` | writes a static dashboard that any free host can serve |
@@ -93,4 +99,5 @@ flowchart LR
 
 ## Data and licences
 
+Real block notices: facts from public notices of Southern Railway and press reports, each with its link in `data/southern/blocks.csv`.
 Timetable: [datameet/railways](https://github.com/datameet/railways), CC0. Lateness: statistics computed from the public data of the RSTGCN paper ([arXiv 2510.01262](https://arxiv.org/abs/2510.01262)); its records are not included because they carry no licence. Code: MIT.

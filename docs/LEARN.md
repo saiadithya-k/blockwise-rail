@@ -122,3 +122,19 @@ Being able to explain why something was removed shows more judgement than anothe
 ## Study plan
 
 Day 1: parts 1-6. Day 2: 7-9. Day 3: 10-12, the heart. Day 4: 13-16 and `results/RESULTS.md`. Day 5: 17-19. Day 6: the 50 questions. Day 7: the mock interview.
+
+## 20. Southern Railway (version 2.1): `southern.py`, `docs/SOUTHERN_PROTOCOL.md`
+
+**Why a second study?** In the national study the final setting was calibrated on all 60 weeks, so nothing was left to test it on. Southern Railway gave new corridors. The settings were **frozen** first, then 72 new weeks were planned. This is called **external validation**.
+
+**What came out.** 1.3 % failed weeks instead of the promised 15 % or less. That sounds perfect, but it also says that the setting is too careful for this zone. I did not lower it afterwards, because then the test would no longer be independent.
+
+**Real blocks.** Southern Railway publishes notices such as "Tindivanam to Mailam, 12:15 to 16:15". For each one the program prices the same closure at all 96 quarter-hours of that day and asks: how many start times would have been cheaper? If the model knew nothing, the answer would be 50 % on average.
+
+- All 24 hours: 30 %, p = 0.06. **Not significant.**
+- Daytime only: 22 %, p = 0.002.
+- Strictest version, one value per block section: 27 %, p = 0.08.
+
+**Say it like this:** "The first real check points in the right direction, but 15 notices from one division are not proof." Never say "validated on real data".
+
+**Two lessons from the misses.** Real controllers cancel suburban trains; my model only delays them. And some real blocks last six hours; my planner stops at four.

@@ -10,7 +10,7 @@ import pandas as pd
 from . import corridor as C
 from .baselines import greedy, smart_greedy
 from .checker import RULES, check
-from .config import DEPT_NAME, RESULTS, PlannerConfig
+from .config import DATA, DEPT_NAME, RESULTS, PlannerConfig
 from .explain import explain
 from .instance import Instance, generate
 from .optimise import Beliefs, normal
@@ -78,18 +78,37 @@ def bundle(cid: str, seed: int = 42, target: float = .15, limit: float = 40) -> 
     for k, p in plans.items():
         p.solver.setdefault("reliability", {"predicted": round(predict_survival(p, inst, bel), 3)})
         out["plans"][k] = view(inst, p, scs, ratios, explain_all=k in ("normal", "robust"))
+    if (n := _notices(cid)):
+        out["notices"] = n
     return out
+
+
+def _notices(cid: str) -> list[dict]:
+    """Real blocks announced by Southern Railway on this corridor, for display beside the simulated ones."""
+    from .southern import IDS, notices
+    if cid not in IDS:
+        return []
+    d = notices()
+    return [{"place": r["place"], "kind": r["kind"], "sections": list(r["sections"]),
+             "t0": int(r["t0"]), "length": int(r["length"]),
+             "dates": r["dates"], "days": sorted({pd.Timestamp(x).weekday() for x in r["dates"]}), "source": r["source"]}
+            for _, r in d[d.corridor == cid].iterrows()]
 
 
 def evidence() -> dict:
     """Result tables for the dashboard. Missing files are skipped, so a partial run still shows something."""
     out = {}
     for name in ("hypotheses", "rivals", "targets", "shifts", "ablation_summary", "replan_summary",
-                 "risk_summary", "lateness_model", "stress"):
+                 "risk_summary", "lateness_model", "stress",
+                 "southern_summary", "southern_tests", "southern_notices", "southern_notices_test"):
         f = RESULTS / f"{name}.csv"
         if f.exists():
             df = pd.read_csv(f)
             out[name] = json.loads(df.round(4).to_json(orient="records"))
+    f = RESULTS / "southern_curves.json"
+    if f.exists():
+        out["southern_curves"] = json.loads(f.read_text())
+        out["southern_sources"] = pd.read_csv(DATA / "southern" / "blocks.csv")[["id", "source"]].to_dict("records")
     f = RESULTS / "reliability.csv"
     if f.exists():
         g = pd.read_csv(f).groupby(["method", "rule"])[["fail", "total_cost", "weighted_delay", "booked_hours"]]

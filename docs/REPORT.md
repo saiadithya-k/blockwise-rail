@@ -60,6 +60,10 @@ The protocol, the main outcome (total cost) and four hypotheses were fixed befor
 
 **Repair.** After a mid-week event a greedy repair (0.02 s) was as good as re-optimisation within the measured uncertainty.
 
+**Independent test on Southern Railway.** With all settings frozen, 72 new simulated weeks on 24 corridors gave 1.3 ± 0.4 % failed weeks (promise: 15 %), 12.9 ± 3.7 % lower mean cost than padding and 37.0 ± 29.7 % lower than greedy, both p < 0.001 after Holm correction. The setting is more careful than this zone needs.
+
+**Real block notices.** For 15 maintenance blocks announced by Southern Railway, the delay model ranks the real start at 30 ± 17 % of all start times (50 % = chance, p = 0.061, not significant) and at 22 ± 13 % of daytime starts (p = 0.002). With one value per block section the 24-hour rank is 27 ± 22 % (p = 0.079). The largest misses are places where the railway cancels suburban trains, which the model does not do.
+
 **Real lateness.** A boosted quantile model improves P90 loss by 9 % over each train's own history on later days, and is worse in two of three unseen zones.
 
 ## 7. Threats to validity
@@ -69,7 +73,8 @@ The protocol, the main outcome (total cost) and four hypotheses were fixed befor
 3. The timetable is about ten years old. There are no diversions and no station limits.
 4. Weeks of one simulation are more alike than real weeks, so exchangeability is easier here than in reality.
 5. Intervals over corridors treat overlapping random splits as fixed and do not include uncertainty in the simulator itself.
-6. The final setting is calibrated on all 60 weeks and has no separate test.
+6. The final setting is calibrated on all 60 national weeks. Its only independent test is in one zone, inside the same simulator.
+7. The real notices are few, come from one division and exist only where passenger trains were changed.
 
 ## 8. Conclusion
 

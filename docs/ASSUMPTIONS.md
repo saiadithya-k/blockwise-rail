@@ -64,6 +64,8 @@ The full pages could not be opened during development. Read the originals before
 | A20 | Crews and machines grow with corridor length: about one crew per department for every 45-65 km | Sets how tight the week is |
 | A21 | About 0.31 jobs per km of track and week (0.62 per km of double line), equal on all corridors | Real demand depends on age and traffic |
 | A22 | Lateness at a corridor is the zone's daily lateness, scaled by its stations' own average | Ignores that one late train delays the next before it arrives |
+| A23 | Trains are held, never cancelled. Real notices of Southern Railway show suburban trains being cancelled or cut short during blocks | Delays on suburban lines are too high |
+| A24 | Double track in the Southern Railway study follows Wikipedia tables, not an official list. Extra lines near Chennai are ignored | Delays near Chennai are too high |
 
 ## Checker rules
 
