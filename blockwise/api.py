@@ -35,7 +35,7 @@ app.add_middleware(CORSMiddleware, allow_origins=ORIGINS, allow_methods=["GET", 
 WEB = Path(__file__).parent / "web"
 STATE = ROOT / "state"
 HOSTED = bool(os.environ.get("RENDER"))          # Render sets this itself; its free plan has 512 MB and a tenth of a CPU
-READ_ONLY = os.environ.get("BLOCKWISE_READ_ONLY", "1" if HOSTED else "0") == "1"        # for public hosting: no decisions are stored
+READ_ONLY = os.environ.get("BLOCKWISE_READ_ONLY", "1" if HOSTED else "0") == "1"  # public hosting stores no decisions
 MAX_SOLVE = float(os.environ.get("BLOCKWISE_MAX_SECONDS", "20" if HOSTED else "40"))
 MAX_JOBS = int(os.environ.get("BLOCKWISE_MAX_JOBS", "110" if HOSTED else "220"))      # a free host with 512 MB needs a lower limit
 LOCK = threading.Lock()                          # one solve at a time on a small machine
