@@ -112,15 +112,15 @@ def _nearest(st, route, pos, c) -> float:
 
 def rank_notices() -> pd.DataFrame:
     """Where does the real start stand among all starts of that day, by our price of train delay?"""
-    rows = []
+    rows: list[dict] = []
     starts = np.arange(0, DAY, STEP)
+    r: Any
     for r in notices().itertuples():
-        inst = replace(generate(1, n_jobs=3, corridor=r.corridor), freight=[])
+        inst = replace(generate(1, n_jobs=3, days=8, corridor=r.corridor), freight=[])
         table = DelayTable(inst.net, nominal_trains(inst), inst.horizon)
         ranks, light, best = [], [], []
         for date in r.dates:
             day = pd.Timestamp(date).weekday()
-            day = min(day, 5)                               # Sunday night would leave the simulated week
             t = day * DAY + starts
             cost = sum(np.asarray(table.cost(ln, s, t, t + r.length, True, False), float) for ln in C.LINES for s in r.sections)
             k = r.t0 // STEP
