@@ -67,6 +67,42 @@ def test_server_offers_every_saved_corridor_and_nothing_else():
     assert c.get("/corridors/XX-YY.json").status_code == 404
 
 
+def test_repair_works_on_a_machine_that_never_saw_the_plan():
+    from fastapi.testclient import TestClient
+
+    from blockwise import api
+    c = TestClient(api.app)
+    p = c.post("/api/plan", json={"corridor": "ERS-KTYM", "seed": 3, "time_limit": 5}).json()
+    keep = ("id", "section", "line", "start", "end", "jobs", "power_off", "disconnect")
+    sent = {"corridor": "ERS-KTYM", "seed": 3, "unscheduled": p["unscheduled"],
+            "blocks": [{k: b[k] for k in keep} for b in p["blocks"]]}
+    ask = {"plan_id": p["plan_id"], "resource": "ENG-1", "day": 1, "hours": 48}
+    here = c.post("/api/replan", json=ask).json()
+    api.PLANS.clear()
+    assert c.post("/api/replan", json=ask).status_code == 404
+    there = c.post("/api/replan", json={**ask, "plan": sent}).json()
+    assert there["diff"] == here["diff"] and there["violations"] == []
+    sent["blocks"][1] = {**sent["blocks"][0], "id": "X", "jobs": sent["blocks"][1]["jobs"]}
+    api.PLANS.clear()
+    assert c.post("/api/replan", json={**ask, "plan": sent}).status_code == 422
+    sent["blocks"][1]["jobs"] = ["NOPE"]
+    assert c.post("/api/replan", json={**ask, "plan": sent}).status_code == 422
+
+
+def test_models_work_on_a_read_only_disk(monkeypatch):
+    from blockwise import models
+
+    def refuse(*a):
+        raise OSError("read-only")
+    monkeypatch.setattr(models, "_save", refuse)
+    monkeypatch.setattr(models, "MODELS", models.MODELS / "missing")
+    models._bundle.cache_clear()
+    try:
+        assert models.info()["simulated"] and len(models.load()) == 2
+    finally:
+        models._bundle.cache_clear()
+
+
 def test_only_the_public_page_may_call_from_another_site():
     from fastapi.testclient import TestClient
 

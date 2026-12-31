@@ -1,14 +1,22 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "installCommand": "",
   "buildCommand": "mkdir -p public/corridors && cp blockwise/web/index.html results/india.json results/evidence.json public/ && cp results/corridors/*.json public/corridors/",
   "outputDirectory": "public",
+  "regions": ["bom1"],
+  "functions": {
+    "api/index.py": {"maxDuration": 300, "excludeFiles": "{results/corridors/**,results/*.csv.gz,docs/**,tests/**,public/**,scripts/**,data/india/raw/**}"}
+  },
+  "rewrites": [
+    {"source": "/api/(.*)", "destination": "/api/index"},
+    {"source": "/docs", "destination": "/api/index"},
+    {"source": "/openapi.json", "destination": "/api/index"}
+  ],
   "headers": [
     {"source": "/(.*)", "headers": [
       {"key": "X-Content-Type-Options", "value": "nosniff"},
       {"key": "Referrer-Policy", "value": "strict-origin-when-cross-origin"}
     ]},
-    {"source": "/(.*).json", "headers": [{"key": "Cache-Control", "value": "public, max-age=3600"}]}
+    {"source": "/(india|evidence|corridors/.*).json", "headers": [{"key": "Cache-Control", "value": "public, max-age=3600"}]}
   ]
 }

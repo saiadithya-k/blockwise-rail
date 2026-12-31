@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="backend" content="https://blockwise-planner.onrender.com">
+<meta name="backend" content="">
 <title>Blockwise block planner</title>
 <meta name="claude:search" content="Dashboard that plans simulated railway maintenance blocks on corridors across India. A dark map of the rail network opens the page; choosing a corridor shows a time-distance train graph with trains and coloured blocks, plan comparison, reasons for each job and measured evidence. A guided demo walks through it. Yellow station boards, white chart paper. Also known as a train graph, control chart or possession planner.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600&family=Khand:wght@500;600&display=swap">
@@ -183,7 +183,7 @@ function why(){const p=P(),j=J(job);if(!j){$('why').innerHTML='<h2>Pick a block<
  $('why').innerHTML=h}
 async function decide(dec){const b=blockOf(job),officer=$('off').value.trim(),note=$('note').value.trim();if(officer.length<2){$('dmsg').textContent='Enter the officer name first.';$('off').focus();return}
  if(dec==='approve'&&(P().violations.length||P().status==='NO_VALID_PLAN')){$('dmsg').textContent='This plan is not valid, so its blocks cannot be accepted.';return}
- if(live&&P().plan_id){const r=await api('api/decision',{plan_id:P().plan_id,block_id:b.id,decision:dec,officer,note});if(r.error){$('dmsg').textContent=r.error;return}}
+ if(live&&!readonly&&P().plan_id){const r=await api('api/decision',{plan_id:P().plan_id,block_id:b.id,decision:dec,officer,note});if(r.error){$('dmsg').textContent=r.error;return}}
  decisions[cur+b.id]={decision:dec,officer,note};why()}
 function bars(el,items,on){el.innerHTML=items.map(([t,s,rows,f,mark])=>{const mx=Math.max(...rows.map(r=>r[2]+(r[3]||0)),mark||0,1e-9);return`<div><h3>${t}</h3><p class="small soft" style="margin:2px 0 8px">${s}</p>${rows.map(([k,name,v,c])=>`<div class="bar ${k===on?'on':''}"><span>${esc(name)}</span><div><i style="width:${100*Math.max(0,v)/mx}%"></i>${c?`<u style="left:${100*Math.max(0,v-c)/mx}%;width:${200*c/mx}%"></u>`:''}${mark?`<s style="left:${100*mark/mx}%"></s>`:''}</div><b>${f(v)}</b></div>`).join('')}</div>`}).join('')}
 function compare(){const ks=Object.keys(D.plans).filter(k=>k!=='repair'),r=f=>ks.map(k=>[k,NAMES[k]||k,f(D.plans[k])]);$('cmpnote').textContent=`One week is an example, not evidence. Survival uses ${P().duration_scenarios} simulated weeks, delay uses ${P().train_scenarios} full train simulations.`;
@@ -207,9 +207,10 @@ function proof(){const R=E.reliability,V=E.rivals;if(!R||!V){$('proof').hidden=t
 
 /* live solving */
 /* The page may be served by the planner itself, or as static files with the planner on another host that sleeps when idle. */
-let base='',waking=false;
-const healthy=(b,ms)=>fetch(b+'api/health',{signal:AbortSignal.timeout(ms)}).then(async r=>r.ok&&(await r.json()).status==='ok').catch(()=>false);
-async function connect(){if(await healthy('',5000)){live=true;return}
+let base='',waking=false,readonly=false;
+const healthy=(b,ms)=>fetch(b+'api/health',{signal:AbortSignal.timeout(ms)}).then(async r=>{if(!r.ok)return false;const h=await r.json();readonly=!!h.read_only;return h.status==='ok'}).catch(()=>false);
+async function connect(){waking=true;if(D)forms();if(await healthy('',60000)){live=true;waking=false;if(D)forms();return}
+ waking=false;if(D)forms();
  const far=document.querySelector('meta[name=backend]')?.content;if(!far||!/^https?:$/.test(location.protocol))return;const b=far.replace(/\/?$/,'/'),end=Date.now()+150000;waking=true;if(D)forms();
  while(Date.now()<end){if(await healthy(b,90000)){base=b;live=true;setInterval(()=>{if(!document.hidden)healthy(b,90000)},600000);break}await new Promise(r=>setTimeout(r,5000))}
  waking=false;if(D)forms()}
@@ -222,7 +223,7 @@ function forms(){const dis=live?'':'disabled',f=(id,t,a,b,s,v)=>`<label>${t}: <o
 async function solve(){const b=$('solve'),v=i=>+$(i).value;b.disabled=true;b.textContent='Solving';$('wmsg').textContent='Building the corridor and solving.';
  const r=await api('api/plan',{corridor:$('w_cor').value.trim().toUpperCase(),seed:v('w_seed'),target:v('w_target')/100,delay:v('w_delay'),risk:v('w_risk')});b.disabled=false;b.textContent='Solve';if(r.error){$('wmsg').textContent=r.error;return}
  const same=D.net.id===r.net.id&&D.seed===r.seed;if(!same)D={net:r.net,seed:r.seed,jobs:r.jobs,plans:{}};D.jobs=r.jobs;D.jobmap=Object.fromEntries(r.jobs.map(j=>[j.id,j]));D.plans.whatif=r;cur='whatif';job=null;for(const k in decisions)delete decisions[k];$('wmsg').textContent='Solved. The chart above shows this plan.';first();draw();forms();$('plan').scrollIntoView({behavior:'smooth'})}
-async function repair(){const p=D.plans.whatif;if(!p?.plan_id){$('rmsg').textContent='Solve a plan on the left first.';return}const b=$('rep');b.disabled=true;$('rmsg').textContent='Repairing.';const r=await api('api/replan',{plan_id:p.plan_id,resource:$('r_res').value,day:+$('r_day').value,hours:+$('r_h').value});b.disabled=false;if(r.error){$('rmsg').textContent=r.error;return}
+async function repair(){const p=D.plans.whatif;if(!p?.plan_id){$('rmsg').textContent='Solve a plan on the left first.';return}const b=$('rep');b.disabled=true;$('rmsg').textContent='Repairing.';const r=await api('api/replan',{plan_id:p.plan_id,plan:{corridor:D.net.id,seed:D.seed,unscheduled:p.unscheduled,blocks:p.blocks.map(({id,section,line,start,end,jobs,power_off,disconnect})=>({id,section,line,start,end,jobs,power_off,disconnect}))},resource:$('r_res').value,day:+$('r_day').value,hours:+$('r_h').value});b.disabled=false;if(r.error){$('rmsg').textContent=r.error;return}
  const d=r.diff;$('rmsg').textContent=`${r.event}. Kept ${d.kept} jobs in place, moved ${d.moved.length}, dropped ${d.dropped.length}.`+(d.moved.length+d.dropped.length?'':' No block needed it at that time.');D.plans.repair=r;const at=(p,j)=>blockOf(j,p);$('rlist').innerHTML=d.moved.length+d.dropped.length?`<table><tr><th>Job</th><th>Before</th><th>After</th></tr>${[...d.moved,...d.dropped].map(j=>`<tr><td>${esc(j)}</td><td>${hm(at(p,j).start)}</td><td>${at(r,j)?hm(at(r,j).start):'Dropped'}</td></tr>`).join('')}</table>`:'';cur='repair';job=d.moved[0]||null;if(!job)first();draw();if(d.moved[0])pick(job)}
 
 /* guided demo */

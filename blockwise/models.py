@@ -1,6 +1,6 @@
 """Train, save, version and load the two models.
 
-models/models.joblib   the fitted models (rebuilt on each machine, not in git)
+models/models.joblib   the fitted models (retrained if missing or saved by another scikit-learn)
 models/report.json     test scores
 models/registry.json   one entry per training run: version, data fingerprint, library versions, main scores
 """
@@ -22,6 +22,7 @@ from .log import event
 from .risk import RiskModel
 
 FORMAT = 2
+LAST: dict = {}                       # description of the models trained in this process
 
 
 def fingerprint(*frames) -> str:
@@ -42,6 +43,19 @@ def train(verbose: bool = True) -> tuple[RiskModel, DurationModel]:
             "libraries": {"scikit-learn": sklearn.__version__, "numpy": numpy.__version__},
             "scores": {"risk": risk.report["chosen"], "risk_brier": risk.report["test"][risk.report["chosen"]]["brier"],
                        "duration_p90_coverage": dur.report["test"]["boosted_conformal"]["coverage"]["P90"]}}
+    LAST.clear()
+    LAST.update(info)
+    try:
+        _save(info, risk, dur)
+    except OSError as e:                # some hosts have a read-only disk: the models then live in memory only
+        event("models not saved", 30, reason=str(e))
+    if verbose:
+        print(json.dumps({"info": info, "risk": risk.report["test"], "duration": dur.report["test"]}, indent=1))
+    _bundle.cache_clear()
+    return risk, dur
+
+
+def _save(info: dict, risk: RiskModel, dur: DurationModel) -> None:
     MODELS.mkdir(exist_ok=True)
     joblib.dump({"format": FORMAT, "info": info, "risk": risk, "duration": dur}, MODELS / "models.joblib", compress=3)
     (MODELS / "report.json").write_text(json.dumps({"risk": risk.report, "duration": dur.report}, indent=1))
@@ -51,10 +65,6 @@ def train(verbose: bool = True) -> tuple[RiskModel, DurationModel]:
     runs = [r for r in runs if {k: r[k] for k in same} != {k: info[k] for k in same}] + [info]
     reg.write_text(json.dumps(runs, indent=1))
     event("models trained", version=info["version"], scores=info["scores"])
-    if verbose:
-        print(json.dumps({"info": info, "risk": risk.report["test"], "duration": dur.report["test"]}, indent=1))
-    _bundle.cache_clear()
-    return risk, dur
 
 
 @lru_cache(maxsize=1)
@@ -70,8 +80,8 @@ def _bundle() -> dict:
     except Exception as e:  # noqa: BLE001  a damaged file must not stop planning: say so and retrain
         reason = f"unreadable model file ({type(e).__name__})"
     event("retraining models", 30, reason=reason)
-    train(verbose=False)
-    return joblib.load(path)
+    risk, dur = train(verbose=False)
+    return {"format": FORMAT, "info": dict(LAST), "risk": risk, "duration": dur}
 
 
 def load() -> tuple[RiskModel, DurationModel]:

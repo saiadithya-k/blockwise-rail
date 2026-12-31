@@ -23,21 +23,23 @@ from .config import DAY, RESULTS, ROOT, PlannerConfig, Weights
 from .instance import Instance, generate
 from .log import event
 from .optimise import Context, optimise
-from .plan import Plan
+from .plan import Block, Plan
 from .reliability import plan_for_target
 from .replan import Disruption, apply_event, diff, keep_going, repair_greedy, replan
 from .simulate import make_scenarios, sample_ratios
 from .southern import IDS
+from .traffic import publish
 
 app = FastAPI(title="Blockwise", version=__version__, description=service.NOTICE)
 ORIGINS = os.environ.get("BLOCKWISE_ORIGINS", "https://blockwise-rail.vercel.app").split(",")    # pages that may call this API
 app.add_middleware(CORSMiddleware, allow_origins=ORIGINS, allow_methods=["GET", "POST"], allow_headers=["content-type"])
 WEB = Path(__file__).parent / "web"
 STATE = ROOT / "state"
-HOSTED = bool(os.environ.get("RENDER"))          # Render sets this itself; its free plan has 512 MB and a tenth of a CPU
+SMALL = bool(os.environ.get("RENDER"))           # Render sets this itself; its free plan has 512 MB and a tenth of a CPU
+HOSTED = SMALL or bool(os.environ.get("VERCEL"))
 READ_ONLY = os.environ.get("BLOCKWISE_READ_ONLY", "1" if HOSTED else "0") == "1"  # public hosting stores no decisions
-MAX_SOLVE = float(os.environ.get("BLOCKWISE_MAX_SECONDS", "20" if HOSTED else "40"))
-MAX_JOBS = int(os.environ.get("BLOCKWISE_MAX_JOBS", "110" if HOSTED else "220"))      # a free host with 512 MB needs a lower limit
+MAX_SOLVE = float(os.environ.get("BLOCKWISE_MAX_SECONDS", "20" if SMALL else "40"))
+MAX_JOBS = int(os.environ.get("BLOCKWISE_MAX_JOBS", "110" if SMALL else "220"))      # a free host with 512 MB needs a lower limit
 LOCK = threading.Lock()                          # one solve at a time on a small machine
 PLANS: OrderedDict[str, tuple[Instance, Plan]] = OrderedDict()
 STATS: Counter = Counter()
@@ -57,8 +59,28 @@ class PlanRequest(BaseModel):
     time_limit: float = Field(20, ge=2, le=120)
 
 
+class SentBlock(BaseModel):
+    id: str = Field(max_length=10)
+    section: int = Field(ge=0, le=100)
+    line: Literal["DN", "UP"]
+    start: int = Field(ge=0, le=20000)
+    end: int = Field(ge=0, le=20000)
+    jobs: list[str] = Field(min_length=1, max_length=3)
+    power_off: bool
+    disconnect: bool
+
+
+class SentPlan(BaseModel):
+    """A plan that the page still has. Hosts that start fresh machines at any time may have forgotten it."""
+    corridor: str = Field(pattern="^[A-Za-z]{1,6}-[A-Za-z]{1,6}$")
+    seed: int = Field(ge=0, le=10**6)
+    blocks: list[SentBlock] = Field(max_length=300)
+    unscheduled: dict[str, str] = Field(default_factory=dict, max_length=300)
+
+
 class Outage(BaseModel):
     plan_id: str
+    plan: SentPlan | None = None
     resource: str = Field(max_length=20)
     day: float = Field(ge=0, le=6.5)
     hours: float = Field(gt=0, le=96)
@@ -114,6 +136,21 @@ def _get(pid: str) -> tuple[Instance, Plan]:
     if pid not in PLANS:
         raise HTTPException(404, "Plan not found. Solve it again: only the last 20 plans are kept.")
     return PLANS[pid]
+
+
+def _rebuild(s: SentPlan) -> tuple[Instance, Plan]:
+    """The week follows from corridor and seed. The blocks come from outside, so they are trusted only after a full check."""
+    inst = generate(s.seed, corridor=s.corridor.upper())
+    if len(inst.jobs) > MAX_JOBS:
+        raise HTTPException(422, "This corridor is too long for this server.")
+    plan = Plan("robust", s.seed, "FEASIBLE", [Block(**b.model_dump()) for b in s.blocks],
+                {k: v[:200] for k, v in s.unscheduled.items()})
+    real = {j.id for j in inst.jobs}
+    if all(b.section < inst.net.n and real.issuperset(b.jobs) for b in plan.blocks):
+        publish(inst, plan)
+        if not check(inst, plan):
+            return inst, plan
+    raise HTTPException(422, "The plan sent by the page breaks a rule. Solve it again.")
 
 
 def _known(net: C.Corridor, res: str) -> str:
@@ -208,7 +245,7 @@ def make_plan(q: PlanRequest) -> dict:
 @app.post("/api/replan")
 def make_repair(q: Outage) -> dict:
     """Repair a plan after a crew or machine becomes unavailable."""
-    inst, plan = _get(q.plan_id)
+    inst, plan = _rebuild(q.plan) if q.plan and q.plan_id not in PLANS else _get(q.plan_id)
     _known(inst.net, q.resource)
     now = int(q.day * DAY) // 15 * 15
     d = Disruption(now, "outage", f"{q.resource} unavailable for {q.hours:.0f} h", {q.resource: [(now, now + int(q.hours * 60))]})

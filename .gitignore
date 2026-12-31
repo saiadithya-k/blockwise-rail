@@ -5,7 +5,6 @@ __pycache__/
 .ruff_cache/
 *.egg-info/
 state/
-models/models.joblib
 results/cache/
 models/*.pt
 public/
