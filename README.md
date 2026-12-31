@@ -92,6 +92,16 @@ flowchart LR
 
 </details>
 
+## Where it runs
+
+| Part | What it is | Where |
+|---|---|---|
+| Page | one HTML file and saved results | [Vercel](https://blockwise-rail.vercel.app), static files |
+| Live planner | FastAPI app, `/api/plan` and `/api/replan` | Vercel, Python function ([`api/index.py`](api/index.py)) |
+| Tests | Linux, Windows and Docker on every push | GitHub Actions |
+
+The server keeps no memory between requests. For a repair the page sends the plan back, and the server rebuilds the week and checks every rule again before using it. Officer decisions are therefore not saved online; run it on your own computer for that.
+
 ## What did not work
 
 I report these on purpose. They matter as much as the good numbers.
@@ -143,10 +153,14 @@ On Linux or macOS use `source .venv/bin/activate`. With Docker: `docker build -t
 | [Results](results/RESULTS.md) | every table and chart |
 | [Technical report](docs/REPORT.md) | method and evidence |
 | [Rules fixed before testing](docs/EXPERIMENT_PROTOCOL.md) | hypotheses written down first |
+| [Southern Railway rules](docs/SOUTHERN_PROTOCOL.md) | the zone study, also fixed before testing |
 | [Audit](docs/AUDIT.md) | weak points and scores, before and after |
 | [Learn it step by step](docs/LEARN.md) | every part in simple words |
+| [Changelog](CHANGELOG.md) | what changed in each version |
 
 ## Data and licences
 
 Real block notices: facts from public notices of Southern Railway and press reports, each with its link in `data/southern/blocks.csv`.
-Timetable: [datameet/railways](https://github.com/datameet/railways), CC0. Lateness: statistics computed from the public data of the RSTGCN paper ([arXiv 2510.01262](https://arxiv.org/abs/2510.01262)); its records are not included because they carry no licence. Code: MIT.
+Timetable: [datameet/railways](https://github.com/datameet/railways), CC0. Lateness: statistics computed from the public data of the RSTGCN paper ([arXiv 2510.01262](https://arxiv.org/abs/2510.01262)); its records are not included because they carry no licence.
+
+Code: [MIT licence](LICENSE), © 2026 [saiadithya-k](https://github.com/saiadithya-k).
