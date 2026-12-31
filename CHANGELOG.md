@@ -12,6 +12,6 @@
 
 Details with before and after numbers: `docs/AUDIT.md`.
 
-## 1.0.0, 30 December 2026
+## 1.0.0, 31 December 2026
 
 - First version: one corridor, normal and robust optimiser, checker, simulator, explanations, dashboard.

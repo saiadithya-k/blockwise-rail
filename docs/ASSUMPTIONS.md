@@ -62,7 +62,7 @@ The full pages could not be opened during development. Read the originals before
 | A18 | Trains give way to a block that has started; blocks do not wait for late trains | Real controllers may delay the block instead |
 | A19 | The planner sees lateness of 1-15 September; tests use 16-30 September. It believes 4 unplanned freight trains run per line and day; the truth varies around 5. Durations and failure risk are learned from simulated history only | More honest than version 1, still kinder than reality |
 | A20 | Crews and machines grow with corridor length: about one crew per department for every 45-65 km | Sets how tight the week is |
-| A21 | About 0.31 jobs per km and week, equal on all corridors | Real demand depends on age and traffic |
+| A21 | About 0.31 jobs per km of track and week (0.62 per km of double line), equal on all corridors | Real demand depends on age and traffic |
 | A22 | Lateness at a corridor is the zone's daily lateness, scaled by its stations' own average | Ignores that one late train delays the next before it arrives |
 
 ## Checker rules
