@@ -7,9 +7,10 @@ from dataclasses import asdict, dataclass, field
 import numpy as np
 
 from . import corridor as C
-from .config import COMPATIBLE, CREWS, DAY, DEPTS, JOB_TYPES, MACHINES, MAX_BLOCK, WEEK
+from .config import COMPATIBLE, DAY, DEPTS, JOB_TYPES, MAX_BLOCK
 
-LINES = ("DN", "UP")
+LINES = C.LINES
+JOBS_PER_KM = 0.31          # weekly jobs per track-km, i.e. about 80 on a 130 km double line (A21)
 FEATURES = ("asset_age", "gmt", "days_since", "defects", "prev_failures", "rain",
             "crew_exp", "machine_age", "access")
 
@@ -51,8 +52,13 @@ class Instance:
     jobs: list[Job]
     freight: list[Freight]           # freight known when planning
     days: int = 7
+    corridor: str = C.DEFAULT
     simulated: bool = True
-    note: str = "SIMULATED jobs, assets, crews, machines and freight. Real: station order, distances, passenger times."
+    note: str = "SIMULATED jobs, assets, crews, machines, freight. Real: stations, timetable, observed lateness."
+
+    @property
+    def net(self) -> C.Corridor:
+        return C.get(self.corridor)
 
     @property
     def horizon(self) -> int:
@@ -101,27 +107,31 @@ def _dept_view(rng, f: dict, i: int) -> float:
     return 0.5 * f["defects"][i] + f["days_since"][i] / 200 + rng.normal(0, 0.8)
 
 
-def generate(seed: int, n_jobs: int | None = None, days: int = 7, freight_per_day: int = 16) -> Instance:
+def generate(seed: int, n_jobs: int | None = None, days: int = 7, freight_per_day: float = 16,
+             corridor: str = C.DEFAULT) -> Instance:
+    """One simulated planning problem. By default the workload scales with track length."""
+    net = C.get(corridor)
+    jobs_per_week = 2 * float(net.km[-1]) * JOBS_PER_KM
     rng = np.random.default_rng([seed, 11])
-    n = n_jobs or int(rng.integers(66, 95)) * days // 7
+    n = n_jobs or max(6, round(jobs_per_week * rng.uniform(.8, 1.2) * days / 7))
     horizon = days * DAY
     rain = float(rng.random() < 0.35)
     dept = rng.choice(DEPTS, n, p=[.46, .25, .29])
     f = asset_features(rng, n, rain)
     # crews and machines have one experience/age value each, not one per job
-    crew_exp = {c: round(float(rng.beta(4, 3)), 2) for c in CREWS}
-    mach_age = {m: round(float(rng.uniform(1, 15)), 1) for ms in MACHINES.values() for m in ms}
+    crew_exp = {c: round(float(rng.beta(4, 3)), 2) for c in net.crews}
+    mach_age = {m: round(float(rng.uniform(1, 15)), 1) for ms in net.machines.values() for m in ms}
     jobs = []
     # departments raise work around the same trouble spots, which is what makes sharing possible
-    hot = rng.dirichlet(np.full(C.N_SEC * 2, 1.2))
+    hot = rng.dirichlet(np.full(net.n * 2, 1.2))
     for i in range(n):
         types = [t for t in JOB_TYPES.values() if t.dept == dept[i]]
         t = types[rng.choice(len(types), p=[x.share for x in types])]
-        loc = int(rng.choice(C.N_SEC * 2, p=hot))
+        loc = int(rng.choice(net.n * 2, p=hot))
         sec, line = loc // 2, LINES[loc % 2]
-        crews = [c for c, (d, lo, hi) in CREWS.items() if d == t.dept and lo <= sec <= hi]
+        crews = [c for c, (d, lo, hi) in net.crews.items() if d == t.dept and lo <= sec <= hi]
         crew = str(rng.choice(crews))
-        machine = str(rng.choice(MACHINES[t.machine])) if t.machine else None
+        machine = str(rng.choice(net.machines[t.machine])) if t.machine else None
         critical = bool(rng.random() < 0.12)
         view = _dept_view(rng, f, i)
         prio = 1 if critical else int(np.clip(4 - view, 1.6, 4.4).round())
@@ -137,7 +147,7 @@ def generate(seed: int, n_jobs: int | None = None, days: int = 7, freight_per_da
         jobs.append(Job(f"{t.dept}{i:03d}", t.dept, t.code, sec, line, int(5 * round(rng.integers(*t.nominal) / 5)),
                         release, deadline, critical, prio, crew, machine, t.power, t.disconnect,
                         int(rng.integers(0, 5 * DAY)), t.consequence, feats))
-    inst = Instance(seed, jobs, freight(np.random.default_rng([seed, 12]), days, freight_per_day), days)
+    inst = Instance(seed, jobs, freight(np.random.default_rng([seed, 12]), days, freight_per_day), days, corridor)
     validate(inst)
     return inst
 
@@ -153,6 +163,7 @@ def freight(rng, days: int, per_day: float, tag: str = "F", t0: int = -DAY // 2)
 
 def validate(inst: Instance) -> None:
     """Raise ValueError listing every problem found in an instance."""
+    net = inst.net
     err = []
     ids = [j.id for j in inst.jobs]
     if len(set(ids)) != len(ids):
@@ -164,14 +175,14 @@ def validate(inst: Instance) -> None:
             continue
         checks = [
             (j.dept == t.dept, "department does not match job type"),
-            (0 <= j.section < C.N_SEC, "section outside corridor"),
+            (0 <= j.section < net.n, "section outside corridor"),
             (j.line in LINES, "unknown line"),
             (0 < j.duration <= MAX_BLOCK, "duration must be 1..240 min"),
             (0 <= j.release < j.deadline, "release must be before deadline"),
             (1 <= j.priority <= 4, "priority must be 1..4"),
-            (j.crew in CREWS and CREWS[j.crew][0] == j.dept, "crew unknown or from another department"),
+            (j.crew in net.crews and net.crews[j.crew][0] == j.dept, "crew unknown or from another department"),
             ((j.machine is None) == (t.machine is None)
-             and (j.machine is None or j.machine in MACHINES[t.machine]), "wrong machine"),
+             and (j.machine is None or j.machine in net.machines[t.machine]), "wrong machine"),
             (j.power_off or j.dept != "TRD", "OHE work must request power-off"),
             (j.disconnect == t.disconnect, "signal disconnection flag wrong"),
             (set(FEATURES) <= set(j.features), "missing features"),
@@ -182,5 +193,3 @@ def validate(inst: Instance) -> None:
     if err:
         raise ValueError("; ".join(err))
 
-
-assert WEEK == 7 * DAY

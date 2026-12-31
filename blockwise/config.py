@@ -17,7 +17,8 @@ MAX_BLOCK = 240      # blocks above 4 h are "mega blocks" needing Railway Board 
 SETUP = 10           # extra minutes per additional job sharing a block (A9)
 CLEAR = 2            # clearing buffer between trains in one block section (A5)
 CAUTION = 3          # minutes lost per train on the other line during a signal disconnection (A8)
-CREW_DAY = 480       # max booked minutes per crew per calendar day (A12)
+CREW_DAY = 480       # max booked minutes per crew in any 24 hours, tested every 6 hours (A12)
+SHIFT = 360          # spacing of those 24-hour windows
 SLIP = 30            # a block more than this late is refused by control and its jobs are lost (A15)
 MOVED = 15           # a start shift larger than this counts as a plan change
 
@@ -72,18 +73,6 @@ COMPATIBLE = {frozenset(p) for p in [
     ("RAIL_RENEWAL", "SIGNAL_CABLE"), ("WELD_REPAIR", "WELD_REPAIR"),
 ]}
 
-# OHE is switched off in feeding zones covering several block sections (A7)
-POWER_ZONE = (0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 4)
-
-CREWS = {  # crew id -> (department, home section range)
-    "ENG-1": ("ENG", 0, 3), "ENG-2": ("ENG", 2, 6), "ENG-3": ("ENG", 5, 8), "ENG-4": ("ENG", 7, 10),
-    "TRD-1": ("TRD", 0, 5), "TRD-2": ("TRD", 5, 10),
-    "SNT-1": ("SNT", 0, 3), "SNT-2": ("SNT", 3, 7), "SNT-3": ("SNT", 7, 10),
-}
-MACHINES = {"TAMPER": ("TAMPER-1", "TAMPER-2"), "RAIL_CRANE": ("RAIL_CRANE-1",), "BCM": ("BCM-1",),
-            "TOWER_WAGON": ("TOWER_WAGON-1", "TOWER_WAGON-2")}
-
-
 @dataclass
 class Weights:
     """Objective weights. Common unit: one weighted train-delay minute."""
@@ -101,18 +90,18 @@ class Weights:
 @dataclass
 class PlannerConfig:
     mode: str = "robust"                  # "normal" or "robust"
-    levels: tuple = (0.5, 0.65, 0.8, 0.9)       # booking quantiles the solver may choose per block
+    book_level: float = 0.8                # duration quantile booked for every block by the robust planner
     point_level: float = 0.5               # duration quantile used by the normal planner
-    critical_level: float = 0.9           # critical jobs are never booked below this
-    crew_guard: float = 0.0                # if set, crews and machines are kept free until this duration quantile
+    crew_guard: float = 0.0                # if set, resources and deadlines are protected up to this quantile
     cvar: float = 0.3                     # share of the tail (CVaR 90) in the delay cost
     scenarios: int = 40
     use_risk_model: bool = True
     use_duration_model: bool = True
     sharing: bool = True
-    min_jobs: int = 0                     # force at least this many jobs (used for equal-workload comparison)
-    slots_per_day: int = 5
+    full_workload: bool = False           # place every job that can fit (used for equal-workload comparison)
+    slots_per_day: int = 3
     time_limit: float = 45.0
     workers: int = 1                      # one worker keeps results repeatable; raise it for speed
     seed: int = 7
+    gap: float = 0.005                    # stop once the plan is proven to be this close to the best
     weights: Weights = field(default_factory=Weights)

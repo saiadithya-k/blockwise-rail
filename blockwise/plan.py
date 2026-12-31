@@ -4,11 +4,17 @@ from __future__ import annotations
 import math
 from dataclasses import asdict, dataclass, field
 
-from .config import ROUND
+from .config import ROUND, SHIFT
 
 
 def ceil5(x: float) -> int:
     return int(math.ceil(x / ROUND - 1e-9) * ROUND)
+
+
+def duty_windows(start: int) -> range:
+    """The 24-hour duty windows (one starts every 6 hours) that contain this start time."""
+    w = int(start // SHIFT)
+    return range(w - 3, w + 1)
 
 
 @dataclass

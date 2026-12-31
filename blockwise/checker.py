@@ -9,16 +9,14 @@ from __future__ import annotations
 from collections import defaultdict
 from dataclasses import dataclass
 
-from . import corridor as C
 from .config import (
     CLEAR,
     COMPATIBLE,
     CREW_DAY,
-    DAY,
     JOB_TYPES,
     MAX_BLOCK,
-    POWER_ZONE,
     SETUP,
+    SHIFT,
 )
 
 EPS = 0.05
@@ -34,7 +32,7 @@ RULES = {
     "S9": "Block length is plausible and at most 4 hours",
     "S10": "Every job is scheduled exactly once or listed with a reason",
     "S11": "Work stays inside its release time and the planning horizon",
-    "S12": "No crew is booked for more than 8 hours in a day",
+    "S12": "No crew is booked for more than 8 hours in any 24 hours",
     "S13": "Signal work happens only under a disconnection, never on both lines of a section at once",
     "S14": "One train per block section and every train path is complete",
 }
@@ -55,6 +53,7 @@ def check(inst, plan, trains: bool = True) -> list[Violation]:
     def bad(rule, detail):
         out.append(Violation(rule, detail))
 
+    net = inst.net
     jobs = {j.id: j for j in inst.jobs}
     seen: dict[str, str] = {}
     for b in plan.blocks:
@@ -102,16 +101,18 @@ def check(inst, plan, trains: bool = True) -> list[Violation]:
     for (rule, res), items in use.items():
         items.sort()
         for (_, e1, k1, b1), (s2, _, k2, b2) in zip(items, items[1:]):
-            gap = 0 if b1 == b2 else C.travel_min(k1, k2)
+            gap = 0 if b1 == b2 else net.travel_min(k1, k2)
             if b1 == b2 or s2 < e1 + gap:
                 bad(rule, f"{res}: {b1} ends {e1}, needs {gap} min travel, {b2} starts {s2}")
         if rule == "S3":
             per_day = defaultdict(int)
             for s, e, _, _ in items:
-                per_day[s // DAY] += e - s
+                for d in range(-3, s // SHIFT + 1):
+                    if d * SHIFT <= s < d * SHIFT + 1440:
+                        per_day[d] += e - s
             for d, m in per_day.items():
                 if m > CREW_DAY:
-                    bad("S12", f"{res} booked {m} min on day {d + 1}")
+                    bad("S12", f"{res} booked {m} min in the 24 h from minute {d * SHIFT}")
 
     for i, a in enumerate(blocks):
         for b in blocks[i + 1:]:
@@ -128,19 +129,20 @@ def check(inst, plan, trains: bool = True) -> list[Violation]:
                 bad("S7", f"{j.id} due {j.deadline}, " + (f"ends {end[j.id]}" if j.id in end else "not scheduled"))
 
     if trains:
-        out += _check_trains(plan, blocks)
+        out += _check_trains(plan, blocks, net)
     return out
 
 
-def _check_trains(plan, blocks) -> list[Violation]:
+def _check_trains(plan, blocks, net) -> list[Violation]:
     out = []
     by_seg = defaultdict(list)
     if not plan.trains:
         return [Violation("S14", "plan has no published train paths")]
     for t in plan.trains:
-        order = list(C.section_order(t["line"]))
-        if [p[0] for p in t["path"]] != order:
-            out.append(Violation("S14", f"{t['id']} does not cover the corridor in order"))
+        order = list(net.order(t["line"]))
+        used = [p[0] for p in t["path"]]
+        if not used or used[0] not in order or used != order[order.index(used[0]):][:len(used)]:
+            out.append(Violation("S14", f"{t['id']} jumps between sections"))
         for (_, _, x), (s, e, _) in zip(t["path"], t["path"][1:]):
             if e < x - EPS:
                 out.append(Violation("S14", f"{t['id']} enters section {s} before leaving the previous one"))
@@ -152,7 +154,7 @@ def _check_trains(plan, blocks) -> list[Violation]:
             if e2 < x1 + CLEAR - EPS:
                 out.append(Violation("S14", f"{a} and {b} are both in {line}/{s}"))
         for b in blocks:
-            if b.line != line or POWER_ZONE[b.section] != POWER_ZONE[s]:
+            if b.line != line or net.power_zone[b.section] != net.power_zone[s]:
                 continue
             if b.section != s and not b.power_off:
                 continue

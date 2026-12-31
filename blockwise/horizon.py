@@ -64,7 +64,7 @@ def week_instance(inst: Instance, w: int, jobs) -> Instance:
     js = [replace(j, release=max(0, j.release - off), deadline=max(1, j.deadline - off)) for j in jobs]
     fr = [Freight(f.id, f.line, f.ready - off, f.speed, f.electric) for f in inst.freight
           if off - WEEK // 14 <= f.ready < off + WEEK]
-    return Instance(inst.seed * 100 + w, js, fr, 7)
+    return Instance(inst.seed * 100 + w, js, fr, 7, inst.corridor)
 
 
 def plan_weeks(inst: Instance, cfg: PlannerConfig | None = None) -> dict:

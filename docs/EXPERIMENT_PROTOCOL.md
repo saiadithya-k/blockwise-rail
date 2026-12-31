@@ -1,53 +1,49 @@
-# Experiment protocol
+# Experiment protocol, version 2
 
-Written and frozen **before** the test instances were solved. All results are from simulated maintenance data.
+Frozen before any test week was solved. Version 1 results are withdrawn: they used wrong lateness, untuned baselines and one corridor (see
+`docs/AUDIT.md`). All maintenance data is simulated. Timetable and lateness are real observations (2016 timetable, September 2024 lateness).
 
-**Question.** How much more reliable is a plan that accounts for uncertainty than a normal optimised plan, and what does
-that reliability cost?
+## Question
 
-**Data split.** Development seeds 0-99 were used for debugging, delay-estimate calibration and solver settings.
-Test instances use seeds 1000-1019 and were never opened before the final run. ML models train on separate seeds.
+At equal workload and equal reliability, which way of planning blocks costs least? Can a planner promise a failure rate for the whole week?
 
-**Plans compared**
+## Test set
 
-| Name | Durations | Traffic | Notes |
-|---|---|---|---|
-| `fcfs` | as requested | timetable | one job per block, daily 3-hour corridor window |
-| `greedy` | as requested | timetable | most urgent first, joins compatible blocks |
-| `normal` | model P50 | timetable | CP-SAT, no uncertainty |
-| `padded` | model P80 | timetable | CP-SAT; cheap alternative to robust optimisation |
-| `robust` | sampled, buffer chosen per block | sampled lateness and surprise freight | mean + CVaR 90 |
-| `robust_same_workload` | as `robust` | as `robust` | must schedule at least as many jobs as `normal` |
-| `robust_no_risk` | as `robust` | as `robust` | every job gets the average failure risk |
-| `robust_no_duration` | requested + 20 % | as `robust` | no learned ranges |
-| `robust_no_sharing` | as `robust` | as `robust` | one job per block |
+60 corridor-weeks: every catalogue corridor (41 corridors, 15 zones) with seed 5001, and the first 19 in alphabetical order also with seed 5002.
+Development used seeds below 100 on SEGM-BPQ, GHY-NBQ, NDLS-MTJ, KRO-PRKD and KIM-LKD. Hidden durations, lateness (days 16-30 of the month) and
+surprise freight are never shown to a planner. Planners learn lateness from days 1-15 and believe in a wrong freight rate (4 instead of an uneven 5 per day).
 
-**Disruption scenarios.** 100 per instance, identical for every plan (common random numbers): true durations from the hidden
-world, late passenger trains, about 4 unplanned freight trains per line per day. A second set of 40 "stress" scenarios makes
-every job 20 % longer than the history the models learned from.
+## Methods and their protection dials
 
-**Definitions**
+| Method | Dial | Note |
+|---|---|---|
+| `requested` | none | greedy with the department's requested times, as version 1 |
+| `greedy` | booked quantile 0.5, 0.65, 0.8, 0.9, 0.97 | tuned: same forecasts, prices and sharing as the optimiser |
+| `normal` | none | CP-SAT, P50 |
+| `padded` | booked quantile 0.7, 0.85, 0.95 | CP-SAT |
+| `light` | weight 1, 4 | light robustness, Fischetti and Monaci 2009, weighted form |
+| `robust` | guard quantile 0.6, 0.75, 0.9, 0.97 | CP-SAT over sampled weeks |
 
-- *Delay*: arrival at the corridor exit minus arrival in the same scenario without any block, summed over trains.
-- *Survives*: every critical job finishes by its deadline **and** no block has to be cancelled because crew, machine or
-  track were still busy more than 30 minutes after the planned start.
-- *Survives (strict)*: survives **and** no block runs more than 30 minutes past its booked end.
-- *Plan changes*: jobs cancelled or started more than 15 minutes late during execution.
-- *Hours saved by sharing*: sum of requested hours in a shared block minus the hours of the combined block.
-- *Total cost*: weighted delay + true expected failure cost and overdue cost of undone jobs. The weights are assumptions.
+Every method is told to schedule every job. A job that no method can fit is left out and charged at its postponement cost, so nobody gains by doing
+less work. (Changed after a development run, before any test week: "at least as many jobs as `normal`" had let workloads differ.)
 
-**Statistics.** The instance is the unit of analysis (n = 20): scenarios are averaged within an instance first, then a 95 %
-t-interval is taken over instances. Comparisons with `normal` are paired by instance.
+## Reliability
 
----
+A week fails if a block is lost (crew, machine or track still busy more than 30 minutes after its planned start) or a critical job misses its deadline.
+Failure rates use 200 duration scenarios per plan; train delay uses 40 full train simulations.
 
-## Follow-up experiment (added after seeing the main results)
+Target: at most 15 % of weeks fail. Four selection rules per method: fixed dial ("P90"), the planner's own prediction taken at face value, conformal
+calibration of one dial for all weeks, and conformal calibration of the prediction threshold (this project's method). Each history week contributes a
+single 0/1 outcome, as real history would. Corridors used for calibration are never used for testing: 500 random splits by corridor, half and half.
 
-The main experiment showed that `padded` survives more disrupted weeks than `robust`. Reading the model explains why: `robust` prices what an
-overrun does to trains, but not that the crew then arrives late at its next block. The fix (`guarded`) keeps crews and machines free until the
-P90 finish of their previous block, while the line is still booked for the length the solver chooses.
+## Hypotheses
 
-Testing the fix on the same instances would be unfair, so it uses **fresh seeds 2000-2019**, checked first only on development seeds.
+Primary outcome: total cost per week = weighted train delay + true failure risk and overdue cost of jobs not done. Unit of analysis: corridor (weeks of one corridor are averaged). Tests: Wilcoxon signed-rank, two-sided,
+Holm correction over H1-H3, with paired 95 % t-intervals.
 
-*Written before running it.* Hypothesis 1: `guarded` survives more often than `robust`. Hypothesis 2: at equal workload, `guarded_same_workload`
-survives more often than `normal`. Both are judged by the paired 95 % interval. The main results stay as they are.
+- **H1** `robust` costs less than `padded` when both are set to the same target by the same calibration.
+- **H2** `robust` costs less than tuned `greedy`, same condition.
+- **H3** For `robust`, adaptive calibration costs less than one calibrated dial for all weeks.
+- **H4** (validity, not a significance test) Average failure of the adaptive rule on unseen corridors is at most 15 %.
+
+Secondary: booked hours, survival under changed conditions, ablations, re-planning, weight sweep. These are exploratory and labelled so.

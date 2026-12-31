@@ -8,8 +8,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from . import corridor as C
-from .config import CAUTION, CLEAR, POWER_ZONE
+from .config import CAUTION, CLEAR
 from .traffic import dispatch
 
 # Trains win back part of a hold from timetable slack, which this estimate ignores. Ratio simulated/estimated delay,
@@ -73,32 +72,46 @@ class ZoneFlow:
         return wait, n
 
 
+def _fill(e, x):
+    """Trains that join or leave inside a feeding zone get zero-length visits there, so arrays stay sorted."""
+    e, x = e.copy(), x.copy()
+    for k in range(1, e.shape[1]):               # after leaving: no longer present
+        gone = np.isnan(e[:, k])
+        e[gone, k] = x[gone, k] = x[gone, k - 1]
+    for k in range(e.shape[1] - 2, -1, -1):      # before joining: not present yet
+        early = np.isnan(e[:, k])
+        e[early, k] = x[early, k] = e[early, k + 1]
+    return e, x
+
+
 class DelayTable:
     """Delay cost of blocks for one traffic scenario."""
 
-    def __init__(self, trains, horizon, base=None):
-        entry, exit_ = base if base is not None else dispatch(trains)
+    def __init__(self, net, trains, horizon, base=None):
+        entry, exit_ = base if base is not None else dispatch(net, trains)
+        self.power_zone = net.power_zone
         w = np.array([t.weight for t in trains])
         el = np.array([t.electric for t in trains])
         dn = np.array([t.line == "DN" for t in trains])
         self.flow, self.diesel, self.zone = {}, {}, {}
         for line, mask in (("DN", dn), ("UP", ~dn)):
-            order = list(C.section_order(line))
+            order = list(net.order(line))
             for k, s in enumerate(order):
-                self.flow[line, s] = SectionFlow(entry[mask, k], exit_[mask, k], w[mask], horizon)
-                m = mask & ~el
+                here = mask & ~np.isnan(entry[:, k])
+                self.flow[line, s] = SectionFlow(entry[here, k], exit_[here, k], w[here], horizon)
+                m = here & ~el
                 self.diesel[line, s] = SectionFlow(entry[m, k], exit_[m, k], w[m], horizon)
-            for z in set(POWER_ZONE):
-                ks = [k for k, s in enumerate(order) if POWER_ZONE[s] == z]
-                m = mask & el
-                self.zone[line, z] = ZoneFlow(entry[m][:, ks], exit_[m][:, ks], w[m])
+            for z in set(net.power_zone):
+                ks = [k for k, s in enumerate(order) if net.power_zone[s] == z]
+                m = mask & el & ~np.isnan(entry[:, ks]).all(axis=1)
+                self.zone[line, z] = ZoneFlow(*_fill(entry[m][:, ks], exit_[m][:, ks]), w[m])
 
     def cost(self, line, sec, t, u, power, disc):
         """Weighted delay minutes for closure [t, u). t and u may be arrays."""
         t, u = np.asarray(t, float), np.asarray(u, float)
         f = self.flow[line, sec]
         if power:
-            wait, n = self.zone[line, POWER_ZONE[sec]].hold(t, u)
+            wait, n = self.zone[line, self.power_zone[sec]].hold(t, u)
             wait2, n2 = self.diesel[line, sec].waiting(t, u)
             c = wait + wait2 + f.queue(n + n2)
         else:

@@ -8,7 +8,7 @@ from dataclasses import asdict, dataclass, field, replace
 import numpy as np
 
 from .baselines import Ledger
-from .config import CREWS, DAY, GRID, JOB_TYPES, MOVED, PlannerConfig
+from .config import DAY, GRID, JOB_TYPES, MOVED, PlannerConfig
 from .costs import DelayTable
 from .instance import Instance, Job
 from .optimise import Context, optimise
@@ -49,12 +49,12 @@ def random_disruption(inst: Instance, plan: Plan, seed: int) -> Disruption:
         hours = int(rng.integers(18, 37))
         return Disruption(now, kind, f"{c} unavailable for {hours} h", {c: [(now, now + hours * 60)]})
     src = inst.jobs[int(rng.integers(len(inst.jobs)))]
-    crew = str(rng.choice([c for c, (d, lo, hi) in CREWS.items() if d == "ENG" and lo <= src.section <= hi]))
+    crew = str(rng.choice([c for c, (d, lo, hi) in inst.net.crews.items() if d == "ENG" and lo <= src.section <= hi]))
     t = JOB_TYPES["WELD_REPAIR"]
     job = Job("URGENT1", "ENG", t.code, src.section, src.line, 60, now, min(inst.horizon, now + 30 * 60), True, 1,
               crew, None, t.power, t.disconnect, now, t.consequence, {**src.features, "defects": 5})
-    return Disruption(now, "urgent_job", f"urgent weld defect at section {src.section} {src.line}, due in 30 h",
-                      new_job=job)
+    place = f"{inst.net.section_name(src.section)} {src.line}"
+    return Disruption(now, "urgent_job", f"urgent weld defect, {place}, due in 30 h", new_job=job)
 
 
 def apply_event(inst: Instance, plan: Plan, d: Disruption) -> tuple[Instance, list[Block], list[Block]]:
@@ -96,7 +96,7 @@ def repair_greedy(inst: Instance, plan: Plan, d: Disruption) -> Plan:
     led.blocks = [*frozen, *(b for b in open_ if not _hit(new, b, d))]
     lost = [new.job(j) for b in open_ if _hit(new, b, d) for j in b.jobs]
     todo = ([d.new_job] if d.new_job else []) + sorted(lost, key=lambda j: (not j.critical, j.priority, j.id))
-    table = DelayTable(nominal_trains(new), new.horizon)
+    table = DelayTable(new.net, nominal_trains(new), new.horizon)
     grid = np.arange((d.now + FREEZE + GRID - 1) // GRID * GRID, new.horizon, GRID)
     for j in todo:
         cost = table.cost(j.line, j.section, grid, grid + j.duration, j.power_off, j.disconnect)

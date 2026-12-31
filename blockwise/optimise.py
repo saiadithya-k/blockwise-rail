@@ -1,13 +1,13 @@
 """CP-SAT block planner. One model serves the normal and the robust plan.
 
 1. Bundles: on each line and section, every set of up to three mutually compatible jobs is a possible block.
-2. Columns: each bundle gets its cheapest start times per day and one or more booked lengths. Every column is
-   priced in advance (delay, booked minutes, expected overrun), so all non-linear train effects sit in constants.
+2. Columns: each bundle gets its cheapest start times per day. Every column is priced in advance (delay, booked minutes,
+   expected overrun), so all non-linear train effects sit in constants.
 3. CP-SAT picks at most one column per job subject to track, crew, machine, travel, shift, signal and deadline rules.
 
 Normal plan : durations = P50, traffic = timetable. No uncertainty.
 Robust plan : cost of a column = mean + CVaR of its delay over sampled durations, late trains and surprise freight,
-              and the solver chooses each block's buffer (booking quantile) itself.
+              and crews, machines, track and critical deadlines are protected up to a chosen guard quantile.
 """
 from __future__ import annotations
 
@@ -21,16 +21,15 @@ from zlib import crc32
 import numpy as np
 from ortools.sat.python import cp_model
 
-from . import corridor as C
 from .config import CREW_DAY, DAY, GRID, MAX_BLOCK, MOVED, OVERDUE, SETUP, PlannerConfig
 from .costs import DelayTable
 from .instance import Instance, Job, compatible
 from .models import load
-from .plan import Block, Plan, ceil5
+from .plan import Block, Plan, ceil5, duty_windows
 from .traffic import nominal_trains, publish, sample_traffic
 
 TRAFFIC_SCENARIOS = 8
-SHORTFALL = 3000          # price of each job below cfg.min_jobs
+SHORTFALL = 3000          # price of leaving out any job when the full workload is required
 FLAT_ALLOWANCE = 1.2      # used only when the duration model is switched off
 
 
@@ -54,7 +53,7 @@ class Column:
     delay: float
     burst: float
     cost: float
-    guard: int = 0          # crews and machines count as busy until here, at least the booked end
+    guard: int = 0          # crews, machines and track count as busy until here, at least the booked end
 
     @property
     def end(self):
@@ -99,7 +98,7 @@ class Beliefs:
             traffics = [sample_traffic(rng, inst) for _ in range(TRAFFIC_SCENARIOS)]
         else:
             traffics = [nominal_trains(inst)]
-        self.tables = [DelayTable(t, inst.horizon) for t in traffics]
+        self.tables = [DelayTable(inst.net, t, inst.horizon) for t in traffics]
         self.k = cfg.scenarios
 
     def bundle_minutes(self, b) -> np.ndarray:
@@ -111,8 +110,11 @@ class Beliefs:
 
 
 def postpone_cost(inst: Instance, bel: Beliefs, cfg: PlannerConfig) -> dict[str, float]:
-    return {j.id: cfg.weights.risk * (float(bel.p[i]) * j.consequence
-                                      + OVERDUE[j.priority] * (1 + j.carried))
+    """Price of leaving a job out. With `full_workload` every job also carries SHORTFALL, so work is dropped only when
+    it cannot fit. A price per job keeps the LP relaxation tight; one constraint on the total number did not."""
+    extra = SHORTFALL if cfg.full_workload else 0
+    return {j.id: extra + cfg.weights.risk * (float(bel.p[i]) * j.consequence
+                                              + OVERDUE[j.priority] * (1 + j.carried))
             for i, j in enumerate(inst.jobs)}
 
 
@@ -155,41 +157,32 @@ def columns(inst: Instance, bel: Beliefs, cfg: PlannerConfig, ctx: Context, post
         delay = price(b, starts, bel, cfg)
         minutes = bel.bundle_minutes(b)
         crit = any(j.critical for j in b)
-        levels = cfg.levels if bel.robust and not bel.flat else (cfg.point_level,)
-        if crit and len(levels) > 1:
-            levels = tuple(q for q in levels if q >= cfg.critical_level) or (max(levels),)
-        keep_free = bel.booked(minutes, cfg.crew_guard) if cfg.crew_guard and bel.robust else 0
-        options = {}
-        for q in levels:
-            n = bel.booked(minutes, q)
-            if n > MAX_BLOCK:
-                if len(b) > 1 or q != min(levels):
-                    continue
-                n = MAX_BLOCK          # a single long job is capped at the 4-hour limit
-            options.setdefault(n, q)
+        q = cfg.book_level if bel.robust else cfg.point_level
+        n = min(MAX_BLOCK, bel.booked(minutes, q))
+        if n == MAX_BLOCK and len(b) > 1:       # only a single long job may be capped at the 4-hour limit
+            continue
+        keep_free = bel.booked(minutes, cfg.crew_guard) if cfg.crew_guard else 0
         rel = max(j.release for j in b)
         due = min((j.deadline for j in b if j.critical), default=inst.horizon)
-        late_cost = np.zeros(len(starts))
-        for n, q in options.items():
-            ok = (starts >= rel) & (starts + n <= min(due, inst.horizon))
-            burst = float(np.maximum(minutes - n, 0).mean()) if bel.robust else 0.0
-            late_cost = sum((.5 * post[j.id] * (starts + n > j.deadline) for j in b), np.zeros(len(starts)))
-            total = delay + cfg.weights.block_min * n + cfg.weights.burst_min * burst + late_cost
-            total = total + sum((cfg.weights.change * (np.abs(starts - ctx.published[j.id]) > MOVED)
-                                 for j in b if j.id in ctx.published), np.zeros(len(starts)))
-            if len(b) == 1 and quotes is not None:      # remember real prices for explanations, before pruning
-                for i in _pick(starts, total, ok, 1, set()):
-                    c = Column(b, int(starts[i]), n, q, float(delay[i]), burst, float(total[i]))
-                    if _allowed(c, inst, ctx):
-                        quotes[b[0].id].append(c)
-            if not crit and not cfg.min_jobs:      # dominance: never pay more than for postponing all jobs in b
-                miss = sum(post[j.id] + (cfg.weights.drop if j.id in ctx.published else 0) for j in b)
-                ok &= total < miss
-            for i in _pick(starts, total, ok, cfg.slots_per_day, set(extra)):
-                c = Column(b, int(starts[i]), n, q, float(delay[i]), burst, float(total[i]),
-                           int(starts[i]) + max(n, keep_free))
+        ok = (starts >= rel) & (starts + n <= inst.horizon) & (starts + max(n, keep_free) <= due)
+        burst = float(np.maximum(minutes - n, 0).mean()) if bel.robust else 0.0
+        late_cost = sum((.5 * post[j.id] * (starts + n > j.deadline) for j in b), np.zeros(len(starts)))
+        total = delay + cfg.weights.block_min * n + cfg.weights.burst_min * burst + late_cost
+        total = total + sum((cfg.weights.change * (np.abs(starts - ctx.published[j.id]) > MOVED)
+                             for j in b if j.id in ctx.published), np.zeros(len(starts)))
+        if len(b) == 1 and quotes is not None:      # remember real prices for explanations, before pruning
+            for i in _pick(starts, total, ok, 1, set()):
+                c = Column(b, int(starts[i]), n, q, float(delay[i]), burst, float(total[i]))
                 if _allowed(c, inst, ctx):
-                    out.append(c)
+                    quotes[b[0].id].append(c)
+        if not crit:                      # dominance: never pay more than for postponing all jobs in b
+            miss = sum(post[j.id] + (cfg.weights.drop if j.id in ctx.published else 0) for j in b)
+            ok &= total < miss
+        for i in _pick(starts, total, ok, cfg.slots_per_day, set(extra)):
+            c = Column(b, int(starts[i]), n, q, float(delay[i]), burst, float(total[i]),
+                       int(starts[i]) + max(n, keep_free))
+            if _allowed(c, inst, ctx):
+                out.append(c)
     return out
 
 
@@ -225,7 +218,7 @@ def _allowed(c: Column, inst: Instance, ctx: Context) -> bool:
                 return False
         fres = {r for x in f.jobs for r in (inst.job(x).crew, inst.job(x).machine) if r}
         if res & fres:
-            gap = C.travel_min(f.section, j0.section)
+            gap = inst.net.travel_min(f.section, j0.section)
             if c.start < f.end + gap and f.start < c.end + gap:
                 return False
     return True
@@ -269,12 +262,13 @@ def _model(inst, cols, post, cfg, ctx, soft_critical):
     crew_day = defaultdict(list)
     for i, c in enumerate(cols):
         j0 = c.jobs[0]
-        by_seg[j0.line, j0.section].append((c.start, c.end, x[i]))
+        by_seg[j0.line, j0.section].append((c.start, c.guard, x[i]))
         if any(j.disconnect for j in c.jobs):
-            by_disc[j0.section].append((c.start, c.end, x[i]))
+            by_disc[j0.section].append((c.start, c.guard, x[i]))
         for j in c.jobs:
             by_job[j.id].append(i)
-            crew_day[j.crew, c.start // DAY].append(c.booked * x[i])
+            for w in duty_windows(c.start):
+                crew_day[j.crew, w].append(c.booked * x[i])
             for r in (j.crew, j.machine):
                 if r:
                     by_res[r].append(i)
@@ -293,10 +287,6 @@ def _model(inst, cols, post, cfg, ctx, soft_critical):
             else:
                 m.add(d == 1)
         cost.append(round(miss) * d.negated())
-    if cfg.min_jobs and not soft_critical:
-        short = m.new_int_var(0, len(inst.jobs), "short")
-        m.add(short >= cfg.min_jobs - sum(done.values()))
-        cost.append(SHORTFALL * short)
     for items in [*by_seg.values(), *by_disc.values()]:
         _at_most_one(m, items)
     for ids in by_res.values():      # crews and machines: 15 min minimum changeover everywhere
@@ -304,14 +294,15 @@ def _model(inst, cols, post, cfg, ctx, soft_critical):
     used = defaultdict(int)
     for f in ctx.frozen:
         for j in f.jobs:
-            used[inst.job(j).crew, f.start // DAY] += f.end - f.start
+            for w in duty_windows(f.start):
+                used[inst.job(j).crew, w] += f.end - f.start
     for (crew, day), terms in crew_day.items():
         m.add(sum(terms) <= max(0, CREW_DAY - used[crew, day]))
     m.minimize(sum(cost))
     return m, x, by_res
 
 
-def _clashes(cols, chosen, by_res) -> set:
+def _clashes(cols, chosen, by_res, travel) -> set:
     """(resource, section, section) triples whose travel time is violated by the chosen columns."""
     on = set(chosen)
     out = set()
@@ -319,7 +310,7 @@ def _clashes(cols, chosen, by_res) -> set:
         use = sorted((i for i in ids if i in on), key=lambda i: cols[i].start)
         for i, k in zip(use, use[1:]):
             a, b = cols[i].jobs[0].section, cols[k].jobs[0].section
-            if cols[k].start < cols[i].guard + C.travel_min(a, b):
+            if cols[k].start < cols[i].guard + travel(a, b):
                 out.add((r, a, b))
     return out
 
@@ -328,7 +319,7 @@ class _Problem:
     """Exact feasibility and objective of a set of columns. Used to build and repair full plans."""
 
     def __init__(self, inst, cols, post, cfg, ctx, soft_critical):
-        self.cols, self.cfg = cols, cfg
+        self.cols, self.cfg, self.travel = cols, cfg, inst.net.travel_min
         self.res = [{r for j in c.jobs for r in (j.crew, j.machine) if r} for c in cols]
         self.disc = [any(j.disconnect for j in c.jobs) for c in cols]
         frozen = {j for f in ctx.frozen for j in f.jobs}
@@ -339,18 +330,19 @@ class _Problem:
         self.used0 = defaultdict(int)
         for f in ctx.frozen:
             for j in f.jobs:
-                self.used0[inst.job(j).crew, f.start // DAY] += f.end - f.start
+                for w in duty_windows(f.start):
+                    self.used0[inst.job(j).crew, w] += f.end - f.start
         self.value = [sum(self.miss[j.id] for j in c.jobs) - round(c.cost) for c in cols]
 
     def clash(self, i, k) -> bool:
         a, b = self.cols[i], self.cols[k]
         sa, sb = a.jobs[0], b.jobs[0]
-        if sa.section == sb.section and a.start < b.end and b.start < a.end and (
+        if sa.section == sb.section and a.start < b.guard and b.start < a.guard and (
                 sa.line == sb.line or (self.disc[i] and self.disc[k])):
             return True
         if self.res[i].isdisjoint(self.res[k]):
             return False
-        gap = C.travel_min(sa.section, sb.section)
+        gap = self.travel(sa.section, sb.section)
         return a.start < b.guard + gap and b.start < a.guard + gap
 
     def build(self, prefer=()) -> set[int]:
@@ -362,7 +354,7 @@ class _Problem:
             c = self.cols[i]
             if self.value[i] <= 0 or any(j.id in jobs for j in c.jobs):
                 continue
-            keys = [(j.crew, c.start // DAY) for j in c.jobs]
+            keys = [(j.crew, w) for j in c.jobs for w in duty_windows(c.start)]
             if any(hours.get(k, 0) + c.booked > CREW_DAY for k in keys) or any(self.clash(i, k) for k in got):
                 continue
             got.append(i)
@@ -376,9 +368,7 @@ class _Problem:
         jobs = {j.id for i in sol for j in self.cols[i].jobs}
         if not self.soft and not self.critical <= jobs:
             return None
-        short = max(0, self.cfg.min_jobs - len(jobs)) if not self.soft else 0
-        return (sum(round(self.cols[i].cost) for i in sol) + sum(v for j, v in self.miss.items() if j not in jobs)
-                + SHORTFALL * short)
+        return (sum(round(self.cols[i].cost) for i in sol) + sum(v for j, v in self.miss.items() if j not in jobs))
 
 
 @dataclass
@@ -407,7 +397,18 @@ def _solve(inst, cols, post, cfg, ctx, soft_critical, limit) -> _Result:
         if obj is not None and (best_obj is None or obj < best_obj):
             best, best_obj = sol, obj
 
+    def add_travel(resources):
+        for r in resources:                      # this crew or machine is contested: add all its travel rules
+            secs = sorted({cols[i].jobs[0].section for i in by_res.get(r, ())})
+            for p in secs:
+                for q in secs:
+                    if p != q and (r, p, q) not in added:
+                        added.add((r, p, q))
+                        _travel_cliques(m, cols, x, by_res[r], p, q, inst.net.travel_min(p, q))
+
     offer(prob.build())
+    if cfg.full_workload:                        # crowded weeks: every crew and machine is contested
+        add_travel(sorted(by_res))
     while True:
         rounds += 1
         left = limit - (time.perf_counter() - t0)
@@ -418,7 +419,7 @@ def _solve(inst, cols, post, cfg, ctx, soft_critical, limit) -> _Result:
         s.parameters.num_workers = cfg.workers
         s.parameters.random_seed = cfg.seed
         s.parameters.linearization_level = 2
-        s.parameters.relative_gap_limit = 0.002
+        s.parameters.relative_gap_limit = cfg.gap
         m.clear_hints()
         if best is not None:
             for i, v in enumerate(x):
@@ -430,21 +431,15 @@ def _solve(inst, cols, post, cfg, ctx, soft_critical, limit) -> _Result:
         if st == cp_model.UNKNOWN:
             break
         sol = {i for i, v in enumerate(x) if s.boolean_value(v)}
-        new = _clashes(cols, sol, by_res) - added
+        new = _clashes(cols, sol, by_res, inst.net.travel_min) - added
         if not new:
             offer(sol)
             break
         offer(prob.build(sol))
-        for r in {r for r, _, _ in new}:         # this crew or machine is contested: add all its travel rules
-            secs = sorted({cols[i].jobs[0].section for i in by_res[r]})
-            for p in secs:
-                for q in secs:
-                    if p != q and (r, p, q) not in added:
-                        added.add((r, p, q))
-                        _travel_cliques(m, cols, x, by_res[r], p, q, C.travel_min(p, q))
+        add_travel(sorted({r for r, _, _ in new}))
     if best is None:
         return _Result("UNKNOWN", None, rounds=rounds)
-    ok = best_obj - bound <= 0.0025 * max(1.0, abs(best_obj))
+    ok = best_obj - bound <= (cfg.gap + .001) * max(1.0, abs(best_obj))
     return _Result("OPTIMAL" if ok else "FEASIBLE", best, best_obj, bound, rounds)
 
 
@@ -463,7 +458,12 @@ def optimise(inst: Instance, cfg: PlannerConfig | None = None, ctx: Context | No
         invalid = ("proved infeasible for the generated options" if r.status == "INFEASIBLE"
                    else "no plan found within the time limit")
         r = _solve(inst, cols, post, cfg, ctx, True, cfg.time_limit)
-    chosen = [cols[i] for i in r.chosen or ()]
+    return _assemble(inst, [cols[i] for i in r.chosen or ()], ctx, bel, post, quotes, r, invalid,
+                     name or cfg.mode, t0, built, len(cols))
+
+
+def _assemble(inst, chosen, ctx, bel, post, quotes, r, invalid, name, t0, built, n_cols) -> Plan:
+    """Turn chosen columns into a published plan with the facts that explanations need."""
     blocks = [*ctx.frozen]
     for n, c in enumerate(sorted(chosen, key=lambda c: (c.start, c.jobs[0].id)), 1):
         j0 = c.jobs[0]
@@ -491,9 +491,9 @@ def optimise(inst: Instance, cfg: PlannerConfig | None = None, ctx: Context | No
     if invalid and missed:
         status = "NO_VALID_PLAN"
     obj, bound = r.objective, r.bound
-    plan = Plan(name or cfg.mode, inst.seed, status, sorted(blocks, key=lambda b: b.start), un, {
+    plan = Plan(name, inst.seed, status, sorted(blocks, key=lambda b: b.start), un, {
         "seconds": time.perf_counter() - t0, "build_seconds": built, "objective": obj, "bound": bound,
-        "gap": max(0.0, (obj - bound) / max(1.0, abs(obj))), "columns": len(cols), "rounds": r.rounds,
+        "gap": max(0.0, (obj - bound) / max(1.0, abs(obj))), "columns": n_cols, "rounds": r.rounds,
         "invalid_reason": invalid if missed else None, "missed_critical": missed, "evidence": evidence})
     publish(inst, plan)
     return plan
@@ -519,30 +519,37 @@ def _evidence(inst, quotes, bel, post) -> dict:
 
 
 def normal(inst, **kw) -> Plan:
+    """Optimised plan that ignores uncertainty: P50 durations, timetable traffic."""
     return optimise(inst, replace(PlannerConfig(), mode="normal", **kw), name="normal")
 
 
-def robust(inst, **kw) -> Plan:
-    return optimise(inst, replace(PlannerConfig(), mode="robust", **kw), name="robust")
+def padded(inst, level: float = .8, **kw) -> Plan:
+    """The cheap alternative to robust optimisation: the normal planner with every duration padded to one quantile."""
+    return optimise(inst, replace(PlannerConfig(), mode="normal", point_level=level, **kw),
+                    name="padded")
 
 
-def robust_same_workload(inst, reference: Plan, **kw) -> Plan:
-    """Robust plan forced to schedule at least as many jobs as `reference`. Isolates the price of reliability."""
-    cfg = replace(PlannerConfig(), mode="robust", min_jobs=len(reference.starts()), **kw)
-    return optimise(inst, cfg, name="robust_same_workload")
+def robust(inst, guard: float = .9, **kw) -> Plan:
+    """Prices options over sampled weeks and keeps crews, machines and track free until the `guard` quantile."""
+    return optimise(inst, replace(PlannerConfig(), mode="robust", crew_guard=guard, **kw), name="robust")
 
 
-def padded(inst, **kw) -> Plan:
-    """The cheap alternative to robust optimisation: the normal planner with every duration padded to P80."""
-    return optimise(inst, replace(PlannerConfig(), mode="normal", point_level=.8, **kw), name="padded")
-
-
-def guarded(inst, reference: Plan | None = None, **kw) -> Plan:
-    """Robust plan that also keeps every crew and machine free until the P90 finish of its previous block.
-
-    The line reopens at the booked end, but the crew's next job is placed as if the block may run long. Added after
-    the main experiment showed that `robust` protects trains but not crews."""
-    cfg = replace(PlannerConfig(), mode="robust", crew_guard=.9, **kw)
-    if reference:
-        cfg.min_jobs = len(reference.starts())
-    return optimise(inst, cfg, name="guarded_same_workload" if reference else "guarded")
+def light_robust(inst, weight: float = 2.0, **kw) -> Plan:
+    """Light robustness (Fischetti & Monaci 2009) in weighted form: the nominal plan's cost plus `weight` for every
+    minute by which a block's P95 finish is left unprotected. Each option may protect up to P50, P70, P85 or P95."""
+    cfg = replace(PlannerConfig(), mode="normal", **kw)
+    t0 = time.perf_counter()
+    bel = Beliefs(inst, cfg)
+    post = postpone_cost(inst, bel, cfg)
+    cols = []
+    for c in columns(inst, bel, cfg, Context(), post):
+        minutes = bel.bundle_minutes(c.jobs)
+        want = max(c.booked, bel.booked(minutes, .95))
+        due = min((j.deadline for j in c.jobs if j.critical), default=10**9)
+        for keep in sorted({max(c.booked, bel.booked(minutes, q)) for q in (.5, .7, .85, .95)}):
+            if c.start + keep <= due:
+                cols.append(replace(c, guard=c.start + keep, cost=c.cost + weight * (want - keep)))
+    r = _solve(inst, cols, post, cfg, Context(), False, cfg.time_limit)
+    if r.chosen is None:
+        return optimise(inst, cfg, name="light")
+    return _assemble(inst, [cols[i] for i in r.chosen], Context(), bel, post, {}, r, None, "light", t0, 0.0, len(cols))

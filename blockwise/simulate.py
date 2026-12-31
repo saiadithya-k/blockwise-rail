@@ -5,15 +5,18 @@ trains turn up. Results are SIMULATED and use the hidden world in world.py.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 import numpy as np
 
-from . import corridor as C
 from . import world
-from .config import OVERDUE, SETUP, SLIP
+from .config import OVERDUE, SLIP
+from .execution import Execution, execute_blocks, survives
 from .instance import FEATURES, Instance
-from .traffic import Closures, Train, dispatch, sample_traffic
+from .traffic import Closures, Train, arrival, dispatch, sample_traffic
+
+TEST_DAYS = (15, 30)       # lateness is drawn from observed days 16-30; planners only see days 1-15
+TRUE_SURPRISE = (5.0, 3.0)  # unplanned freight per line per day: gamma mean and spread. Planners believe exactly 4.
 
 
 @dataclass
@@ -30,56 +33,42 @@ def feature_arrays(jobs) -> dict:
     return f
 
 
+SHIFTS = ("base", "jobs 20% longer", "crews have bad weeks", "three times more breakdowns", "control waits 15 min",
+          "control waits 60 min")
+
+
+def sample_ratios(inst: Instance, n: int, shift: str = "base", stream: int = 78) -> list[dict[str, float]]:
+    """Durations only (no trains). `shift` changes the hidden world in ways the planners were never told about."""
+    f, ids, out = feature_arrays(inst.jobs), [j.id for j in inst.jobs], []
+    f["machine_age"] = f["machine_age"] + (2 * (5 + f["machine_age"]) if shift == "three times more breakdowns" else 0)
+    crews = sorted(inst.net.crews)
+    for k in range(n):
+        rng = np.random.default_rng([inst.seed, stream, k])
+        r = world.sample_ratio(rng, f) * np.exp(rng.normal(0, .04))
+        if shift == "jobs 20% longer":
+            r = 1.2 * r
+        elif shift == "crews have bad weeks":
+            bad = dict(zip(crews, np.exp(rng.normal(0, .18, len(crews)))))
+            r = r * np.array([bad[j.crew] for j in inst.jobs])
+        out.append(dict(zip(ids, map(float, r))))
+    return out
+
+
+def failure_rate(plan, inst: Instance, ratios, slip: float = SLIP) -> np.ndarray:
+    """0/1 per scenario: 1 if the week does not survive."""
+    return np.array([not survives(execute_blocks(plan, inst, r, slip), inst) for r in ratios], float)
+
+
 def make_scenarios(inst: Instance, n: int, stream: int = 77) -> list[Scenario]:
     out = []
     f = feature_arrays(inst.jobs)
     for k in range(n):
         rng = np.random.default_rng([inst.seed, stream, k])
         r = world.sample_ratio(rng, f) * np.exp(rng.normal(0, .04))     # small shared "bad week" factor
-        trains = sample_traffic(rng, inst)
-        out.append(Scenario(k, dict(zip([j.id for j in inst.jobs], map(float, r))), trains, dispatch(trains)))
+        trains = sample_traffic(rng, inst, TEST_DAYS, TRUE_SURPRISE)
+        base = dispatch(inst.net, trains)
+        out.append(Scenario(k, dict(zip([j.id for j in inst.jobs], map(float, r))), trains, base))
     return out
-
-
-@dataclass
-class Execution:
-    actual: dict[str, tuple[float, float]]      # block id -> actual start/end
-    cancelled: list[str]                        # block ids
-    done: dict[str, float]                      # job id -> finish time
-    changes: int
-    metrics: dict = field(default_factory=dict)
-
-
-def execute_blocks(plan, inst: Instance, ratio: dict[str, float]) -> Execution:
-    """Roll blocks forward in time. Late crews, machines or an overrunning neighbour push a start back;
-    beyond SLIP minutes control refuses the block and its jobs are lost for this week."""
-    jobs = {j.id: j for j in inst.jobs}
-    res_free: dict[str, tuple[float, int]] = {}
-    seg_free: dict[tuple, float] = {}
-    actual, cancelled, done, changes = {}, [], {}, 0
-    for b in sorted(plan.blocks, key=lambda b: (b.start, b.id)):
-        members = [jobs[j] for j in b.jobs]
-        resources = {r for j in members for r in (j.crew, j.machine) if r}
-        start = max(b.start, seg_free.get((b.line, b.section), 0))
-        for r in resources:
-            if r in res_free:
-                end, sec = res_free[r]
-                start = max(start, end + C.travel_min(sec, b.section))
-        if start - b.start > SLIP:
-            cancelled.append(b.id)
-            changes += len(members)
-            continue
-        dur = max(j.duration * ratio[j.id] for j in members) + SETUP * (len(members) - 1)
-        end = start + dur
-        actual[b.id] = (start, end)
-        seg_free[b.line, b.section] = end
-        for r in resources:
-            res_free[r] = (end, b.section)
-        for j in members:
-            done[j.id] = end
-        if start - b.start > 15:
-            changes += len(members)
-    return Execution(actual, cancelled, done, changes)
 
 
 def true_risk(inst: Instance) -> dict[str, float]:
@@ -95,8 +84,8 @@ def simulate(plan, inst: Instance, sc: Scenario, early_release: bool = True, ris
     for bid, (a, e) in ex.actual.items():
         b = blocks[bid]
         rows.append((b.line, b.section, a, e if early_release else max(e, b.end), b.power_off, b.disconnect))
-    _, x = dispatch(sc.trains, Closures.from_blocks(rows))
-    diff = x[:, -1] - sc.base[1][:, -1]
+    _, x = dispatch(inst.net, sc.trains, Closures.from_blocks(rows, inst.net.power_zone))
+    diff = arrival(sc.trains, x) - arrival(sc.trains, sc.base[1])
     inside = np.array([0 <= t.ready < inst.horizon for t in sc.trains])
     w = np.array([t.weight for t in sc.trains])
     pax = np.array([t.cls != "FREIGHT" for t in sc.trains])

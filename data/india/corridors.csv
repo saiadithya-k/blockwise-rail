@@ -1,0 +1,42 @@
+id,name,zone,km,sections,min_trains,max_trains,late_scale
+BDI-DGN,Bhadli to Dongargaon,CR,116.9,9,33.3,59.1,1.38
+PAR-KRI,Pandhurna to Khapti,CR,114.3,11,24.6,43.6,1.48
+SEGM-BPQ,Sevagram to Balharshah,CR,135.9,10,22.4,26.1,1.89
+MMS-DUSI,Mandasa Road to Dusi,ECOR,94.5,7,22.6,26.3,1.16
+PDU-VSKP,Ponduru to Vishakapatnam,ECOR,117.0,11,24.3,33.3,1.14
+PURI-KIS,Puri to Kapilas Road,ECOR,106.5,11,19.6,45.3,1.16
+BYN-KOO,Banahi to Khusropur,ECR,111.8,10,31.4,46.4,1.21
+JAJ-BRYA,Jhajha to Barhiya,ECR,73.0,7,15.6,38.6,1.05
+TWG-KCA,Twining Ganj to Kuchman,ECR,112.9,11,38.3,42.7,1.22
+BWN-TPF,Barddhaman Jn to Tarapith Road,ER,110.9,10,11.0,66.9,0.76
+DGR-JMT,Durgapur to Jamtara,ER,81.7,8,31.3,49.0,1.06
+NRGO-VDS,Narganjo Halt to Vidyasagar,ER,86.7,7,32.6,38.3,1.63
+FZD-KLA,Firozabad to Kulwa,NCR,112.3,11,34.6,54.4,0.83
+JSR-KGA,Jasra to Khaga,NCR,110.0,10,17.3,54.6,0.51
+SNIE-GOY,Sath Naraini to Govindpuri,NCR,113.0,10,33.1,40.9,1.0
+CPR-ZRDE,Chhapra to Jiradei,NE,74.3,8,17.7,24.9,1.15
+GB-KLD,Gauri Bazar to Khalilabad,NE,70.9,6,24.1,29.9,1.35
+KWMD-DSB,Kumbhawas Munda to Delhi Sadar Bazar,NR,77.7,7,14.9,29.3,0.41
+MTC-TPZ,Meerut City to Tapri Jn,NR,112.8,11,19.4,21.9,1.11
+SIR-PHR,Sirhind Jn to Phillaur Jn,NR,77.5,8,13.9,43.7,1.0
+BKI-JP,Bandikui Jn to Jaipur,NWR,94.0,8,21.3,22.9,1.08
+BOBS-AII,Bobas to Ajmer Jn,NWR,108.6,10,17.0,30.6,0.93
+CLX-SKM,Chirala to Singarayakonda,SCR,80.6,8,40.1,45.4,1.29
+MLMG-KCC,Mallemadugu to Krishna Canal,SCR,117.9,8,19.0,34.4,1.67
+PVD-IPPM,Peddavadiapudi to Ipurupalem,SCR,76.1,7,36.3,44.1,1.32
+DPH-BUA,Dadhapara to Baradwar,SECR,77.0,8,15.9,25.9,1.41
+KAV-TMR,Kalamna to Tumsar Road,SECR,76.1,7,22.0,26.9,1.29
+JSG-BNDM,Jharsuguda Jn to Bondamunda,SER,111.5,11,14.6,23.4,1.24
+KSX-RNC,Kotshila to Ranchi,SER,82.9,7,20.4,26.3,0.4
+LXD-RNTL,Lakshannath Road to Ranital,SER,113.3,9,26.6,27.6,0.79
+CDRA-QLD,Chandera to Quilandi,SR,110.2,12,20.7,25.7,1.27
+CMC-VTK,Chemancheri to Vallathol Nagar,SR,111.6,11,15.4,27.4,1.06
+PVU-CGY,Paravur to Changanaseri,SR,88.0,9,25.6,39.1,1.35
+JRU-HVR,Chikjajur Jn to Haveri,SWR,118.7,11,14.1,15.4,0.98
+TCL-PU,Tyakal to Patchur,SWR,71.3,6,19.9,27.7,2.1
+JBP-JKE,Jabalpur to Jukehi,WCR,112.7,10,13.1,32.1,0.97
+KRO-PRKD,Kurawan to Powerkheda,WCR,116.5,11,35.4,46.6,1.5
+PKRD-MJG,Pakara Road to Majhagawan,WCR,116.3,9,28.1,33.6,1.15
+KEB-VR,Karambeli to Virar,WR,110.1,9,47.6,52.9,0.9
+KIM-LKD,Kim to Lakodara,WR,72.5,7,52.0,56.0,0.9
+SYN-VAPI,Sayan to Vapi,WR,114.3,11,49.7,54.7,0.94

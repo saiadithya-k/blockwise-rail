@@ -16,7 +16,6 @@ from functools import lru_cache
 
 from sklearn.feature_extraction.text import TfidfVectorizer
 
-from . import corridor as C
 from .config import DATA, DAY, DEPT_NAME, MAX_BLOCK
 from .instance import Instance, compatible
 from .plan import Plan
@@ -60,7 +59,7 @@ def blockers(inst: Instance, plan: Plan, jid: str, start: int, end: int) -> list
                 and not all(compatible(j, o) for o in others):
             out.append(f"the line is already blocked by {b.id} for work that cannot share a block with it")
         for o in others:
-            gap = C.travel_min(b.section, j.section)
+            gap = inst.net.travel_min(b.section, j.section)
             if start < b.end + gap and b.start < end + gap:
                 if o.crew == j.crew:
                     out.append(f"crew {j.crew} is needed at {b.id} with {gap} min travel")
@@ -80,7 +79,7 @@ def facts(inst: Instance, plan: Plan, jid: str, before: Plan | None = None, even
     label = j.type.replace("_", " ").lower()
     if b:
         add("outcome", f"{jid} ({label}, {DEPT_NAME[j.dept]}) is planned in block {b.id} on the {j.line} line, "
-                       f"{C.section_name(j.section)}, {clock(b.start)} to {clock(b.end)}.")
+                       f"{inst.net.section_name(j.section)}, {clock(b.start)} to {clock(b.end)}.")
     else:
         add("outcome", f"{jid} ({label}, {DEPT_NAME[j.dept]}) is not in this week's plan: {plan.unscheduled[jid]}.")
     if before:
