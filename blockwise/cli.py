@@ -100,7 +100,7 @@ def _plan(a) -> None:
     bad, r = check(inst, plan), plan.solver["reliability"]
     print(f"SIMULATED week {a.seed} on {inst.net.name} ({inst.net.zone}): {plan.status}, {len(plan.blocks)} blocks, "
           f"{len(plan.starts())}/{len(inst.jobs)} jobs, checker: {len(bad)} violations")
-    met = "no promise can be given for this target"
+    met = "no promise, because this corridor or target lies outside what was tested"
     if r["certified"]:
         met = (f"this setting keeps failures at or below {100 * r['target']:.0f} % on average "
                f"(calibrated on {r['calibration_weeks']} simulated weeks)")

@@ -152,8 +152,8 @@ def price(b, starts, bel: Beliefs, cfg: PlannerConfig):
 def columns(inst: Instance, bel: Beliefs, cfg: PlannerConfig, ctx: Context, post: dict,
             quotes: dict | None = None) -> list[Column]:
     jobs = [j for j in inst.jobs if j.id not in {x for f in ctx.frozen for x in f.jobs}]
-    grid = np.arange(0, inst.horizon, GRID)
-    grid = grid[grid >= ctx.now]
+    first = -(-max(0, int(ctx.now)) // GRID) * GRID
+    grid = np.arange(first, inst.horizon, GRID)
     keep = {(tuple(sorted(b.jobs)), b.start): b for b in ctx.keep_columns}
     out = []
     for b in bundles(jobs, cfg.sharing):
