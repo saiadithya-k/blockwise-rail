@@ -67,6 +67,16 @@ def test_server_offers_every_saved_corridor_and_nothing_else():
     assert c.get("/corridors/XX-YY.json").status_code == 404
 
 
+def test_only_the_public_page_may_call_from_another_site():
+    from fastapi.testclient import TestClient
+
+    from blockwise.api import app
+    c, ask = TestClient(app), {"Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "content-type"}
+    ok = c.options("/api/plan", headers={"Origin": "https://blockwise-rail.vercel.app", **ask})
+    assert ok.status_code == 200 and ok.headers["access-control-allow-origin"] == "https://blockwise-rail.vercel.app"
+    assert "access-control-allow-origin" not in c.get("/api/health", headers={"Origin": "https://example.com"}).headers
+
+
 def test_saved_study_is_whole_and_safe():
     d = pd.read_csv(RESULTS / "southern.csv")
     assert len(d) == 24 * 3 * 6 and d.violations.sum() == 0

@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
 from pydantic import BaseModel, Field
 
@@ -29,11 +30,14 @@ from .simulate import make_scenarios, sample_ratios
 from .southern import IDS
 
 app = FastAPI(title="Blockwise", version=__version__, description=service.NOTICE)
+ORIGINS = os.environ.get("BLOCKWISE_ORIGINS", "https://blockwise-rail.vercel.app").split(",")    # pages that may call this API
+app.add_middleware(CORSMiddleware, allow_origins=ORIGINS, allow_methods=["GET", "POST"], allow_headers=["content-type"])
 WEB = Path(__file__).parent / "web"
 STATE = ROOT / "state"
-READ_ONLY = os.environ.get("BLOCKWISE_READ_ONLY") == "1"        # for public hosting: no decisions are stored
-MAX_SOLVE = float(os.environ.get("BLOCKWISE_MAX_SECONDS", "40"))
-MAX_JOBS = int(os.environ.get("BLOCKWISE_MAX_JOBS", "220"))      # a free host with 512 MB needs a lower limit
+HOSTED = bool(os.environ.get("RENDER"))          # Render sets this itself; its free plan has 512 MB and a tenth of a CPU
+READ_ONLY = os.environ.get("BLOCKWISE_READ_ONLY", "1" if HOSTED else "0") == "1"        # for public hosting: no decisions are stored
+MAX_SOLVE = float(os.environ.get("BLOCKWISE_MAX_SECONDS", "20" if HOSTED else "40"))
+MAX_JOBS = int(os.environ.get("BLOCKWISE_MAX_JOBS", "110" if HOSTED else "220"))      # a free host with 512 MB needs a lower limit
 LOCK = threading.Lock()                          # one solve at a time on a small machine
 PLANS: OrderedDict[str, tuple[Instance, Plan]] = OrderedDict()
 STATS: Counter = Counter()

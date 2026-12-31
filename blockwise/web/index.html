@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="backend" content="https://blockwise-planner.onrender.com">
 <title>Blockwise block planner</title>
 <meta name="claude:search" content="Dashboard that plans simulated railway maintenance blocks on corridors across India. A dark map of the rail network opens the page; choosing a corridor shows a time-distance train graph with trains and coloured blocks, plan comparison, reasons for each job and measured evidence. A guided demo walks through it. Yellow station boards, white chart paper. Also known as a train graph, control chart or possession planner.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600&family=Khand:wght@500;600&display=swap">
@@ -205,11 +206,18 @@ function proof(){const R=E.reliability,V=E.rivals;if(!R||!V){$('proof').hidden=t
  const S=E.shifts||[],cs=[...new Set(S.map(r=>r.condition))];$('eshift').innerHTML=`<table><tr><th>Condition</th>${order.map(m=>`<th class="n">${M[m]}</th>`).join('')}</tr>${cs.map(c=>`<tr><td>${c==='base'?'As calibrated':esc(c[0].toUpperCase()+c.slice(1))}</td>${order.map(m=>{const r=S.find(r=>r.method===m&&r.condition===c&&r.rule==='one calibrated dial');return`<td class="n"${r.fail>.15?' style="color:var(--red);font-weight:600"':''}>${pct(r.fail,1)}</td>`}).join('')}</tr>`).join('')}</table>`}
 
 /* live solving */
-async function api(u,body){try{const r=await fetch(u,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});const j=await r.json();return r.ok?j:{error:typeof j.detail==='string'?j.detail:'The request was refused. Check the values.'}}catch(e){return{error:'The planner is not reachable. Start it with: blockwise serve'}}}
+/* The page may be served by the planner itself, or as static files with the planner on another host that sleeps when idle. */
+let base='',waking=false;
+const healthy=(b,ms)=>fetch(b+'api/health',{signal:AbortSignal.timeout(ms)}).then(async r=>r.ok&&(await r.json()).status==='ok').catch(()=>false);
+async function connect(){if(await healthy('',5000)){live=true;return}
+ const far=document.querySelector('meta[name=backend]')?.content;if(!far||!/^https?:$/.test(location.protocol))return;const b=far.replace(/\/?$/,'/'),end=Date.now()+150000;waking=true;if(D)forms();
+ while(Date.now()<end){if(await healthy(b,90000)){base=b;live=true;setInterval(()=>{if(!document.hidden)healthy(b,90000)},600000);break}await new Promise(r=>setTimeout(r,5000))}
+ waking=false;if(D)forms()}
+async function api(u,body){try{const r=await fetch(base+u,body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{});const j=await r.json();return r.ok?j:{error:typeof j.detail==='string'?j.detail:'The request was refused. Check the values.'}}catch(e){return{error:'The planner is not reachable. Start it with: blockwise serve'}}}
 function forms(){const dis=live?'':'disabled',f=(id,t,a,b,s,v)=>`<label>${t}: <output id="o_${id}">${v}</output><input type="range" id="${id}" min="${a}" max="${b}" step="${s}" value="${v}" ${dis}></label>`;
- $('wmsg').textContent=live?'Type two station codes on one route, such as HWH-BWN or MAS-AJJ, then solve. It takes up to a few minutes.':'This copy shows saved weeks. The full project can also plan new corridors. It runs on your own computer.';
+ $('wmsg').textContent=live?'Type two station codes on one route, such as HWH-BWN or MAS-AJJ, then solve. It can take a few minutes.':waking?'Waking the live planner. This can take about a minute. Everything else on this page already works.':'The live planner cannot be reached right now, so this page shows saved weeks. Reload to try again.';
  $('wf').innerHTML=`<label>Corridor<input id="w_cor" value="${esc(D.net.id)}" autocapitalize="characters" ${dis}></label><label>Simulated week number<input id="w_seed" type="number" min="0" max="100000" value="${D.seed}" ${dis}></label>`+f('w_target','Weeks allowed to fail, %',5,40,5,15)+f('w_delay','Weight of train delay',0,5,.25,1)+f('w_risk','Weight of postponed risk',0,5,.25,1)+`<button id="solve" class="dark" ${dis}>Solve</button>`;
- $('rmsg').textContent=live?'First solve a plan on the left, then break something.':'Repairs also need the full project.';
+ $('rmsg').textContent=live?'First solve a plan on the left, then break something.':waking?'Waiting for the live planner.':'Repairs need the live planner.';
  $('rf').innerHTML=`<label>Out of action<select id="r_res" ${dis}>${[...D.net.machines,...D.net.crews].map(c=>`<option>${esc(c)}</option>`).join('')}</select></label><label>From day<select id="r_day" ${dis}>${DAYS.map((d,i)=>`<option value="${i}" ${i===1?'selected':''}>${d}</option>`).join('')}</select></label><label>For how many hours<input id="r_h" type="number" min="1" max="96" value="36" ${dis}></label><button class="dark" id="rep" ${dis}>Repair the plan</button>`}
 async function solve(){const b=$('solve'),v=i=>+$(i).value;b.disabled=true;b.textContent='Solving';$('wmsg').textContent='Building the corridor and solving.';
  const r=await api('api/plan',{corridor:$('w_cor').value.trim().toUpperCase(),seed:v('w_seed'),target:v('w_target')/100,delay:v('w_delay'),risk:v('w_risk')});b.disabled=false;b.textContent='Solve';if(r.error){$('wmsg').textContent=r.error;return}
@@ -256,10 +264,9 @@ $('gn').addEventListener('click',()=>gi===STEPS.length-1?stop():step(gi+1));$('g
 for(const i of['q','fd','fs'])$(i).addEventListener('input',list);$('bad').addEventListener('change',chart);
 $('wf').addEventListener('submit',e=>{e.preventDefault();solve()});$('rf').addEventListener('submit',e=>{e.preventDefault();repair()});$('wf').addEventListener('input',e=>{const o=$('o_'+e.target.id);if(o)o.textContent=e.target.value});
 (async()=>{const get=u=>fetch(u).then(r=>r.ok?r.json():null).catch(()=>null);[I,E]=await Promise.all([get('india.json'),get('evidence.json')]);E=E||{};
- live=!!(await fetch('api/health').then(r=>r.ok&&r.headers.get('content-type')?.includes('json')).catch(()=>false));
  if(!I){$('hint').textContent='The saved data is missing. Run "blockwise demo" once, then reload.';return}
  const zones=['southern',...[...new Set(I.corridors.map(o=>o.zone))].sort()],of=z=>I.corridors.filter(o=>z==='southern'?o.group===z:o.group!=='southern'&&o.zone===z);$('cor').innerHTML=zones.filter(z=>of(z).length).map(z=>`<optgroup label="${z==='southern'?'Southern Railway, all main double lines':esc(z)+' zone, national test'}">${of(z).map(o=>`<option value="${esc(o.id)}">${esc(o.name)}</option>`).join('')}</optgroup>`).join('');
- $('cor').value=I.corridors.some(o=>o.id==='SEGM-BPQ')?'SEGM-BPQ':I.corridors[0].id;hint();mapDraw();southern();proof();const ro=new ResizeObserver(()=>{mapDraw();if(D)chart()});ro.observe(document.body);await load($('cor').value,false)})();
+ $('cor').value=I.corridors.some(o=>o.id==='SEGM-BPQ')?'SEGM-BPQ':I.corridors[0].id;hint();mapDraw();southern();proof();const ro=new ResizeObserver(()=>{mapDraw();if(D)chart()});ro.observe(document.body);await load($('cor').value,false);connect()})();
 }</script>
 </body>
 </html>

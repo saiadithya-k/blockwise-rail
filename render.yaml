@@ -10,4 +10,5 @@ services:
       - {key: BLOCKWISE_READ_ONLY, value: "1"}
       - {key: BLOCKWISE_MAX_SECONDS, value: "20"}
       - {key: BLOCKWISE_MAX_JOBS, value: "110"}
+      - {key: BLOCKWISE_ORIGINS, value: "https://blockwise-rail.vercel.app"}
       - {key: OMP_NUM_THREADS, value: "1"}

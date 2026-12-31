@@ -8,7 +8,7 @@ Keep the word "simulated". It protects you in interviews. Pick three points per 
 
 - Built an end-to-end planner that turns two station codes into a checked weekly maintenance plan for any Indian main line, from 382,549 public timetable stops; median solve 2.3 s.
 - Cut simulated failed weeks from 42 % (standard optimiser) to 8.5 % on 60 unseen weeks across 41 corridors, with 0 rule violations in 960 plans.
-- Shipped it like a product: typed Python, 155 tests, FastAPI with health and metrics, model versions, forecast monitoring that raises an alarm, one command that recreates every result.
+- Shipped it like a product: typed Python, 156 tests, FastAPI with health and metrics, model versions, forecast monitoring that raises an alarm, one command that recreates every result.
 
 ## Data scientist
 
