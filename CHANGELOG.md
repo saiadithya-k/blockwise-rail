@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.1.1, 31 December 2026
+
+- The live planner now runs online, as a Python function on Vercel next to the page.
+- Repair no longer needs the server's memory: the page sends the plan, and the server rebuilds and checks it first.
+- Hosted packages are pinned, so the saved models load instead of being retrained at each start.
+- `render.yaml` stays as an untested option for Render.
+
 ## 2.1.0, 31 December 2026
 
 - Southern Railway: 24 double-line corridors, independent test with frozen settings, 18 real block notices with sources.

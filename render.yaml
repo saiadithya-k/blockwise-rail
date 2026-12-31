@@ -1,4 +1,4 @@
-# The live planner on Render's free plan. Decisions are not stored, and long corridors are refused to stay within 512 MB.
+# Optional and never deployed: the live site runs on Vercel (vercel.json). This would run the planner on Render's free plan. Decisions are not stored, and long corridors are refused to stay within 512 MB.
 services:
   - type: web
     name: blockwise-planner

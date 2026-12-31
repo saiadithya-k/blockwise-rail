@@ -123,6 +123,16 @@ Being able to explain why something was removed shows more judgement than anothe
 
 Day 1: parts 1-6. Day 2: 7-9. Day 3: 10-12, the heart. Day 4: 13-16 and `results/RESULTS.md`. Day 5: 17-19. Day 6: the 50 questions. Day 7: the mock interview.
 
+## 21. How it runs online: `api/index.py`, `vercel.json`
+
+**Frontend** is the page (`index.html` and saved results): plain files, no computing. **Backend** is the FastAPI program that solves. Both sit at one address; everything under `/api/` goes to the backend.
+
+**Serverless** means no computer waits for you all day. Vercel starts the program when a request comes and stops it later. The first request after a pause is slower. This is a **cold start**.
+
+**Stateless** is the rule that follows. Two requests can reach two different copies, so a copy may never have seen your plan. The page therefore sends the plan with the repair request. The server does not trust it: it rebuilds the same week from the corridor and week number, then runs the full safety check, and refuses a plan that breaks a rule.
+
+**A real bug to talk about.** The host first installed a newer scikit-learn than the one that saved the models. The program noticed and retrained at every start. Pinning the exact versions fixed it.
+
 ## 20. Southern Railway (version 2.1): `southern.py`, `docs/SOUTHERN_PROTOCOL.md`
 
 **Why a second study?** In the national study the final setting was calibrated on all 60 weeks, so nothing was left to test it on. Southern Railway gave new corridors. The settings were **frozen** first, then 72 new weeks were planned. This is called **external validation**.

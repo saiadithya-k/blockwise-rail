@@ -6,7 +6,7 @@ Track must be closed to be repaired. If one closure overruns, the crew reaches t
 
 ![Dashboard](docs/img/dashboard.png)
 
-**Live dashboard:** https://blockwise-rail.vercel.app (saved weeks, no login)
+**Live demo:** https://blockwise-rail.vercel.app (saved weeks, plus a live planner that solves and repairs new corridors; no login). Page and planner both run on Vercel: the page as static files, the FastAPI app as a Python function (`api/index.py`).
 
 ## Result in 30 seconds
 
