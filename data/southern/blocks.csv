@@ -1,0 +1,19 @@
+id,corridor,from,to,place,dates,start,end,kind,source
+1,MAS-GDR,KVP,GPD,Kavaraippettai to Gummidipundi yard,2025-05-31 2025-06-02,11:15,15:15,maintenance,https://www.dtnext.in/news/chennai/chennai-gudur-emus-cancelled-on-may-31-june-2-835335
+2,MAS-GDR,KVP,GPD,Kavaraippettai to Gummidipundi,2025-06-26 2025-06-28 2025-06-29 2025-07-22 2025-07-24 2025-08-02,13:15,17:15,maintenance,https://sr.indianrailways.gov.in/cris//uploads/files/1753103312467-CHANGES%20IN%20PATTERN%20OF%20EMU%20TRAIN%20SERVICES%20ON%2022ND%20&%2024TH%20JULY%202025%20-%20PRESS%20RELEASE.pdf
+3,MAS-GDR,PON,KVP,Ponneri to Kavaraippettai,2025-04-03 2025-04-05 2025-05-24 2025-05-26,13:20,17:20,maintenance,https://www.dtnext.in/news/chennai/emu-trains-on-chennai-central-gudur-section-to-be-cancelled-on-may-24-and-26-check-details-here-834658
+4,MAS-GDR,PON,GPD,Ponneri to Gummidipundi,2025-07-15 2025-07-17,09:15,15:15,maintenance,https://www.dtnext.in/news/tamilnadu/25-suburban-train-services-cancelled-on-july-15-17-check-details-here-839772
+5,MAS-GDR,PON,GPD,Ponneri to Gummidipundi,2025-07-29 2025-07-31,09:15,13:15,maintenance,https://www.dtnext.in/news/chennai/14-emus-cancelled-on-july-29-31-841484
+6,MAS-GDR,TADA,SPE,Tada to Sullurupeta,2026-02-22,09:10,15:10,maintenance,https://www.dtnext.in/news/chennai/chennai-centralsullurupeta-passenger-trains-cancelled-partial-emu-services-suspended
+7,MAS-GDR,SPE,SPE,Sullurupeta yard,2026-04-24,22:00,01:30,maintenance,https://www.dtnext.in/news/chennai/emu-service-cut-short-in-chennaigudur-section-on-friday-night
+8,MAS-GDR,AIP,MJR,Attippattu to Minjur,2025-12-28,10:00,12:30,maintenance,https://www.dtnext.in/news/tamilnadu/emus-partially-fully-cancelled-on-december-28
+9,CGL-VM,TMV,MTL,Tindivanam to Mailam,2026-02-10 2026-02-12 2026-02-14,12:15,16:15,maintenance,https://sr.indianrailways.gov.in/cris//uploads/files/1770380462549-No.PUB-MAS-2026-02-05.pdf
+10,CGL-VM,PEI,PEI,Perani yard,2026-09-17 2026-09-18,13:00,15:00,maintenance,https://www.dtnext.in/news/chennai/emus-between-beach-tambaram-cancelled-on-september-17-and-18
+11,CGL-VM,CGL,CGL,Chengalpattu yard,2026-11-17 2026-11-20 2026-11-21 2026-11-24,11:40,15:40,maintenance,https://www.dtnext.in/news/chennai/12-emus-to-be-partially-cancelled-on-beach-chengalpattu-route-on-2-days
+12,MS-CGL,CTM,CTM,Kattangulattur yard,2025-05-27,11:30,15:00,maintenance,https://www.dtnext.in/news/chennai/emus-cancelled-on-beach-chengalpattu-section-on-may-27-for-over-3-hours-834969
+13,MS-CGL,MS,TBM,Chennai Beach to Tambaram,2026-07-05 2026-07-12,10:30,15:30,maintenance,https://www.dtnext.in/news/chennai/commuters-face-inconvenience-as-41-emu-services-cancelled-in-chennai
+14,KPD-JTJ,KPD,KPD,Katpadi yard,2025-06-16 2025-06-18,21:00,00:30,maintenance,https://www.dtnext.in/news/tamilnadu/emus-on-egmore-villupuram-section-partially-cancelled-on-june-15-22-837039
+15,KPD-JTJ,GYM,VLT,Gudiyattam to Valathoor,2026-12-19,12:50,15:50,maintenance,https://www.dtnext.in/news/tamilnadu/southern-railway-cancels-2-memus-between-katpadi-and-jolarpettai-on-december-19
+16,MS-CGL,TBM,TBM,Tambaram yard,2025-01-05,07:00,16:00,construction,https://www.dtnext.in/news/chennai/emu-trains-on-beach-tambaram-fully-cancelled-from-7am-to-4pm-on-jan-5-check-details-817989
+17,MS-CGL,MS,MKK,Chennai Beach to Kodambakam,2025-03-09,05:10,16:10,construction,https://www.dtnext.in/news/chennai/emu-train-services-between-chennai-beach-tambaram-section-cancelled-on-march-9-825445
+18,MAS-AJJ,TI,TI,Tiruninravur yard,2025-11-23,05:40,15:05,construction,https://www.dtnext.in/news/tamilnadu/emus-cancelled-for-8-hrs-in-centralarakkonam-section-on-nov-23-853499
