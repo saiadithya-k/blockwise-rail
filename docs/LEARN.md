@@ -1,123 +1,118 @@
 # Learn the project, part by part
 
-Read one part, open its file, then explain it aloud without looking. Order follows how data flows through the system.
+Read one part, open its file, then explain it aloud without looking. The order follows the data. Parts marked **new** came with version 2.
 
 ## 1. The problem in one minute
 
-Track, overhead-electric (OHE) and signal teams need a line closed to repair it. A closure is called a **block**. Trains wait while it lasts.
-If work is postponed, something may fail. If the block runs longer than booked (it **bursts**), more trains wait and the crew arrives late at
-its next job. The planner decides which jobs to do, when, together with what, and how much time to book.
+Track, overhead-electric (OHE) and signal teams need a line closed to repair it. A closure is a **block**. Trains wait while it lasts. Postponed work may lead to a failure. If a block runs longer than booked (it **bursts**), more trains wait and the crew arrives late at its next job. The planner decides which jobs to do, when, together with what, and how much time to keep free.
 
-## 2. Data: `corridor.py`, `instance.py`, `scripts/extract_timetable.py`
+## 2. All India (new): `corridor.py`, `scripts/build_india.py`
 
-- Real part: 109 trains with times at 12 stations, turned into minutes. "DN" runs from Sevagram to Ballarshah.
-- Simulated part: `generate(seed)` creates 66-94 jobs. The same seed always gives the same week.
-- `validate()` rejects impossible data and lists every problem at once.
-- Try: `python -c "from blockwise.instance import generate; print(generate(7).jobs[0])"`
+- Any two stations on one route become a corridor. The program looks at all real trains between them and takes the route most of them use.
+- Stations closer than 7 km are merged, because a block section needs some length.
+- Trains may join and leave anywhere. Version 1 dropped every train that did not run the whole corridor, so it saw too little traffic.
+- `Corridor` is one object that holds everything. Version 1 used global constants, which is why it only knew one line.
+- Try: `blockwise plan --corridor GHY-NBQ`
 
-**Say it like this:** "I only had public train times, so I simulated maintenance and labelled it. Seeds make every result repeatable."
+**Say it like this:** "I replaced global constants with one corridor object. That turned a demo of one line into a tool for the country."
 
-## 3. The hidden world: `world.py`
+## 3. Real lateness (new): `traffic.py`, `data/india/lateness.csv`
 
-Holds the true failure probabilities and true durations. Planners may not import it, and a test reads their source code to make sure. Otherwise
-the planner could cheat by knowing the answers.
+Version 1 guessed that trains are about 14 minutes late on average. Real records of September 2024 showed 82 minutes at five stations of that corridor. The planner now learns from days 1-15 and is tested with days 16-30, so it never sees the answers.
 
-## 4. Train movement: `traffic.py`
+**Lesson:** a wrong input can make every clever part after it worthless. Check inputs against reality first.
 
-`dispatch()` moves trains through 11 sections. One train per section at a time. A train may enter only if it can leave before the block starts;
-otherwise it waits until the block ends. Because each line is one-way, sections can be computed in order, so a week of about 700 trains takes
-roughly 15 milliseconds. That speed is what makes thousands of simulations possible.
+## 4. The hidden world: `world.py`, `instance.py`
 
-## 5. Pricing a block fast: `costs.py`
+`generate(seed, corridor=...)` creates a simulated week of jobs. The true failure chances and durations live in `world.py`. Planners may not import it, and a test reads their source code to make sure.
 
-Simulating every possible start time would be too slow. For a closure from *t* to *u*, a train due at *e* waits *u - e*. The sum over trains is
-`u * (sum of weights) - (sum of weight * e)`. With **prefix sums** both parts are subtractions, so pricing a slot takes constant time. A queue
-term adds the wait while held trains leave one by one. On development data the estimate correlates 0.92 with the simulator for ordinary blocks and
-0.87 for power blocks. It ran about 30 % high because trains recover some time, so it is scaled by 0.76.
+## 5. Train movement: `traffic.py`
 
-## 6. Risk model: `risk.py`
+`dispatch()` moves trains through the sections. One train per section at a time. A train enters only if it can leave before the block starts; otherwise it waits until the block ends. Each line is one-way, so sections can be computed in order, which is fast.
 
-Predicts the chance that an asset fails within 14 days.
+## 6. Pricing a block fast: `costs.py`
 
-- **Logistic regression** adds up weighted features and squeezes the sum into 0-1.
-- **Gradient boosting** adds many small trees, each fixing earlier mistakes.
-- **Calibration** asks: among assets given 20 %, do about 20 % fail? It matters because the probability is multiplied by a cost.
-- Rows are split **by asset**, so the same asset never sits in both training and test data.
-- The model with the lower Brier score on the calibration split is chosen. Here that is logistic regression. The simple model won, so it is used.
+For a closure from *t* to *u*, a train due at *e* waits *u - e*. The sum over trains is `u * (sum of weights) - (sum of weight * e)`. With **prefix sums** both parts are subtractions, so a price takes constant time however many trains there are. A queue term adds the wait while held trains leave one by one.
 
-## 7. Duration model: `duration.py`
+## 7. Risk and duration models: `risk.py`, `duration.py`
 
-Gives a range, not one number. "P90 = 110 min" means 9 of 10 such jobs finish within 110 minutes.
+- The risk model gives the chance that an asset fails within 14 days. **Calibration** matters because the chance is multiplied by a cost: among assets given 20 %, about 20 % should fail.
+- The duration model gives a range. "P90 = 110 min" means 9 of 10 such jobs finish within 110 minutes. It uses **quantile regression**, then **conformal calibration**: check on held-out jobs how often each range was right and shift it.
+- Both learn from data I simulated. Good scores show that the method works, not that it would work on a real railway.
 
-- **Quantile regression** uses pinball loss: for P90, finishing later than predicted costs nine times more than finishing earlier.
-- **Conformal calibration** then checks held-out jobs. If "P90" covered only 87 %, it is shifted until it covers 90 %. This needs no assumption
-  about the shape of the errors, only that future jobs resemble past ones.
+## 8. A model on real data (new): `scripts/lateness_model.py`
 
-## 8. Baselines: `baselines.py`
+This one forecasts real train lateness. It is tested on later days and on whole zones it never saw. It beats simple history on later days, and it **fails** in North Central zone, where a train's own history is better. Showing where a model fails is worth more in an interview than one good average.
 
-FCFS takes requests in order and uses each section's quiet daily 3-hour window. Greedy takes urgent jobs first and joins compatible blocks.
-Without baselines, "my optimiser is good" means nothing.
+## 9. Fair baselines (new): `baselines.py`
 
-## 9. The optimiser: `optimise.py`
+Version 1 compared a strong optimiser with a weak simple rule. Now the greedy rule gets the same forecasts, prices and block sharing, and its protection level is tuned. The published baseline is **light robustness** (Fischetti and Monaci 2009): first find the cheapest plan, then give up a little cost to buy as much slack as possible.
 
-1. **Bundles**: every set of up to three compatible jobs at the same place.
-2. **Columns**: a bundle + a start time + a booked length, with its price worked out beforehand.
-3. **CP-SAT** chooses columns. Each is a yes/no variable. Rules: each job at most once; no overlap on a line; crews and machines in one place;
-   8 hours per crew per day; critical jobs must be chosen.
+**Say it like this:** "A baseline you did not tune is a straw man."
 
-All difficult train behaviour is inside the prices, so the solver sees a clean **set-packing** problem.
+## 10. The optimiser: `optimise.py`
 
-**Cliques.** If many options clash with each other at one moment, one rule "at most one of these" is far stronger than many pairwise rules.
-Replacing pairwise ordering constraints by cliques took a test case from a 21 % gap after 30 seconds to a proven optimum in under 2 seconds.
+1. **Bundles**: every set of up to three compatible jobs at one place.
+2. **Columns**: a bundle + a start time, with its price worked out beforehand.
+3. **CP-SAT** chooses columns. Each is a yes/no variable. This is **set packing**.
 
-**Lazy travel rules.** Travel-time rules are added only for crews whose travel some solution breaks. Leaving rules out can only make the problem
-easier, so the lower bound stays valid.
+**Cliques.** One rule "at most one of these overlapping options" is far stronger than many pairwise rules. **Lazy travel rules** are added when a solution breaks them; leaving rules out only makes the problem easier, so the bound stays valid. **Gap** = how far the plan can be from the best plan made of these columns.
 
-**Optimality gap** = (best plan found - best possible bound) / best plan. "Optimal" here means optimal *among the generated columns*.
+**Equal workload (new).** Doing less work makes any plan look reliable. So every method must place every job, and a job left out costs extra. I first wrote this as one rule on the total number of jobs; the solver could then prove nothing. A price per job fixed it, because each column carries its own share.
 
-## 10. The robust plan
+## 11. The robust plan and its dial
 
-Same model, different prices. Each column is priced over 40 imagined weeks with random durations, late trains and extra freight. The price is
-70 % average + 30 % **CVaR**, the average of the worst tenth. The solver also picks the booked length from P50, P65, P80 and P90.
+Same model, different prices: each column is priced over 40 imagined weeks (70 % average + 30 % **CVaR**, the mean of the worst tenth). The **guard** keeps the crew, the machine and the track free until, say, the P90 finish. The guard level is the **dial**: higher means safer and more expensive.
 
-**Newsvendor link.** If a booked minute costs 0.6 and an overrun minute costs 3, the best booking level alone would be 1 - 0.6/3 = 80 %. The solver
-moves away from 80 % when a crew or a train path makes another length cheaper.
+## 12. The main contribution (new): `reliability.py`
 
-**Crew guard.** The first robust version forgot one thing: when a block runs long, the crew reaches its next job late. The guarded version keeps crews
-and machines free until the P90 finish, although the line may be booked for less. It raised survival from 90.1 % to 93.7 % on fresh weeks, and from
-71.3 % to 89.0 % when the workload is held equal.
+A P90 buffer per job says nothing about the whole week, because dozens of blocks push each other. The planner now gets a target: "at most 15 % of weeks may fail".
 
-## 11. The checker: `checker.py`
+1. Make plans at four dial positions.
+2. Predict each plan's chance to hold by replaying it with the learned durations.
+3. Take the first plan whose prediction reaches a threshold *tau*.
+4. Predictions can be wrong, so *tau* is not simply 85 %. Look at past weeks: which *tau* would have kept failures at or below 15 %? This is **conformal risk control**. With *n* past weeks the rule is `(n * average failure + 1) / (n + 1) <= target`. The "+1" pays for the one week we have not seen.
 
-Separate code that re-tests all 14 rules on the finished plan. It shares no logic with the planners. The tests break plans on purpose (**fault
-injection**) and require the right rule to fire each time.
+**What it promises:** on average over weeks like the past ones, at most 15 % fail, even if the duration model is biased. **What it does not promise:** anything about one special week, or about a changed world. `tests/test_reliability.py` shows both the promise and how trusting an optimistic model breaks it.
 
-## 12. The simulator: `simulate.py`
+## 13. The checker: `checker.py`
 
-Every plan meets the *same* 100 random weeks. This is called **common random numbers**; it removes luck from the comparison. A late crew pushes its
-next block back; beyond 30 minutes that block is refused and its jobs are lost.
+Separate code that tests 14 rules on the finished plan. It shares no logic with the planners. Tests break plans on purpose (**fault injection**) and require the right rule to fire. New: 8 crew hours in *any* 24 hours. Version 1 counted per calendar day, so a crew could work 8 hours before midnight and 8 after.
 
-## 13. Re-planner: `replan.py`
+## 14. Simulator: `simulate.py`, `execution.py`
 
-After a breakdown, blocks that started or start within two hours are frozen. Moving a published job costs 40, dropping it 150, so the solver only
-changes what is worth changing. A bug worth telling in interviews: adding one urgent job once reshuffled the random samples of all jobs and caused
-23 pointless moves. Giving each job its own random stream fixed it.
+All plans meet the *same* random weeks (**common random numbers**), which removes luck from the comparison. A late crew pushes its next block; beyond 30 minutes control refuses it and the job is lost.
 
-## 14. Four-week plan: `horizon.py`
+## 15. Repair and four-week plan: `replan.py`, `horizon.py`
 
-Stage 1 gives each job a week. Stage 2 plans each week in detail. A postponed job gets more expensive to postpone again, so nothing waits for ever.
+After a breakdown, blocks that start within two hours are frozen. Moving a published job has a price, so the solver changes only what is worth changing. The four-week plan first gives each job a week and then plans each week.
 
-## 15. Explanations: `explain.py`
+## 16. Scientific proof (new): `experiments.py`, `docs/EXPERIMENT_PROTOCOL.md`
 
-Facts from the solver get numbers (F1, F2, ...). **Retrieval** (TF-IDF) finds matching clauses of official documents. By default a template prints them.
-An optional language model may reword them, but `verify()` rejects any sentence without a citation and any number that is not in the cited source.
-This is RAG with a hard check at the end. The language model never plans anything.
+- Hypotheses and the main outcome were written down **before** the test weeks were solved.
+- The **unit is the corridor**, because two weeks on one line are not independent.
+- **Paired** tests compare methods on the same corridor. **Wilcoxon** needs no bell curve. **Holm** makes the test stricter, because three questions give three chances to be lucky.
+- Settings are chosen on half of the corridors and judged on the others.
 
-## 16. API and dashboard: `api.py`, `web/index.html`
+## 17. Breaking it on purpose (new): `stress.py`, `inputs.py`
 
-FastAPI serves JSON; the page draws the chart as SVG with plain JavaScript. Accept and reject write to a local log only. A plan with a rule violation
-cannot be accepted.
+More work, longer lines, missing or wild sensor values, many failures at once, random plans. `inputs.py` replaces impossible values and says so. A value that is wrong but plausible, such as a sensor stuck at zero, cannot be detected this way.
 
-## A 5-day study plan
+## 18. Running it like a product (new): `api.py`, `log.py`, `monitor.py`, `models.py`
 
-Day 1: parts 1-5. Day 2: 6-8. Day 3: 9-10, the heart of the project. Day 4: 11-14 and `results/RESULTS.md`. Day 5: 15-16, the demo, then the 30 questions.
+FastAPI with typed requests, a health page and counters; structured logs; every trained model gets a version from its data. `monitor.py` compares finished jobs with their forecasts and raises an alarm when the ranges stop being right. That alarm matters because the promise in part 12 depends on it.
+
+## 19. Explanations: `explain.py`
+
+Solver facts get numbers (F1, F2). **Retrieval** (TF-IDF) finds matching clauses of official documents. A template prints them. An optional language model may reword them, but code rejects any sentence without a source and any number that is not in the source. The language model never plans.
+
+## Ideas that were tested and removed
+
+- **A buffer chosen per block**: no measurable benefit over one level on six development weeks, and about five times slower.
+- **A neural duration model** trained on a million simulated rows: 1.4 % better than a small model trained on 12,000. Not worth it.
+
+Being able to explain why something was removed shows more judgement than another feature.
+
+## Study plan
+
+Day 1: parts 1-6. Day 2: 7-9. Day 3: 10-12, the heart. Day 4: 13-16 and `results/RESULTS.md`. Day 5: 17-19. Day 6: the 50 questions. Day 7: the mock interview.

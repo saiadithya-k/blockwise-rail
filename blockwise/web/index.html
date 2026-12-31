@@ -45,6 +45,7 @@ th{font-weight:500;color:var(--soft)}td.n,th.n{text-align:right;font-variant-num
 
 <style>
 #plan{padding:0}.band{background:var(--board);color:#111;padding:24px 0}.band h2{font-size:clamp(30px,4vw,44px)}
+@media(max-width:600px){#plan .figs{grid-template-columns:1fr 1fr;gap:12px 16px}#plan .fig b{font-size:32px}#plan .fig span{font-size:14px}}
 .band .seg button{background:transparent;border-color:#111;color:#111}.band .seg button[aria-pressed=true]{background:#111;color:var(--board)}
 .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:18px 26px;margin-top:20px}.fig b{display:block;font-size:42px}.fig span{font-size:15px;line-height:1.3;display:block}
 #chart{width:100%;min-width:920px;display:block}#chart text{font-family:Hind,sans-serif;fill:var(--ink)}
@@ -91,7 +92,7 @@ th{font-weight:500;color:var(--soft)}td.n,th.n{text-align:right;font-variant-num
 <section id="live"><div class="wrap two">
   <div><h2>Plan any corridor</h2><p class="soft" id="wmsg" style="margin:10px 0 16px"></p><form id="wf" class="form"></form></div>
   <div><h2>Something breaks down</h2><p class="soft" id="rmsg" style="margin:10px 0 16px"></p><form id="rf" class="form"></form><div id="rlist" style="margin-top:14px"></div></div></div></section>
-<style>.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px 20px}.form label{display:grid;gap:4px;font-size:15px}.form input[type=range]{padding:0;min-height:30px;accent-color:var(--ink)}</style>
+<style>.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px 20px}.form label{gap:4px;font-size:15px;display:flex;flex-direction:column}.form label:has(output){display:block}.form input,.form select{width:100%}.form button{align-self:end}.form input[type=range]{padding:0;min-height:30px;accent-color:var(--ink)}</style>
 
 <section id="proof"><div class="wrap"><h2>Does it work? 60 unseen weeks across India</h2><p id="enote" style="margin-top:8px"></p><div class="cmp" id="ecmp"></div>
 <h3 style="margin-top:34px">The three questions fixed before testing</h3><div class="scroll" id="ehyp"></div>
@@ -107,6 +108,8 @@ th{font-weight:500;color:var(--soft)}td.n,th.n{text-align:right;font-variant-num
 <style>
 #guide{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:20;width:min(680px,calc(100vw - 24px));background:#111;color:#fff;padding:18px 20px 16px;border-radius:6px;box-shadow:0 6px 30px #0008}
 #guide h3{font-size:26px}#guide p{margin-top:6px;font-size:17px}#guide button{background:transparent;color:#fff;border-color:#777}#guide .go{background:var(--board);color:#111;border-color:var(--board);font-weight:600}
+@media(min-width:900px){#guide{left:auto;right:20px;transform:none;width:440px}#guide.left{right:auto;left:20px}}
+@media(max-width:600px){#guide{padding:12px 14px;bottom:8px}#guide h3{font-size:21px}#guide p{font-size:15px;line-height:1.35}#guide .row{flex-wrap:nowrap;gap:8px}#guide button{padding:4px 10px;font-size:15px}#prog{margin:8px 0}}
 #prog{height:4px;background:#444;margin:14px 0 12px}#prog i{display:block;height:100%;background:var(--board);width:0}
 </style>
 <div id="guide" role="dialog" aria-label="Guided demo" hidden><h3 id="gt"></h3><p id="gp"></p><div id="prog"><i></i></div><div class="row"><button class="go" id="gn">Next</button><button id="gb">Back</button><button id="gs">Pause</button><button id="gx" style="margin-left:auto">Close</button></div></div>
@@ -197,17 +200,17 @@ async function repair(){const p=D.plans.whatif;if(!p?.plan_id){$('rmsg').textCon
 
 /* guided demo */
 const STEPS=[
- {t:'The problem',p:()=>`India's main lines are full. This map is drawn from ${fmt(I.stations)} stations in the public timetable. Track, power and signal teams all need these lines closed for repair.`,go:()=>$('top')},
+ {t:'The problem',p:()=>`This map is drawn from ${fmt(I.stations)} stations in the public timetable. Track, power and signal teams all need these lines closed for repair, and every closure makes trains wait.`,go:()=>$('top')},
  {t:'One corridor, one week',p:()=>`${D.net.name}. Stations run down, time runs across, each line is a train. Coloured boxes are closures. Where colours share a box, departments share one closure.`,go:()=>{cur='robust';draw();return $('plan')}},
- {t:'Today: book what was asked for',p:()=>`Departments ask for the time a job should take. In these simulations only ${pct(D.plans.requested.survives)} of weeks hold. Red shows a bad week: work overruns, the crew is late, and the next block is lost.`,go:()=>{cur='requested';$('bad').checked=true;worst();draw();return $('planners')}},
+ {t:'Today: book what was asked for',p:()=>`Departments ask for the time a job should take. In these simulations ${pct(D.plans.requested.survives)} of weeks hold. Red shows a bad week: work overruns, the crew is late, and the next block is lost.`,go:()=>{cur='requested';$('bad').checked=true;worst();draw();return $('planners')}},
  {t:'The prediction',p:()=>`Blockwise learns a range for each job, not one number. The hatched part is the buffer beyond a typical finish. It predicts that ${pct(D.plans.robust.solver.reliability.predicted)} of weeks will hold before anything is approved.`,go:()=>{cur='robust';$('bad').checked=false;pick(D.jobs.find(j=>j.critical&&blockOf(j.id,D.plans.robust))?.id||D.plans.robust.blocks[0].jobs[0]);draw();return $('planners')}},
  {t:'The decision',p:()=>`Every block has reasons: the risk of waiting, the likely duration, and why cheaper slots were not possible. Separate code checks 14 rules. A person accepts or rejects.`,go:()=>$('why')},
- {t:'The result this week',p:()=>`Same work, same trains: ${pct(D.plans.requested.survives)} of weeks held before, ${pct(D.plans.robust.survives)} now. Train delay goes from ${fmt(D.plans.requested.kpi.weighted_delay)} to ${fmt(D.plans.robust.kpi.weighted_delay)} weighted minutes.`,go:()=>$('cmpsec')},
+ {t:'The result this week',p:()=>`Same work, same trains: ${pct(D.plans.requested.survives)} of weeks held before, ${pct(D.plans.robust.survives)} now. Train delay: ${fmt(D.plans.requested.kpi.weighted_delay)} minutes before, ${fmt(D.plans.robust.kpi.weighted_delay)} now. A carefully tuned simple rule holds ${pct(D.plans.greedy.survives)} with ${fmt(D.plans.greedy.kpi.weighted_delay)}.`,go:()=>$('cmpsec')},
  {t:'The proof',p:()=>{const h=(E.hypotheses||[]);const g=h.find(x=>x.id==='H2'),a=h.find(x=>x.id==='H1');return g?`One week proves nothing. Over 60 unseen weeks in 15 zones, robust planning cost ${fmt(Math.abs(g.percent),0)}% ${g.percent<0?'less':'more'} than the best simple rule at the same promise${a?`, and ${fmt(Math.abs(a.percent),0)}% ${a.percent<0?'less':'more'} than padding${a.supported?'':', which is not a clear difference'}`:''}.`:'Results appear here after the experiments have run.'},go:()=>$('proof')}];
 let gi=0,gtimer=null,gp=0,paused=false;const STEP=14000;
-function worst(){const p=P(),c=p.cancelled[0],b=c?p.blocks.find(b=>b.id===c):p.blocks.reduce((a,b)=>(p.actual[b.id]?.[1]-b.end||0)>(p.actual[a.id]?.[1]-a.end||0)?b:a);day=Math.min(6,Math.floor(b.start/1440));line=b.line;job=b.jobs[0]}
-function step(i){gi=Math.max(0,Math.min(STEPS.length-1,i));const s=STEPS[gi];gp=0;const el=s.go();$('gt').textContent=s.t;$('gp').textContent=s.p();$('gn').textContent=gi===STEPS.length-1?'Finish':'Next';$('gb').disabled=!gi;el?.scrollIntoView({behavior:'smooth',block:'start'})}
-function tick(){if(paused||$('guide').hidden)return;gp+=200;$('prog').firstChild.style.width=100*(gi+gp/STEP)/STEPS.length+'%';if(gp>=STEP){if(gi<STEPS.length-1)step(gi+1);else stop()}}
+function worst(){const p=P(),c=p.cancelled[0],b=c?p.blocks.find(b=>b.id===c):p.blocks.reduce((a,b)=>(p.actual[b.id]?.[1]-b.end||0)>(p.actual[a.id]?.[1]-a.end||0)?b:a);day=Math.min(6,Math.floor(b.start/1440));line=b.line;job=b.jobs[0];$('guide').classList.toggle('left',b.start%1440>660)}
+function step(i){gi=Math.max(0,Math.min(STEPS.length-1,i));const s=STEPS[gi];gp=0;$('guide').classList.remove('left');$('prog').firstChild.style.width=100*(gi+1)/STEPS.length+'%';const el=s.go();$('gt').textContent=s.t;$('gp').textContent=s.p();$('gn').textContent=gi===STEPS.length-1?'Finish':'Next';$('gb').disabled=!gi;el?.scrollIntoView({behavior:'smooth',block:'start'})}
+function tick(){if(paused||$('guide').hidden)return;gp+=200;if(gp>=STEP){if(gi<STEPS.length-1)step(gi+1);else stop()}}
 async function tour(){if(!D||D.net.id!==$('cor').value)await load($('cor').value,false);if(!D?.plans.robust)return;paused=false;$('gs').textContent='Pause';$('guide').hidden=false;clearInterval(gtimer);gtimer=setInterval(tick,200);step(0);$('gn').focus()}
 function stop(){$('guide').hidden=true;clearInterval(gtimer);$('bad').checked=false;chart()}
 
