@@ -69,7 +69,7 @@ These are my own scores, not an outside review.
 | Models | 4 | **7** | Calibrated ranges with a measured effect; a real-data model with its failures shown | The planning models learn data I made |
 | Experiments | 5 | 9 | Fixed hypotheses, unseen corridors, Holm, ablation, a rejected idea reported | One author wrote simulator and planner |
 | Safety | 7 | 8 | 0 violations in 960 test and 300 random plans; fault tests; refuses promises outside the tested range | No railway engineer has checked the rules |
-| Code | 6 | 8 | Typed, logged, versioned, monitored, one command | Docker and CI never executed here |
+| Code | 6 | 8 | Typed, logged, versioned, monitored, one command | No outside code review. Docker and CI first ran on 31 December 2026 and passed on Linux and Windows |
 | Dashboard | 7 | 8 | India map, guided demo, evidence, phone layout | Not tested with users |
 | Documentation | 7 | 8 | Report, learning guide, 50 questions, limits | No outside reader yet |
 
@@ -85,7 +85,7 @@ Six areas reach 8. Data and Models do not, and more programming cannot fix that:
 4. Corridors above about 200 km: many failed weeks and no proof of optimality.
 5. No single-line working, diversions or station limits, so delays are too high.
 6. Lateness forecasts fail in some unseen zones.
-7. Docker, CI and the live language model have not been run.
+7. The live language model has not been run.
 
 ### What real use would need
 

@@ -97,7 +97,7 @@ flowchart LR
 - The timetable is a copy from about 2016. All lines are treated as double track without diversions, and stations always have waiting room.
 - The models learn from data that I simulated. Their scores show the method works, not that it would work on real records.
 - No railway expert has reviewed the project yet. [Questions for one are ready](docs/EXPERT_REVIEW.md).
-- The Docker image and the GitHub Actions workflows are written but were not run during development. The optional language model was tested with stand-ins only.
+- The optional language model was tested with stand-ins only.
 
 ## Data and licences
 
